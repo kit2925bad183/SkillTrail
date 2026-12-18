@@ -1,0 +1,73 @@
+# SkillTrail 3.4.0 · KIT Coimbatore
+
+## Run the source
+
+Install Node.js 24 and run the following commands in the repository root.
+
+    npm ci
+    npm run verify
+    npm run preview
+
+The isolated tour runs on http://127.0.0.1:4179/ with fictional learners. Stop it with Ctrl+C. For the real app, put OWNER_EMAIL in a private .env, then run npm start. Open only the private administrator address printed by the server for setup. Local records use SQLite. Use a dedicated Supabase database for multiple devices.
+
+## Deploy with GitHub and Vercel
+
+Import the root into Vercel. Use Vite, Node 24, npm ci, npm run build, and dist. Follow VERCEL-SETUP.txt before the first live sign-in. Set OWNER_EMAIL to the administrator address and GMAIL_ADDRESS to the desired sender. Configure Supabase Auth independently. Use separate staging and live databases. A route at /api handles all authenticated operations. The role directory belongs to the original administrator only.
+
+The repository contains no production credentials, owner email, private class file or real student records. Keep those files and any exports outside this checkout. The Windows portable edition is distributed separately.
+
+## Local role tour
+
+Use PREVIEW-ALL-ROLES.cmd on Windows or run npm run build followed by npm run preview on Node 24. Open http://127.0.0.1:4179/ for seven sample dashboards. tools/preview.mjs only listens on the loopback interface. Its temporary sample campus is shared between tabs. It never opens the live data directory or loads any sender configuration. Never use real documents or credentials in the tour.
+
+Set the sender and owner privately in your environment.
+
+## Access
+
+| Role | Permissions |
+|---|---|
+| Administrator | Create any role, register whole classes, add departments, manage accounts and see all reports. Only the original owner sees all seven sign-in links |
+| Principal | Invite deans and HoDs, inspect college-wide departments, classes, standings and reports |
+| Dean | Invite HoDs and teachers and review the whole college |
+| HoD | Set up the assigned department profile, invite teachers, create classes and register students and representatives within that department |
+| Teacher | Create or manage assigned classes as adviser or mentor, register learners, assign quizzes, review submissions and mentor students |
+| Class Rep | Own class members, contest totals, solve counts, leaderboard, announcements and personal learning tools |
+| Student | Own portfolio, platform records, events, quizzes and the three rankings |
+
+An administrator can delete other accounts in this college. Invitations expire after seven days. A class password by itself cannot activate a student. Privileged roles use individual invitations. The role link selects the portal and the server checks its match to a real active membership. Each role needs its own sign-in. If multiple roles belong to one person, the same personal password applies. A shared browser has one active session. Test different users in separate browser profiles. Only the original administrator sees the complete link directory. The local preview on the private startup link uses synthetic data and a role switcher. Vercel disables the preview.
+
+New classes require a different teacher for each position. A department is established by the administrator or by assigning its name to an HoD. Faculty invitations can be selected during setup. Activate both before use. If a teacher is removed, assign a replacement through Classes. Prior installations with only one teacher need to fill their second position.
+
+## Learning and results
+
+Platform Hub includes links to 14 external platforms with locally stored icons. The green check records a self-declared registration. Codeforces can refresh up to 1,000 public submissions per request. External account ownership and competitive results are not inferred from a profile link.
+
+Teachers and administrators can also link their own accounts. Teachers see students in their assigned classes, HoDs see their departments, and college staff see the college. CSV exports contain student identifiers. Store them privately. Opens count clicks from the learner on a linked platform tile in SkillTrail. They cannot establish activity or attendance on another site. GitHub provides a public repository count via manual refresh. Rate limits or an unavailable service leave prior data intact.
+
+Course library includes 24 examples with explanations and short exercises across C, C++, Python, Java, DSA in Java, SQL, JavaScript and HTML/CSS. Common courses are available to everyone. Each student’s check results belong to their account. These practice exercises carry no ranking points. Class assignments show only work assigned to the current class. The standalone preview uses a fictional Java assignment.
+
+Each of Java, Python, C, C++ and DSA in Java has 70 Easy, 65 Medium and 65 Hard questions. Every course includes 20 conceptual questions and 180 executable examples across 36 problem families. Code blocks assume standard imports and a surrounding function. Study lab adds 30 questions in six subjects with explanations. The server grades all answers. Personal review, bookmarks and the latest 12 rounds are available in Quiz studio.
+
+Class Sprint, Department Cup and KIT Champions rank active learners by points. A verified contest gives 20, each teacher-confirmed contest problem gives 5, and each distinct solved course question gives 1. Ties use verified attendance then name. A learner's contest registration, external account link, repeat quiz answer or Study lab response adds no points on its own. Class reps and teachers receive only their own class data. HoDs are limited to their department. Other learners see a name, section and score breakdown in standings. Their email, mobile, submissions and passwords are excluded.
+
+## Class registration and reports
+
+Follow AIDS-A-START.txt for the encrypted AIDS-A class file. The source and Windows build contain no real roster or shared password. Student sign-in accepts register numbers or email. A student with no assigned address must supply a unique invitation, temporary password, mobile and verified email and choose a new password. Configure email before inviting the class. A direct staff invitation uses the app sender on an HTTPS origin. Only the owner sees the complete links directory. The owner cannot be removed by another administrator.
+
+Use Discover to import up to 50 competitions per CSV batch into a class. Dates use India time. Review and publish drafts individually. External sites continue to handle the actual registration. Reports includes role and account charts, per-class attendance, an export with cumulative event counts and an explicit pending status. Assigned teachers and administrators confirm attendance against organizers' results. Students, teachers and administrators can link their own handles.
+
+## Sign-in and privacy
+
+Local SQLite sessions last up to eight hours and survive a server restart in the same installation. Protect the entire data folder. Sign out on shared computers. Use separate browser profiles for different people. Browser tabs in a single profile share a login. Opening an old tab after an account switch requires a fresh sign-in. Hosted sessions use Supabase authentication and a signed cookie. WhatsApp is paused at the API boundary. The standalone draft module remains available for future development only.
+
+## Development
+
+Use Node.js 24 with npm. Run these commands in the folder containing package.json.
+
+    npm ci
+    npm run verify
+    npm start
+
+The source is under src, server, api and utils. The Windows package serves dist. To update bundled integrations run npm run bundle:ssr or npm run bundle:providers. Question banks live under server/questions. tools/make-bank.py rebuilds them on Linux with Python 3, JDK 17+, GCC and G++. Preserve question IDs and answer order on a live installation. Run TEST-SKILLTRAIL.cmd on Windows for offline verification without installing npm.
+
+The service uses local SQLite or a dedicated Supabase project. New database values are encrypted with AES-256-GCM in SQLite and Supabase. Database keys, row identifiers and revisions are separate. Keep data/records.key for local mode and DATA_ENCRYPTION_KEY for Supabase safe. The local key is on the same computer, so protect the entire device. Older unencrypted values are readable and become encrypted when rewritten. Secure old backups, old evidence and exports separately. Session state for the hosted deployment uses a signed cookie tied to Supabase and server-side membership validation. No private keys are bundled. One campus uses a revision-checked record. A separate scheduler reserves notification jobs before network delivery. Batch reminder delivery runs outside the local update queue. Direct mail requests can wait for the provider. Unchanged dashboard polls use a small revision lookup. Large deployments need load testing, realistic backups and a privacy review before onboarding students.
