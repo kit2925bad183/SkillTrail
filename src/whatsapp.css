@@ -1,0 +1,152 @@
+.waSummary,
+.waHint,
+.waFilters,
+.waPick,
+.waBubble strong,
+.waActions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.waSummary {
+  padding: 20px 24px;
+  border-radius: 19px;
+  background: var(--soft);
+  color: var(--teal);
+}
+.waSummary h2 {
+  font-size: 19px;
+  color: var(--teal);
+  margin: 0;
+}
+.waSummary p,
+.waHint p {
+  font-size: 14px;
+  margin: 3px 0;
+  color: var(--mute);
+}
+.waSummary > div:first-of-type {
+  flex: 1;
+}
+.waSummary > div:not(:first-of-type) {
+  padding: 0 12px;
+  text-align: center;
+}
+.waSummary b {
+  font-size: 23px;
+}
+.waFilters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(145px, 21%) minmax(120px, 16%);
+}
+.waGrid {
+  display: grid;
+  grid-template-columns: minmax(270px, 0.79fr) minmax(0, 1.25fr);
+  align-items: start;
+  gap: var(--gap);
+}
+.waList {
+  max-height: 510px;
+  overflow-y: auto;
+  display: grid;
+  gap: 5px;
+}
+.waPick {
+  padding: 11px 10px;
+  text-align: left;
+  width: 100%;
+  border-radius: 13px;
+  font-size: 15px;
+  color: var(--ink);
+}
+.waPick > div {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.waPick[aria-pressed="true"],
+.waPick:hover {
+  background: var(--soft);
+  color: var(--teal);
+}
+.waPick small,
+.waSummary small,
+.waDetail small {
+  display: block;
+  margin-top: 3px;
+  line-height: 1.4;
+}
+.waBubble {
+  border-radius: 4px 20px 20px;
+  background: var(--soft);
+  padding: 20px;
+  overflow-wrap: anywhere;
+}
+.waBubble p {
+  white-space: pre-line;
+  line-height: 1.62;
+  margin: 11px 0 0;
+  color: var(--ink);
+}
+.waBubble strong,
+.waHint {
+  color: var(--teal);
+}
+.waActions,
+.waDetail .between {
+  flex-wrap: wrap;
+}
+.waHint svg,
+.waSummary > svg {
+  flex: none;
+}
+.waDetail {
+  scroll-margin-top: 84px;
+}
+.waDetail .row > div {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 800px) {
+  .waGrid {
+    grid-template-columns: 1fr;
+  }
+  .waList {
+    max-height: 220px;
+  }
+  .waSummary {
+    padding: 16px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .waSummary > div:first-of-type {
+    min-width: 72%;
+  }
+  .waSummary > div:not(:first-of-type) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .waFilters {
+    grid-template-columns: 1.18fr 1fr;
+    gap: 9px;
+  }
+  .waFilters input {
+    grid-column: 1/-1;
+  }
+  .waActions button {
+    width: 100%;
+    justify-content: center;
+  }
+  .waDetail .row > div {
+    flex: 1;
+  }
+  .waHint {
+    align-items: start;
+  }
+  .waSummary b {
+    font-size: 18px;
+  }
+  .waFilters select {
+    font-size: 14px;
+    padding-left: 8px;
+  }
+}

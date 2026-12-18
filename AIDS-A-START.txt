@@ -1,0 +1,66 @@
+SKILLTRAIL 3.4.0    KIT COIMBATORE
+AIDS department   /   AIDS-A   /   62 students
+
+Choose one destination for real student records. Local and hosted accounts
+are separate. Test with the private sample campus before using a real class.
+Do not put the owner key, class file, invitation CSV or Word list in the
+project folder, Git, Vercel or a class group.
+
+1    Prepare the administrator and delivery
+For Windows, follow START-HERE.txt. For Vercel, follow VERCEL-SETUP.txt.
+Use the private OWNER_EMAIL setting. Save the original owner
+sign-in link. The owner alone sees the directory for all seven roles.
+Connect a working email sender before first sign-in. Students without
+an assigned address must verify it. Use SMTP or Gmail in local mode and
+configure the Supabase Auth sender for a hosted class.
+
+2    Set up your class
+Under Classes choose Add department and keep AIDS. In People, invite
+the two teachers by name and email. Choose Teacher and the AIDS department
+for each. On a configured HTTPS site, tick the email option for delivery.
+Go to Classes, choose Create class, use AIDS-A and enter the actual academic
+term. Pick a different class adviser and mentor. No staff names or year
+were assumed from the student file. Skip any setup already completed.
+
+3    Register the 62 students
+Open Bulk import. Select AIDS / AIDS-A and verify the academic term.
+Choose KIT-AIDS-A.json from outside the project. Open KIT-Owner-Key.txt
+privately, paste its contents into Private roster key and click Unlock
+and review. The file only works for this department and class name.
+Check for 62 ready and zero skipped on the first import. Register once.
+This file already carries a hash of the requested temporary class password.
+The Word list is an alternative import. Use just one method.
+
+4    Give each learner their own code
+Select Save all codes privately while the invitation dialog is open.
+The CSV is sensitive. Distribute only the matching code to each learner
+over a private channel. Send the class password separately. Do not share
+the entire list or owner key. Codes expire in seven days and are cleared
+when used. An administrator can issue a replacement under People.
+
+5    First student sign-in
+Open the student link ending in /student.platform and select the SkillTrail
+logo. Enter the register number and temporary class password. Follow
+Activate account, enter your email and mobile, paste your individual
+invitation, select Send email code, and type the code from your inbox.
+Choose a different personal password and confirm it. SMS is optional.
+For future sign-ins use your register number or email and personal password.
+
+A welcome appears in the student inbox. WhatsApp is paused.
+
+6    Events, results and leaderboards
+Use Discover and Create event to post one notice or Upload competitions
+for the CSV template. Paste official HTTPS links for Unstop, HireToday
+or other organizers. Review imported drafts and publish each one.
+Use Reports after an event. Select the event and class, check evidence,
+record Attended or Not attended and enter confirmed solves. Leave unknown
+results Pending. Save attendance, then select Class CSV for the whole class.
+Registrations and platform ticks alone do not verify attendance. Students
+can see their class, department and KIT standings under Leaderboard.
+
+7    Backups
+Protect the entire Windows data folder including records.key. Keep a
+separate secure copy of that key. On Supabase, keep DATA_ENCRYPTION_KEY
+secure and stable on every deployment. The private class import key is
+different from the database encryption key and the owner setup token.
+Losing the database key can make records permanently unreadable.

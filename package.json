@@ -1,0 +1,40 @@
+{
+  "name": "skilltrail",
+  "version": "3.4.0",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "preview": "node tools/preview.mjs",
+    "build": "tsc --noEmit && vite build",
+    "dev": "npm run build && node server.mjs --open",
+    "test": "node --test tests/*.test.mjs",
+    "format": "prettier --write src server tests server.mjs",
+    "bundle:providers": "esbuild server/delivery.cjs --bundle --platform=node --target=node24 --outfile=vendor/delivery.cjs",
+    "verify": "npm run build && npm test",
+    "bundle:ssr": "esbuild utils/supabase/middleware.mjs --bundle --platform=node --format=cjs --target=node24 --outfile=vendor/ssr.cjs"
+  },
+  "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.1",
+    "fflate": "^0.8.4",
+    "lucide-react": "1.31.0",
+    "nodemailer": "^10.6.7",
+    "papaparse": "5.7.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "web-push": "^3.6.7"
+  },
+  "devDependencies": {
+    "@types/papaparse": "5.5.3",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "esbuild": "^0.28.2",
+    "prettier": "3.10.3",
+    "typescript": "5.9.3",
+    "vite": "7.3.8"
+  }
+}

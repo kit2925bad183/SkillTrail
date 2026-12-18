@@ -1,0 +1,91 @@
+SKILLTRAIL 3.4.0  |  Supabase database and email setup
+
+Create a private .env.local with NEXT_PUBLIC_SUPABASE_URL and
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY for your project.
+The download contains no private database key, personal accounts or rosters.
+Keep the secret key on the computer that runs your server. Never paste it
+into chat, a document, frontend code, or a NEXT_PUBLIC_ or VITE_ setting.
+
+1. Prepare the database
+   Sign in as the project owner at https://supabase.com/dashboard
+   Open project YOUR_PROJECT_REF. Check the project carefully.
+   In SQL Editor, start a new query. Open db/supabase.sql in a text editor,
+   review the SQL, copy it into the query and run it once. The table
+   public.skilltrail_records must be reserved for this app. Review any
+   existing table with that name before changing its permissions.
+
+2. Configure Authentication
+   Enable the email provider and email confirmation. Disable public sign-ups.
+   Initial accounts are invited through the server only after an admin
+   creates a matching membership or the owner opens private college setup.
+   Use a dedicated project for this installation. Deleting the last
+   active or suspended membership for an account also requests deletion
+   of its linked Supabase Auth identity. Other app data on a shared
+   project could be affected. Review administrator access before rollout.
+   Failed cleanup is retried while the server runs.
+
+   Under Authentication, open Email Templates. Put the following HTML
+   into each of Invite user, Magic link or OTP, and Reset password.
+   Save each template. Use text that clearly identifies your college.
+
+   <p>Your SkillTrail verification code is <strong>{{ .Token }}</strong>.</p>
+   <p>Enter it in SkillTrail. Do not share it. Ignore unexpected requests.</p>
+
+   Set the Site URL to the app origin, initially http://127.0.0.1:4178
+   for a private test, or your actual HTTPS origin after hosting.
+   Configure a verified custom SMTP sender in Supabase Auth before inviting
+   students outside the project team. Check sending limits and spam filters.
+   This is independent of SkillTrail's optional local SMTP notification setup.
+
+3. Connect the server
+   Stop SkillTrail. In project settings, open API Keys and find the secret
+   key beginning with sb_secret_. On the trusted server PC, double-click
+   CONNECT-SUPABASE.cmd. Check the displayed project URL and preset owner
+   email. Paste the secret when prompted and press Enter. It will not echo.
+   The helper checks read access to the table without fetching campus data.
+   If successful, it creates a private .env file and hides the demo.
+   Keep its generated DATA_ENCRYPTION_KEY securely. When connecting an
+   existing encrypted database, reuse the original key on every host.
+   Never replace that key with a newly generated value.
+   This check does not test writes or email delivery.
+
+   If you already have .env, the helper leaves it untouched. Edit that file
+   privately. Keep your existing optional settings. Replace the values
+   in angle brackets and remove the brackets themselves.
+
+   SKILLTRAIL_DB=supabase
+   OWNER_EMAIL=<your administrator email>
+   SUPABASE_SECRET_KEY=<server secret key>
+   DATA_ENCRYPTION_KEY=<stable 64 hex characters from HOSTING-KEYS.cmd>
+   DISABLE_DEMO=yes
+
+   The public settings in .env.local are used automatically. Older
+   SUPABASE_URL or SUPABASE_PUBLISHABLE_KEY values in .env take priority.
+   Verify that all settings refer to the same project.
+
+4. Verify with one approved test account
+   Start START-SKILLTRAIL.cmd. Use the private setup address and click the
+   logo. Choose Set up a college, check the preset email, request an email
+   code, and finish the form. Each code lasts at most ten minutes. Request
+   another after a server restart. Keep your owner address private.
+   Create a class, add one test member, then use a second browser profile
+   to Activate account with the exact email. Supabase sends mail when the
+   person clicks Send email code. Uploading the roster sends no bulk mail.
+   Verify sign-in, Forgot password, a short quiz and a server restart.
+
+5. Deployment
+   For Vercel, follow VERCEL-SETUP.txt for serverless deployment and cron.
+   For self-hosting, use a continuously running Node.js 24 server.
+   For shared access, use an HTTPS reverse proxy on that server, preserve
+   the original Host header, set PUBLIC_ORIGIN to the HTTPS origin without
+   a trailing slash and restart. Open the private setup path at this origin.
+   Restrict server logs and configuration. Share only the normal HTTPS URL.
+   Test backups and restore before using personal data. This release targets
+   a small class pilot. Test load and review access controls before expansion.
+
+Local fallback
+   Stop the app and set SKILLTRAIL_DB=local in .env. Local SQLite records
+   and Supabase are separate. Neither setting migrates users or quiz results.
+   Local mode supports private invitation codes and saved recovery keys.
+   For register-only student activation, email verification is required.
+   Set SMTP_URL and MAIL_FROM or the Gmail settings from ALERTS.txt.

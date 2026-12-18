@@ -1,0 +1,78 @@
+KIT CONTEST REMINDERS
+
+Coding contests, hackathons and project competitions generate an in-app
+reminder during the 30 minutes before the start. When registration closes
+at least 30 minutes before the start, an earlier reminder is also created
+in the 30 minutes before the registration deadline. Registered learners
+receive attendance guidance. Both assigned teachers receive a prompt to
+remind their students. Declined, inactive or out-of-scope users are skipped.
+Draft and cancelled events generate no new reminders.
+
+The app uses the stored event and deadline, not an external contest feed.
+The Windows server must be running and awake. Hosted users need the
+scheduler described in VERCEL-SETUP.txt. Times are shown in IST.
+Network outages, quiet hours, delivery limits and carrier delays can
+affect arrival. The app cannot promise delivery at an exact instant.
+
+For Windows, put these private settings in .env beside server.mjs and
+restart the app. For Vercel, use server environment settings and redeploy.
+Leave unused provider settings empty. Never commit credentials.
+
+EMAIL
+Set GMAIL_ADDRESS and OWNER_EMAIL privately for your deployment.
+The same address is preset for first-time administrator setup. Set your
+own SkillTrail password in the private setup form. The Google App
+Password is only for sending mail. Never use it to sign in to SkillTrail.
+
+On Windows run CONNECT-GMAIL.cmd from the extracted folder. Sign in to
+that Google account and enable 2-Step Verification. If the option is
+available, create a dedicated SkillTrail App Password at
+https://myaccount.google.com/apppasswords
+Paste the 16 characters only into the hidden local prompt. Never send
+a password through chat or add it to a project file. The helper verifies
+SMTP access without sending email. It stores a protected setting in
+data/gmail.dpapi using the current Windows account. Run the real server
+under that same account. Restart START-SKILLTRAIL.cmd after setup.
+To disconnect, stop the server, revoke the App Password in Google and
+remove data/gmail.dpapi. The standalone preview never sends mail.
+
+For Vercel set GMAIL_APP_PASSWORD privately in Production and redeploy.
+This enables the app sender for invitations and reminders. Enter the
+sender in Supabase Auth custom SMTP as well if you want that same From
+address for hosted sign-in, verification and password recovery codes.
+Use smtp.gmail.com with SSL on port 465 and a separate dedicated App
+Password where permitted. Check provider limits before real rollout.
+Staff invitation links need the public HTTPS address in PUBLIC_ORIGIN.
+Local student email activation works without a public address.
+
+For Gmail, use a sender with an app password if the account permits it.
+Generate an app password with two-step verification enabled. Never use
+your everyday Google password. Set GMAIL_ADDRESS and GMAIL_APP_PASSWORD.
+Alternatively use SMTP_URL and MAIL_FROM with an approved SMTP provider.
+For a larger rollout use an institutional sender with appropriate capacity.
+This sender is separate from Supabase Auth verification and recovery email.
+
+WhatsApp is paused. No WhatsApp messages or drafts are sent.
+
+SMS
+Set TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN and TWILIO_FROM. The sender
+must support messaging to the recipient country. Check sender registration,
+country rules, supported destinations and pricing with the provider.
+Messages may cost money. Only use approved contacts. In Settings, confirm
+the student's or teacher's own mobile and SMS preference. A mobile number
+included on an invitation opts that member into contest SMS at activation.
+Users can turn SMS off or clear their mobile. Email and SMS are independent.
+Provider secrets belong on the server only.
+
+CHECK DELIVERY
+Try a contest with a start in 25 minutes and a registration deadline in
+15 minutes. Check the inbox and approved test recipients. Look at Audit
+for delivery job counts. Accepted means the provider accepted a message.
+Verify actual receipt separately. Unconfigured channels are skipped.
+Failures retry up to four total attempts while the alert remains relevant.
+
+Reference
+https://support.google.com/accounts/answer/185833
+https://www.twilio.com/docs/messaging/api/message-resource
+https://nodemailer.com/smtp
+https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.security/convertfrom-securestring

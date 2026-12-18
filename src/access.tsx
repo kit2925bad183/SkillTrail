@@ -1,0 +1,395 @@
+import { useState } from "react";
+import {
+  ArrowLeft,
+  Mail,
+  Eye,
+  EyeOff,
+  LockKeyhole,
+  PlayCircle,
+  ArrowRight,
+} from "lucide-react";
+import { api, Logo, Form, Field, brand, type Obj } from "./core";
+function Campus({ cfg }: { cfg: Obj }) {
+  return (
+    <div className="schoolBrand">
+      <img className="kitBadge" src="/brand/kit.webp" alt="KIT Coimbatore" />
+      <span>
+        {cfg.school || "KALAIGNARKARUNANIDHI INSTITUTE OF TECHNOLOGY - CBE"}
+      </span>
+    </div>
+  );
+}
+export function Start({ cfg, enter }: { cfg: Obj; enter: () => void }) {
+  const [fail, set] = useState(0);
+  return (
+    <main className="start">
+      <button
+        className="launch"
+        onClick={enter}
+        aria-label="Open SkillTrail sign-in"
+      >
+        {fail ? (
+          <Logo />
+        ) : (
+          <img
+            className="animatedLockup"
+            height="600"
+            width="720"
+            src={brand + "skilltrail-lockup.png"}
+            onError={() => set(1)}
+            alt="SkillTrail"
+          />
+        )}
+        <span className="portalEnter">
+          {cfg.role || "KIT"} sign-in <ArrowRight size={17} />
+        </span>
+      </button>
+    </main>
+  );
+}
+export function Access({
+  back,
+  cfg,
+  done,
+}: {
+  back: () => void;
+  cfg: Obj;
+  done: (r: Obj) => void;
+}) {
+  const [mode, change] = useState(cfg.invite ? "Activate account" : "Sign in"),
+    [reveal, show] = useState(false),
+    [msg, say] = useState(""),
+    [error, warn] = useState(""),
+    [wait, load] = useState(false),
+    [mail, setMail] = useState(""),
+    [initial, begin] = useState<Obj>({});
+  const learner = ["Student", "Class Rep"].includes(cfg.role);
+  const signin = mode === "Sign in",
+    setup = mode === "Set up a college",
+    join = mode === "Activate account",
+    reset = mode === "Reset password";
+  function go(p: string) {
+    if (p !== "Activate account") {
+      begin({});
+      if (!mail.includes("@")) setMail("");
+    }
+    change(p);
+    show(false);
+    say("");
+    warn("");
+  }
+
+  const emailOn = !!(cfg.auth || cfg.channels?.email);
+  const needsEmail = !!cfg.auth && !signin;
+  const op = signin ? "login" : setup ? "setup" : join ? "join" : "reset";
+  async function sendCode(form: HTMLFormElement) {
+    const fields = Object.fromEntries(new FormData(form));
+    say("");
+    warn("");
+    load(true);
+    try {
+      await api("emailCode", {
+        flow: op,
+        email: fields.email,
+        roll: fields.roll,
+        phone: fields.phone,
+        starter: fields.starter,
+        invite: fields.invite,
+        setupKey: cfg.setupKey,
+      });
+      say(
+        "Check your college inbox for the verification code. Check spam if it doesn’t arrive.",
+      );
+    } catch (e: any) {
+      warn(e.message);
+    } finally {
+      load(false);
+    }
+  }
+  async function submit(v: Obj) {
+    if (!signin && v.password !== v.confirm)
+      throw Error("Your passwords must match.");
+    if (join && !v.invite && !v.pin)
+      throw Error("Enter your private invitation or an email code.");
+    if (join && v.starter && v.starter === v.password)
+      throw Error(
+        "Choose a personal password different from the temporary password.",
+      );
+    delete v.confirm;
+    const reply = await api(op, { ...v, setupKey: cfg.setupKey });
+    if (reply.activate) {
+      begin({ ...reply, starter: v.password });
+      setMail("");
+      go("Activate account");
+      return;
+    }
+    begin({});
+    done(reply);
+  }
+  return (
+    <main className="access">
+      <section className="login">
+        <button
+          className="icon back"
+          aria-label="Back"
+          onClick={() => (signin ? back() : go("Sign in"))}
+        >
+          <ArrowLeft size={20} />
+        </button>
+        <Logo />
+        <Campus cfg={cfg} />
+        <div className="portalRole" data-role={cfg.role}>
+          {cfg.role} portal
+        </div>
+        <h1>{mode}</h1>
+        <p>
+          {signin
+            ? learner
+              ? "Enter your register number or college email. On your first visit, use the temporary password from your teacher."
+              : "Use the college email assigned to this role."
+            : setup
+              ? "Use your administrator email. Choose a personal SkillTrail password that differs from your Google password."
+              : join
+                ? initial.collect
+                  ? "Add your own contact details, enter the private invitation from your teacher, verify your email and choose a new password."
+                  : learner
+                    ? "If your teacher registered you without an email, first sign in with your register number. Otherwise use your assigned email and choose a personal password."
+                    : "Use your assigned college email. Set a personal password or use your existing one for an extra role."
+                : emailOn
+                  ? "Request a recovery code or enter it below."
+                  : "Use your saved recovery key."}
+        </p>
+
+        <Form key={mode} submit={mode} onSave={submit}>
+          {setup && (
+            <>
+              <Field
+                label="College name"
+                value={cfg.school}
+                readOnly
+                name="label"
+                placeholder="Your institution"
+              />
+              <Field
+                label="Administrator name"
+                value="Campus Admin"
+                name="name"
+                autoComplete="name"
+              />
+            </>
+          )}
+          <label>
+            {setup
+              ? "Administrator email"
+              : signin && learner
+                ? "Register number or college email"
+                : cfg.role === "Administrator"
+                  ? "Email address"
+                  : "College email"}
+            <div className="withicon">
+              <Mail />
+              <input
+                required
+                type={signin && learner ? "text" : "email"}
+                name="email"
+                value={setup && cfg.ownerEmail ? cfg.ownerEmail : mail}
+                readOnly={setup && !!cfg.ownerEmail}
+                onChange={(e) => setMail(e.target.value)}
+                autoComplete="username"
+                placeholder={
+                  signin && learner
+                    ? "Register number or email"
+                    : "name@college.edu"
+                }
+              />
+            </div>
+          </label>
+
+          {join && (
+            <>
+              {initial.roll && (
+                <Field
+                  name="roll"
+                  label="Register number"
+                  value={initial.roll}
+                  readOnly
+                />
+              )}
+              {initial.collect && (
+                <>
+                  <Field
+                    name="phone"
+                    type="tel"
+                    label="Mobile number"
+                    placeholder="10 digits or country code"
+                    autoComplete="tel"
+                  />
+                  <Field
+                    name="sms"
+                    type="checkbox"
+                    label="Send contest reminders by SMS"
+                    optional
+                  />
+                  {!emailOn && (
+                    <p className="notice">
+                      Ask your administrator to connect an email sender to
+                      enable verification.
+                    </p>
+                  )}
+                </>
+              )}
+              <Field
+                label={
+                  initial.roll
+                    ? "Temporary password"
+                    : "Temporary password (if assigned)"
+                }
+                value={initial.starter}
+                optional={!initial.roll}
+                type="password"
+                name="starter"
+                maxLength={128}
+                autoComplete="off"
+              />
+              <Field
+                label={
+                  emailOn && !initial.collect
+                    ? "Private invitation code (if supplied)"
+                    : "Private invitation code"
+                }
+                name="invite"
+                value={cfg.invite}
+                optional={emailOn && !initial.collect}
+                placeholder="From your administrator"
+                autoComplete="off"
+              />
+            </>
+          )}
+          {!signin && (join || reset || needsEmail) && (
+            <>
+              {emailOn && (
+                <button
+                  type="button"
+                  className="linebtn"
+                  disabled={wait}
+                  onClick={(e) => sendCode(e.currentTarget.form!)}
+                >
+                  <Mail size={17} />
+                  {wait ? "Sending…" : "Send email code"}
+                </button>
+              )}
+              {msg && (
+                <div className="notice" role="status">
+                  {msg}
+                </div>
+              )}
+              {error && (
+                <div className="alert" role="alert">
+                  {error}
+                </div>
+              )}
+              {(reset || emailOn) && (
+                <Field
+                  label={
+                    emailOn
+                      ? reset && !cfg.auth
+                        ? "Email code or recovery key"
+                        : join && !cfg.auth && !initial.collect
+                          ? "Email code (or use private invitation above)"
+                          : "Email verification code"
+                      : "Saved recovery key"
+                  }
+                  name="pin"
+                  optional={join && !cfg.auth && !initial.collect}
+                  autoComplete="one-time-code"
+                />
+              )}
+            </>
+          )}
+          <label>
+            {signin ? "Password" : join ? "Personal password" : "New password"}
+            <div className="withicon">
+              <LockKeyhole />
+              <input
+                name="password"
+                type={reveal ? "text" : "password"}
+                required
+                autoComplete={signin ? "current-password" : "new-password"}
+                minLength={signin ? 1 : 10}
+                maxLength={128}
+                placeholder={
+                  signin ? "Enter your password" : "At least 10 characters"
+                }
+              />
+              <button
+                type="button"
+                className="icon"
+                aria-label={reveal ? "Hide password" : "Show password"}
+                onClick={() => show(!reveal)}
+              >
+                {reveal ? <EyeOff /> : <Eye />}
+              </button>
+            </div>
+          </label>
+          {!signin && (
+            <Field
+              name="confirm"
+              label="Repeat personal password"
+              type="password"
+              autoComplete="new-password"
+              maxLength={128}
+            />
+          )}
+          {signin && (
+            <button
+              className="text forgot"
+              type="button"
+              onClick={() => go("Reset password")}
+            >
+              Forgot password?
+            </button>
+          )}
+        </Form>
+        {signin && (
+          <>
+            <div className="centerhint">
+              First time?{" "}
+              <button className="text" onClick={() => go("Activate account")}>
+                Activate account
+              </button>
+            </div>
+            {cfg.setup && (
+              <button
+                className="linebtn"
+                onClick={() => go("Set up a college")}
+              >
+                Set up a college
+                <ArrowRight size={17} />
+              </button>
+            )}
+            {cfg.demo && (
+              <button
+                className="demo"
+                disabled={wait}
+                onClick={async () => {
+                  load(true);
+                  try {
+                    done(await api("demo", { setupKey: cfg.setupKey }));
+                  } catch (e: any) {
+                    warn(e.message);
+                  } finally {
+                    load(false);
+                  }
+                }}
+              >
+                <PlayCircle size={19} />
+                Explore sample campus
+              </button>
+            )}
+            {error && <p className="alert">{error}</p>}
+          </>
+        )}
+      </section>
+    </main>
+  );
+}

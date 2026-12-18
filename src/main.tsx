@@ -1,0 +1,671 @@
+import { Hub, LibraryPage } from "./learning";
+
+import { Tour } from "./tour";
+import { Platforms, Leaderboard, RoleLinks } from "./kit";
+import React, { useState, useEffect, useRef } from "react";
+import { createRoot } from "react-dom/client";
+import {
+  Check,
+  ChevronRight,
+  LogOut,
+  Download,
+  UserRound,
+  UserPlus,
+  Plus,
+  X,
+  Link2,
+  ArrowUpRight,
+  ShieldCheck,
+  Trash2,
+  LockKeyhole,
+  History,
+  Sun,
+  Moon,
+} from "lucide-react";
+import {
+  Context,
+  api,
+  Modal,
+  Form,
+  Field,
+  Card,
+  Title,
+  Chip,
+  Shell,
+  Empty,
+  Avatar,
+  menu,
+  useApp,
+  platforms,
+  ago,
+  roles,
+  saveFile,
+  when,
+  local,
+  instant,
+  isStudent,
+  classOf,
+  className,
+  type Model,
+  type Obj,
+} from "./core";
+import { Access, Start } from "./access";
+import { Home, Projects, Notices, Members } from "./home";
+import { Events, EventEditor, TeamScreen, Reviews } from "./events";
+import { College, ManagementDialog, Info, Learning } from "./workspace";
+import "./style.css";
+import { Studio } from "./studio";
+import "./studio.css";
+import "./kit.css";
+import "./learning.css";
+
+const initialHash = location.hash.slice(1);
+const secret = initialHash.startsWith("owner=") ? initialHash.slice(6) : "";
+const invite = initialHash.startsWith("join=") ? initialHash.slice(5) : "";
+if (secret || invite) history.replaceState({}, "", location.pathname);
+function App() {
+  const [cfg, setCfg] = useState<Obj>({ setupKey: secret, invite }),
+    [d, set] = useState<Model | null>(null),
+    [ready, loaded] = useState(false),
+    [step, enter] = useState(!!invite),
+    [page, P] = useState("Overview"),
+    [id, I] = useState(""),
+    [box, B] = useState<Obj>({}),
+    [toast, T] = useState(""),
+    [busy, W] = useState(false),
+    [error, E] = useState(""),
+    [theme, H] = useState(localStorage.getItem("skilltrail-theme") || "light");
+  const serial = useRef(0),
+    timer = useRef(0),
+    saving = useRef(false);
+  function note(s: string) {
+    T(s);
+    clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => T(""), 3700);
+  }
+  function go(p: string, id = "") {
+    P(p);
+    I(id);
+    B({});
+    history.replaceState({}, "", "#" + encodeURIComponent(p));
+    window.scrollTo(0, 0);
+  }
+  function open(kind: string, record: Obj = {}) {
+    B({ kind, record });
+  }
+  function close() {
+    B({});
+  }
+  const toggle = () => {
+    let next = theme === "dark" ? "light" : "dark";
+    localStorage.setItem("skilltrail-theme", next);
+    H(next);
+  };
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
+  function welcome(r: Obj) {
+    set(r.data);
+    if (r.data.roleLinks?.Administrator)
+      history.replaceState({}, "", "/s/" + r.data.roleLinks.Administrator);
+    enter(true);
+    setCfg((c) => ({ ...c, invite: "", setup: false }));
+    go("Overview");
+    if (r.recovery) open("Save your recovery key", { key: r.recovery });
+  }
+  async function exit(expired = false) {
+    serial.current++;
+    if (!expired) {
+      try {
+        await api("logout", { actor: d?.me.id });
+      } catch {
+        E(
+          "Sign-out failed. Reconnect and try again before leaving this device.",
+        );
+        return;
+      }
+    }
+    B({});
+    T("");
+    set(null);
+    enter(true);
+    go("Overview");
+    E("");
+  }
+  async function act(op: string, v: Obj = {}, msg = ""): Promise<Obj> {
+    if (saving.current) return { error: "Please wait for the current action." };
+    saving.current = true;
+    W(true);
+    let seq = ++serial.current;
+    try {
+      const r = await api(op, { ...v, actor: d?.me.id });
+      if (r.expired) {
+        await exit(true);
+        return { error: "Please sign in again." };
+      }
+      if (seq === serial.current && r.data) set(r.data);
+      if (r.message || msg) note(r.message || msg);
+      E("");
+      return r;
+    } catch (e: any) {
+      note(e.message);
+      return { error: e.message };
+    } finally {
+      W(false);
+      saving.current = false;
+    }
+  }
+  useEffect(() => {
+    api("config", { setupKey: secret })
+      .then(async (cfg) => {
+        setCfg((c) => ({ ...c, ...cfg }));
+        if (cfg.signedIn && cfg.role === "Administrator" && secret) {
+          const r = await api("load", { setupKey: secret });
+          if (r.data) {
+            welcome(r);
+            return;
+          }
+        }
+        if (cfg.signedIn && (!invite || cfg.tour)) {
+          const r = await api("load");
+          if (r.data) {
+            set(r.data);
+            enter(true);
+            const hash = decodeURIComponent(initialHash);
+            const p = hash === "Coding profiles" ? "Platform Hub" : hash;
+            if (
+              menu(r.data.me.role, !!r.data.roleLinks || r.data.demo).includes(
+                p,
+              )
+            )
+              P(p);
+          }
+        }
+      })
+      .catch((e) => E(e.message))
+      .finally(() => loaded(true));
+  }, []);
+  useEffect(() => {
+    if (!d) return;
+    const poll = setInterval(async () => {
+      if (document.hidden || saving.current) return;
+      let n = ++serial.current;
+      try {
+        const v = await api("load", { rev: d.rev, actor: d.me.id });
+        if (v.unchanged) {
+          if (n === serial.current) E("");
+          return;
+        }
+        if (n !== serial.current) return;
+        if (v.expired || v.data.me.id !== d.me.id) {
+          set(null);
+          B({});
+          enter(true);
+          E("Your session changed. Sign in again.");
+        } else {
+          set(v.data);
+          E("");
+        }
+      } catch (e: any) {
+        if (e.message.includes("access has changed")) exit(true);
+        E("Refresh paused. " + e.message);
+      }
+    }, 12000);
+    return () => clearInterval(poll);
+  }, [d?.me.id, d?.rev]);
+  if (!ready || (!d && !cfg.role && !cfg.tour && error))
+    return (
+      <main className="bootStatus" role="status">
+        <img alt="" width={48} src="/brand/trail.svg" />
+        <strong>{error || "Checking your session…"}</strong>
+        {error && (
+          <button className="primary" onClick={() => location.reload()}>
+            Try again
+          </button>
+        )}
+      </main>
+    );
+  if (cfg.tour && !d && ready) return <Tour pages={cfg.pages} />;
+  if (!d)
+    return (
+      <>
+        {!step ? (
+          <Start cfg={cfg} enter={() => enter(true)} />
+        ) : (
+          <Access cfg={cfg} back={() => enter(false)} done={welcome} />
+        )}
+        {error && (
+          <div role="alert" className="toast">
+            {error}
+          </div>
+        )}
+      </>
+    );
+  const ctx = {
+    d: { ...d, channels: cfg.channels, cloud: !!cfg.auth },
+    go,
+    page,
+    id,
+    open,
+    close,
+    busy,
+    note,
+    act,
+    exit: () => exit(),
+  };
+  return (
+    <Context.Provider value={ctx}>
+      <Shell theme={theme} toggle={toggle}>
+        {error && <p className="alert">{error}</p>}
+        <Content />
+      </Shell>
+      {box.kind && (
+        <Dialog
+          kind={box.kind}
+          x={box.record}
+          key={box.kind + (box.record?.id || "")}
+        />
+      )}
+      {toast && (
+        <div className="toast" role="status">
+          {toast}
+          <button onClick={() => T("")} aria-label="Dismiss message">
+            <X size={18} />
+          </button>
+        </div>
+      )}
+    </Context.Provider>
+  );
+}
+function Content() {
+  const { page, d, open } = useApp();
+  if (page === "Leaderboard") return <Leaderboard />;
+  if (page === "Sign-in links") return <RoleLinks />;
+  if (page === "Quiz studio") return <Studio key={d.me.id} />;
+  if (page === "Overview") return <Home />;
+  if (page === "Platform Hub") return <Hub />;
+  if (page === "Course library") return <LibraryPage />;
+  if (page === "Projects")
+    return (
+      <>
+        <Title
+          title="Projects"
+          sub="Track your builds, links and milestones."
+        />
+        <Projects />
+      </>
+    );
+  if (page === "Inbox" || page === "Announcements")
+    return (
+      <>
+        <Title
+          title={page}
+          sub={
+            page === "Inbox"
+              ? "Updates from your campus and events."
+              : "Share updates with your assigned students."
+          }
+        >
+          {page === "Announcements" && (
+            <button className="primary" onClick={() => open("Announcement")}>
+              <Plus />
+              New announcement
+            </button>
+          )}
+        </Title>
+        <Notices />
+      </>
+    );
+  if (page === "Students" || page === "Members")
+    return (
+      <>
+        <Title title={page} sub={className(d.classes[0])} />
+        <Members />
+      </>
+    );
+  if (["Discover", "Calendar", "My events"].includes(page)) return <Events />;
+  if (page === "Teams") return <TeamScreen />;
+  if (page === "Reviews") return <Reviews />;
+  if (
+    ["Practice", "Passport", "My profile", "Mentoring", "Settings"].includes(
+      page,
+    )
+  )
+    return <Learning />;
+  return <College />;
+}
+export function Dialog({ kind, x }: { kind: string; x: Obj }) {
+  const { d, close, open, go, act, exit, busy } = useApp();
+  const [q, search] = useState("");
+  const [platform, select] = useState(x.name || "CodeChef");
+  const [handle, setHandle] = useState(x.detail || "");
+  const [error, err] = useState("");
+  async function commit(op: string, v: Obj = {}, msg = "Saved") {
+    const r = await act(op, v, msg);
+    if (r.error) {
+      err(r.error);
+      return;
+    }
+    if (r.invites) open("Private invitations", { list: r.invites });
+    else close();
+  }
+  let title = kind,
+    inside: React.ReactNode = null;
+  if (kind === "Workspace") {
+    title = d.demo ? "Explore a role" : "Your workspace";
+    inside = (
+      <div className="stack">
+        {d.demo && (
+          <p className="notice">
+            {d.tour
+              ? "Sample data is shared across all seven local dashboards. Use All roles to return to the preview."
+              : "Sample campus · Changes are visible only in this session. Sign out to clear them."}
+          </p>
+        )}
+        <div>
+          {d.choices
+            .slice(0, d.demo ? 7 : undefined)
+            .map((a: Obj, i: number) => (
+              <button
+                key={a.id}
+                className="listrow"
+                onClick={async () => {
+                  if (d.tour) {
+                    location.assign(a.href);
+                    return;
+                  }
+                  let r = await act("switch", { id: a.id });
+                  if (!r.error) go("Overview");
+                }}
+              >
+                <Avatar name={a.name} i={i} />
+                <div className="grow">
+                  <strong>{a.role}</strong>
+                  <small>
+                    {a.name} · {a.college}
+                    {a.label ? " · " + a.label : ""}
+                  </small>
+                </div>
+                {d.me.id === a.id ? <Check /> : <ChevronRight />}
+              </button>
+            ))}
+        </div>
+        <button className="linebtn" onClick={() => go("Settings")}>
+          Account settings
+        </button>
+        <button
+          className="primary"
+          onClick={d.tour ? () => location.assign("/") : exit}
+        >
+          <LogOut />
+          {d.tour ? "All roles" : "Sign out"}
+        </button>
+      </div>
+    );
+  } else if (kind === "Save your recovery key") {
+    inside = (
+      <div className="stack">
+        <p>
+          This key lets you reset your password on this installation. Keep it
+          private. It is shown once.
+        </p>
+        <code>{x.key}</code>
+        <button
+          className="linebtn"
+          onClick={() => saveFile("SkillTrail-recovery.txt", x.key)}
+        >
+          <Download />
+          Save key
+        </button>
+        <button className="primary" onClick={close}>
+          Continue to dashboard
+        </button>
+      </div>
+    );
+  } else if (kind === "Search") {
+    let entries = [
+      ...menu(d.me.role, !!d.roleLinks || d.demo).map((n) => ({
+        title: n,
+        page: n,
+        id: "",
+      })),
+      ...d.events.map((e) => ({ title: e.title, page: "Discover", id: e.id })),
+    ];
+    inside = (
+      <>
+        <input
+          placeholder="Search pages and events"
+          aria-label="Search pages and events"
+          value={q}
+          onChange={(e) => search(e.target.value)}
+        />
+        {entries
+          .filter((a) => a.title.toLowerCase().includes(q.toLowerCase()))
+          .slice(0, 15)
+          .map((e) => (
+            <button
+              key={e.id || e.title}
+              className="listrow"
+              onClick={() => go(e.page, e.id)}
+            >
+              <span className="grow">{e.title}</span>
+              <ChevronRight />
+            </button>
+          ))}
+      </>
+    );
+  } else if (kind === "Notice") {
+    title = x.title;
+    inside = (
+      <div className="stack">
+        <small>
+          {x.sender || x.kind} · {when(x.at, true)} IST
+        </small>
+        <p className="pre">{x.body}</p>
+        {x.event && (
+          <button className="primary" onClick={() => go("Discover", x.event)}>
+            View event
+          </button>
+        )}
+        <button
+          className="text"
+          onClick={() => commit("dismiss", { id: x.id }, "Notice dismissed")}
+        >
+          Dismiss notice
+        </button>
+      </div>
+    );
+  } else if (kind === "Announcement") {
+    title = "New announcement";
+    const classes = d.classes;
+    const total = classes
+      .filter((c) => !q || q === c.id)
+      .reduce((s, c) => s + c.total, 0);
+    inside = (
+      <Form
+        submit="Post to class"
+        onSave={(v) => commit("post", v)}
+        extra={
+          <button type="button" className="linebtn" onClick={close}>
+            Cancel
+          </button>
+        }
+      >
+        <Field
+          label="Audience"
+          name="classId"
+          value={q}
+          optional
+          onChange={(e: any) => search(e.target.value)}
+          options={[
+            ["", "All assigned classes"],
+            ...classes.map((c) => [c.id, className(c)]),
+          ]}
+        />
+        <p>This notice will appear in {total} student inboxes.</p>
+        <Field label="Title" name="title" placeholder="What changed?" />
+        <Field
+          type="area"
+          label="Message"
+          name="body"
+          rows={6}
+          placeholder="Write an update for your class…"
+        />
+        <p className="notice">
+          In-app notifications are included. Email and push follow individual
+          preferences.
+        </p>
+      </Form>
+    );
+  } else if (
+    [
+      "Project",
+      "Account",
+      "Practice",
+      "Goal",
+      "Achievement",
+      "Course",
+    ].includes(kind)
+  ) {
+    const acc = kind === "Account";
+    title = acc
+      ? x.id
+        ? "Edit platform account"
+        : "Link a platform account"
+      : (x.id ? "Edit " : "Add ") + kind.toLowerCase();
+    inside = (
+      <Form
+        submit={acc ? "Save profile" : "Save"}
+        onSave={(v) =>
+          commit(
+            "item",
+            { ...v, id: x.id, kind, due: instant(v.due) },
+            acc ? "Platform account saved" : "Saved",
+          )
+        }
+        extra={
+          x.id ? (
+            <button
+              className="danger"
+              type="button"
+              onClick={() => {
+                if (confirm("Remove this item?"))
+                  commit("remove", { id: x.id }, "Item removed");
+              }}
+            >
+              Remove
+            </button>
+          ) : (
+            <button className="linebtn" type="button" onClick={close}>
+              Cancel
+            </button>
+          )
+        }
+      >
+        {acc ? (
+          <>
+            <p>
+              Add your public username. A link is self-reported until
+              independently verified.
+            </p>
+            <Field
+              label="Platform"
+              name="name"
+              value={platform}
+              onChange={(e: any) => select(e.target.value)}
+              options={platforms}
+            />
+            <Field
+              label="Username"
+              name="detail"
+              value={handle}
+              onChange={(e: any) => setHandle(e.target.value)}
+              placeholder="Your public username"
+            />
+            <small>
+              {platform} · @{handle || "username"}
+            </small>
+            <Field
+              label="Public link (optional)"
+              name="link"
+              value={x.link}
+              optional
+              type="url"
+              placeholder="https://"
+            />
+          </>
+        ) : (
+          <>
+            <Field
+              name="name"
+              label={kind === "Practice" ? "Problem" : "Title"}
+              value={x.name}
+            />
+            <Field
+              name="tags"
+              label={kind === "Practice" ? "Topic" : "Skills or topics"}
+              optional={kind !== "Practice"}
+              value={x.tags}
+              placeholder="Python, Arrays"
+            />
+            <Field
+              name="detail"
+              label={
+                kind === "Practice"
+                  ? "Mistake and next step"
+                  : "Notes (optional)"
+              }
+              value={x.detail}
+              type="area"
+              optional
+            />
+            <Field
+              name="link"
+              label="Link (optional)"
+              type="url"
+              value={x.link}
+              optional
+            />
+            {kind !== "Achievement" && (
+              <Field
+                name="progress"
+                label={
+                  kind === "Practice"
+                    ? "Progress in % · 100 means solved"
+                    : "Progress in %"
+                }
+                type="number"
+                min={0}
+                max={100}
+                value={x.progress || 0}
+              />
+            )}
+            <Field
+              name="due"
+              label={
+                kind === "Practice"
+                  ? "Review date (IST)"
+                  : "Date (optional, IST)"
+              }
+              type="datetime-local"
+              optional
+              value={local(x.due)}
+            />
+          </>
+        )}
+      </Form>
+    );
+  } else if (kind === "Event") return <EventEditor x={x} />;
+  else return <ManagementDialog key={kind + (x.id || "")} kind={kind} x={x} />;
+  return (
+    <Modal title={title} close={close} drawer={kind === "Announcement"}>
+      {error && (
+        <div className="alert" role="alert">
+          {error}
+        </div>
+      )}
+      {inside}
+    </Modal>
+  );
+}
+createRoot(document.getElementById("root")!).render(<App />);

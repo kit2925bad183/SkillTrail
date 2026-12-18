@@ -1,0 +1,138 @@
+SKILLTRAIL 3.4.0  |  KIT COIMBATORE
+KALAIGNARKARUNANIDHI INSTITUTE OF TECHNOLOGY - CBE
+
+For the private 62-student class, also read AIDS-A-START.txt.
+
+WhatsApp is paused. No WhatsApp messages or drafts are sent.
+
+PREVIEW ALL SEVEN ROLES
+Extract All, open SkillTrail and double-click PREVIEW-ALL-ROLES.cmd.
+Keep the window open. No account, passwords or Gmail access are needed.
+The preview uses 62 fictional learners in AIDS-A. Use sample input only.
+It never loads the college database, accounts or email configuration.
+Open more than one link in separate tabs to compare dashboards.
+
+All roles          http://127.0.0.1:4179/
+Administrator      http://127.0.0.1:4179/preview/admin
+Principal          http://127.0.0.1:4179/preview/principal
+Dean               http://127.0.0.1:4179/preview/dean
+HoD                http://127.0.0.1:4179/preview/hod
+Teacher            http://127.0.0.1:4179/preview/teacher
+Class Rep          http://127.0.0.1:4179/preview/rep
+Student            http://127.0.0.1:4179/preview/student
+
+Post an announcement as Teacher and check the Student inbox. Refresh
+the second tab for immediate results. Select All roles to return.
+Reset preview clears the sample changes. Closing the terminal also
+clears them. These local links work only on the computer running the
+preview. Live role links remain private and require authentication.
+
+1    FIRST RUN ON WINDOWS
+Right-click the Windows ZIP, choose Extract All and open SkillTrail.
+Double-click START-SKILLTRAIL.cmd. Leave its window open.
+Click the SkillTrail logo to enter the Administrator portal.
+For Gmail, run CONNECT-GMAIL.cmd before starting the real app. See
+ALERTS.txt. Email configuration is unnecessary for the role preview.
+If your browser does not open, copy the private address shown in the
+window. Keep the address containing #owner= private.
+
+Explore sample campus opens a temporary demonstration with fictional
+people and results. Try a role lets you review all seven workspaces on
+your private local preview. Sign out to clear the sample. Ordinary users
+cannot open the sample. It is disabled on Vercel.
+
+2    BEFORE ADDING REAL PEOPLE
+This edition serves KIT Coimbatore only. Choose one database first.
+Local mode uses a private SQLite file on this computer. For a shared,
+online college deployment, follow VERCEL-SETUP.txt and SUPABASE-SETUP.txt
+before registering real students. Windows and cloud databases are separate.
+
+Upgrading from a previous local version
+Stop your old server with Ctrl+C. Back up data and private settings.
+Extract this release to a new folder. Copy the entire previous data
+folder beside server.mjs before starting, keeping the backup intact.
+For an existing Supabase setup preserve your private .env settings.
+This edition refuses to merge or open multiple colleges. Use a dedicated
+KIT database. Review all legacy administrator roles, department names,
+class teachers, invitations and communication preferences before rollout.
+
+3    SET UP YOUR ACCOUNT
+Select Set up a college from the private startup link. The configured
+administrator email comes from OWNER_EMAIL. Enter your
+name and a new SkillTrail password of at least ten characters. Follow
+the email verification step if enabled. Securely save a local recovery
+key if one is shown. You can set up KIT once. Later use Sign in.
+
+Open Sign-in links. Only the original owner has this directory. Copy the
+correct address for each role. Share only the corresponding link with
+each group. Use /student.platform for students. A link alone
+cannot sign someone in. Local addresses work only on the server PC.
+After hosting, copy the links again from the real production domain.
+
+4    BUILD A CLASS
+Open Classes and add a department. Use People to invite a principal,
+dean, HoD and teachers as required. Assign at least two distinct teachers
+in the department. Open Classes, choose Create class, then enter year,
+section and term. Select the class adviser and mentor. Pending teachers
+are listed with an Invited label. They must activate before signing in.
+Use Manage teachers when staffing changes. Fill any open position after
+a teacher is suspended or deleted. A teacher can manage multiple sections.
+
+5    REGISTER PEOPLE
+People > Add member creates an invitation for an allowed role.
+The administrator may also choose Add administrator. That person gains
+the ability to delete accounts except their own and the original owner.
+
+For a whole class, select Bulk import and download the Word template.
+Include full name, register number, optional email, optional mobile and
+role. Leave role blank for Student or enter Class Rep. Use plain text
+for register numbers. Enter Indian mobile numbers as ten digits or use
+international format beginning with +. Provide only consented numbers.
+Never put passwords in a document. Word, Excel and CSV previews accept
+up to 500 rows and 3 MB. Correct duplicate records before confirming.
+Set the temporary password inside SkillTrail and save the invitation CSV
+privately. Give each person only their own code. Share the class password
+separately. Invitations expire after seven days.
+
+For AIDS-A, import the encrypted JSON file as explained in AIDS-A-START.txt.
+When the roster has no emails, users need a working sender, a private
+invitation and their class password. They sign in with the register
+number first, give a mobile number and verify an email to activate.
+
+6    ACTIVATE AND SIGN IN WITH A PREASSIGNED EMAIL
+Open the assigned role link. Select Activate account and enter the
+registered email, temporary password if assigned, and the personal code.
+Supabase mode requires an email code. Each user chooses a different
+personal password. For an extra role, use the existing personal password
+at the new role link. Use Forgot password to recover access.
+
+7    PRACTICE AND TRACK
+Platform Hub lists 14 platforms. Register opens the external site.
+Return here and select the platform to record registration. A green tick
+means the learner reported the registration. Record contest sign-ups in
+Discover. Teachers review submitted evidence and enter verified solves.
+Explore Class Sprint, Department Cup and KIT Champions in Leaderboard.
+Class reps have class totals and class standings only.
+
+Course library offers eight courses with 24 interactive examples.
+Choose Common courses to learn or Class assignments to see real class work.
+The teacher report in Platform Hub shows links, recorded clicks and lesson totals.
+Use Refresh for GitHub public repository counts or Codeforces recent solves.
+Each browser profile shares a login across tabs. Use separate profiles for
+different users. Sign out on shared devices. SQLite sessions last eight hours
+at most and can resume after restarting in the same data folder.
+
+Quiz studio contains five 200-question courses and 30 extra Study lab
+questions. Answers are graded on the server. Bookmarks, missed questions
+and personal progress are saved. Use Settings to review delivery choices.
+
+8    REMINDERS AND ACCOUNT MANAGEMENT
+Read ALERTS.txt before enabling email or SMS. Contests require the local
+server to stay awake or the hosted scheduler to run. Check the inbox.
+People lets an administrator suspend a role, cancel an invitation or
+delete an account. Deletion needs the exact email and removes all of that
+person's roles and learner records in this college. Shared messages and
+audit history remain. Deletion cannot be undone. Self-deletion is blocked.
+
+Use TEST-SKILLTRAIL.cmd to run offline checks in an isolated environment.
+Use Ctrl+C to stop the local server. Back up data, records.key and .env privately.

@@ -1,0 +1,3002 @@
+[
+ {
+  "level": "Easy",
+  "topic": "Expressions",
+  "prompt": "Compute the combined quotient and remainder.",
+  "code": "int x=7, y=2;\ncout << (x / y + x % y) << \"\\n\";",
+  "choices": [
+   "6",
+   "2",
+   "4",
+   "7"
+  ],
+  "correct": 2,
+  "explanation": "Use integer division and add the remainder.",
+  "id": "cpp-001"
+ },
+ {
+  "level": "Easy",
+  "topic": "Strings",
+  "prompt": "Locate the substring.",
+  "code": "string s=\"birch-mango\";\ncout << (s.substr(0,3)) << \"\\n\";",
+  "choices": [
+   "ang",
+   "rib",
+   "ch-",
+   "bir"
+  ],
+  "correct": 3,
+  "explanation": "The second parameter is a length. Start at index 0 and take three characters.",
+  "id": "cpp-002"
+ },
+ {
+  "level": "Easy",
+  "topic": "Vectors",
+  "prompt": "Inspect the last element.",
+  "code": "vector<int> v={7,3};\nv.push_back(2);\ncout << (v.back()) << \"\\n\";",
+  "choices": [
+   "5",
+   "2",
+   "3",
+   "1"
+  ],
+  "correct": 1,
+  "explanation": "push_back places the new element at the end.",
+  "id": "cpp-003"
+ },
+ {
+  "level": "Easy",
+  "topic": "References",
+  "prompt": "Which value changes through the reference?",
+  "code": "int x=7;\nint& r=x; r+=3;\ncout << (x) << \"\\n\";",
+  "choices": [
+   "8",
+   "13",
+   "11",
+   "10"
+  ],
+  "correct": 3,
+  "explanation": "A reference refers to the original object.",
+  "id": "cpp-004"
+ },
+ {
+  "level": "Easy",
+  "topic": "Pairs",
+  "prompt": "Evaluate the two members.",
+  "code": "pair<int,int> p={2,7};\ncout << (p.second-p.first) << \"\\n\";",
+  "choices": [
+   "8",
+   "7",
+   "6",
+   "5"
+  ],
+  "correct": 3,
+  "explanation": "second contains 7, first contains 2.",
+  "id": "cpp-005"
+ },
+ {
+  "level": "Easy",
+  "topic": "Range loops",
+  "prompt": "What sum is accumulated?",
+  "code": "int s=0;\nfor(int x: {7,2,3}) s+=x;\ncout << (s) << \"\\n\";",
+  "choices": [
+   "10",
+   "11",
+   "12",
+   "15"
+  ],
+  "correct": 2,
+  "explanation": "Every value in the initializer list is added once.",
+  "id": "cpp-006"
+ },
+ {
+  "level": "Easy",
+  "topic": "Algorithms",
+  "prompt": "Which endpoint wins the comparison?",
+  "code": "cout << (max(7-3,2)) << \"\\n\";",
+  "choices": [
+   "6",
+   "7",
+   "4",
+   "5"
+  ],
+  "correct": 2,
+  "explanation": "Evaluate the subtraction first, then select the larger argument.",
+  "id": "cpp-007"
+ },
+ {
+  "level": "Easy",
+  "topic": "Vectors",
+  "prompt": "How many elements remain after resize?",
+  "code": "vector<int> v(9,1);\nv.resize(4);\ncout << (v.size()) << \"\\n\";",
+  "choices": [
+   "4",
+   "5",
+   "3",
+   "7"
+  ],
+  "correct": 0,
+  "explanation": "resize sets the size directly. Capacity may remain larger.",
+  "id": "cpp-008"
+ },
+ {
+  "level": "Easy",
+  "topic": "Type conversion",
+  "prompt": "What is printed after casting?",
+  "code": "double x=7.8;\ncout << (static_cast<int>(x) - 2) << \"\\n\";",
+  "choices": [
+   "6",
+   "5",
+   "3",
+   "4"
+  ],
+  "correct": 1,
+  "explanation": "Conversion to int discards the fraction.",
+  "id": "cpp-009"
+ },
+ {
+  "level": "Easy",
+  "topic": "Deque",
+  "prompt": "Read the first element.",
+  "code": "deque<int> d={7,2};\nd.push_front(3);\ncout << (d.front()) << \"\\n\";",
+  "choices": [
+   "4",
+   "6",
+   "3",
+   "1"
+  ],
+  "correct": 2,
+  "explanation": "push_front prepends 3.",
+  "id": "cpp-010"
+ },
+ {
+  "level": "Easy",
+  "topic": "Strings",
+  "prompt": "Count the letters and suffix.",
+  "code": "string s=\"birch\";\ns+=string(2,'z');\ncout << (s.size()) << \"\\n\";",
+  "choices": [
+   "7",
+   "9",
+   "6",
+   "8"
+  ],
+  "correct": 0,
+  "explanation": "The word has five characters and the appended suffix has 2.",
+  "id": "cpp-011"
+ },
+ {
+  "level": "Easy",
+  "topic": "Stacks",
+  "prompt": "Which value remains at the top?",
+  "code": "stack<int> s;\ns.push(7); s.push(2); s.pop();\ncout << (s.top()) << \"\\n\";",
+  "choices": [
+   "7",
+   "6",
+   "9",
+   "5"
+  ],
+  "correct": 0,
+  "explanation": "The last pushed value leaves first.",
+  "id": "cpp-012"
+ },
+ {
+  "level": "Easy",
+  "topic": "Concepts",
+  "prompt": "Which standard container is a resizable contiguous array for int?",
+  "code": "",
+  "choices": [
+   "list<int>",
+   "set<int>",
+   "vector<int>",
+   "queue<int>"
+  ],
+  "correct": 2,
+  "explanation": "A vector stores its ordinary elements contiguously.",
+  "id": "cpp-013"
+ },
+ {
+  "level": "Easy",
+  "topic": "Concepts",
+  "prompt": "What is the default access in a class definition?",
+  "code": "",
+  "choices": [
+   "public",
+   "private",
+   "protected",
+   "internal"
+  ],
+  "correct": 1,
+  "explanation": "Members of a class default to private access.",
+  "id": "cpp-014"
+ },
+ {
+  "level": "Easy",
+  "topic": "Expressions",
+  "prompt": "Compute the combined quotient and remainder.",
+  "code": "int x=11, y=4;\ncout << (x / y + x % y) << \"\\n\";",
+  "choices": [
+   "4",
+   "5",
+   "3",
+   "8"
+  ],
+  "correct": 1,
+  "explanation": "Use integer division and add the remainder.",
+  "id": "cpp-015"
+ },
+ {
+  "level": "Easy",
+  "topic": "Strings",
+  "prompt": "Locate the substring.",
+  "code": "string s=\"mango-olive\";\ncout << (s.substr(1,3)) << \"\\n\";",
+  "choices": [
+   "bir",
+   "ang",
+   "ch-",
+   "e-b"
+  ],
+  "correct": 1,
+  "explanation": "The second parameter is a length. Start at index 1 and take three characters.",
+  "id": "cpp-016"
+ },
+ {
+  "level": "Easy",
+  "topic": "Vectors",
+  "prompt": "Inspect the last element.",
+  "code": "vector<int> v={11,2};\nv.push_back(4);\ncout << (v.back()) << \"\\n\";",
+  "choices": [
+   "3",
+   "4",
+   "6",
+   "5"
+  ],
+  "correct": 1,
+  "explanation": "push_back places the new element at the end.",
+  "id": "cpp-017"
+ },
+ {
+  "level": "Easy",
+  "topic": "References",
+  "prompt": "Which value changes through the reference?",
+  "code": "int x=11;\nint& r=x; r+=2;\ncout << (x) << \"\\n\";",
+  "choices": [
+   "15",
+   "14",
+   "13",
+   "12"
+  ],
+  "correct": 2,
+  "explanation": "A reference refers to the original object.",
+  "id": "cpp-018"
+ },
+ {
+  "level": "Easy",
+  "topic": "Pairs",
+  "prompt": "Evaluate the two members.",
+  "code": "pair<int,int> p={4,11};\ncout << (p.second-p.first) << \"\\n\";",
+  "choices": [
+   "6",
+   "10",
+   "5",
+   "7"
+  ],
+  "correct": 3,
+  "explanation": "second contains 11, first contains 4.",
+  "id": "cpp-019"
+ },
+ {
+  "level": "Easy",
+  "topic": "Range loops",
+  "prompt": "What sum is accumulated?",
+  "code": "int s=0;\nfor(int x: {11,4,2}) s+=x;\ncout << (s) << \"\\n\";",
+  "choices": [
+   "15",
+   "18",
+   "16",
+   "17"
+  ],
+  "correct": 3,
+  "explanation": "Every value in the initializer list is added once.",
+  "id": "cpp-020"
+ },
+ {
+  "level": "Easy",
+  "topic": "Algorithms",
+  "prompt": "Which endpoint wins the comparison?",
+  "code": "cout << (max(11-2,4)) << \"\\n\";",
+  "choices": [
+   "10",
+   "9",
+   "12",
+   "11"
+  ],
+  "correct": 1,
+  "explanation": "Evaluate the subtraction first, then select the larger argument.",
+  "id": "cpp-021"
+ },
+ {
+  "level": "Easy",
+  "topic": "Vectors",
+  "prompt": "How many elements remain after resize?",
+  "code": "vector<int> v(15,1);\nv.resize(5);\ncout << (v.size()) << \"\\n\";",
+  "choices": [
+   "4",
+   "6",
+   "7",
+   "5"
+  ],
+  "correct": 3,
+  "explanation": "resize sets the size directly. Capacity may remain larger.",
+  "id": "cpp-022"
+ },
+ {
+  "level": "Easy",
+  "topic": "Type conversion",
+  "prompt": "What is printed after casting?",
+  "code": "double x=11.8;\ncout << (static_cast<int>(x) - 4) << \"\\n\";",
+  "choices": [
+   "5",
+   "10",
+   "7",
+   "6"
+  ],
+  "correct": 2,
+  "explanation": "Conversion to int discards the fraction.",
+  "id": "cpp-023"
+ },
+ {
+  "level": "Easy",
+  "topic": "Deque",
+  "prompt": "Read the first element.",
+  "code": "deque<int> d={11,4};\nd.push_front(2);\ncout << (d.front()) << \"\\n\";",
+  "choices": [
+   "0",
+   "4",
+   "5",
+   "2"
+  ],
+  "correct": 3,
+  "explanation": "push_front prepends 2.",
+  "id": "cpp-024"
+ },
+ {
+  "level": "Easy",
+  "topic": "Strings",
+  "prompt": "Count the letters and suffix.",
+  "code": "string s=\"mango\";\ns+=string(3,'z');\ncout << (s.size()) << \"\\n\";",
+  "choices": [
+   "7",
+   "6",
+   "11",
+   "8"
+  ],
+  "correct": 3,
+  "explanation": "The word has five characters and the appended suffix has 3.",
+  "id": "cpp-025"
+ },
+ {
+  "level": "Easy",
+  "topic": "Stacks",
+  "prompt": "Which value remains at the top?",
+  "code": "stack<int> s;\ns.push(11); s.push(4); s.pop();\ncout << (s.top()) << \"\\n\";",
+  "choices": [
+   "10",
+   "13",
+   "11",
+   "14"
+  ],
+  "correct": 2,
+  "explanation": "The last pushed value leaves first.",
+  "id": "cpp-026"
+ },
+ {
+  "level": "Easy",
+  "topic": "Concepts",
+  "prompt": "Which operator normally inserts a value into cout?",
+  "code": "",
+  "choices": [
+   "->",
+   "::",
+   ">>",
+   "<<"
+  ],
+  "correct": 3,
+  "explanation": "The stream insertion operator sends data to an output stream.",
+  "id": "cpp-027"
+ },
+ {
+  "level": "Easy",
+  "topic": "Concepts",
+  "prompt": "What is the default access in a struct definition?",
+  "code": "",
+  "choices": [
+   "protected",
+   "public",
+   "package",
+   "private"
+  ],
+  "correct": 1,
+  "explanation": "Members of a struct default to public access.",
+  "id": "cpp-028"
+ },
+ {
+  "level": "Easy",
+  "topic": "Expressions",
+  "prompt": "Compute the combined quotient and remainder.",
+  "code": "int x=9, y=5;\ncout << (x / y + x % y) << \"\\n\";",
+  "choices": [
+   "6",
+   "5",
+   "4",
+   "7"
+  ],
+  "correct": 1,
+  "explanation": "Use integer division and add the remainder.",
+  "id": "cpp-029"
+ },
+ {
+  "level": "Easy",
+  "topic": "Strings",
+  "prompt": "Locate the substring.",
+  "code": "string s=\"olive-peach\";\ncout << (s.substr(2,3)) << \"\\n\";",
+  "choices": [
+   "ang",
+   "e-b",
+   "ive",
+   "evi"
+  ],
+  "correct": 2,
+  "explanation": "The second parameter is a length. Start at index 2 and take three characters.",
+  "id": "cpp-030"
+ },
+ {
+  "level": "Easy",
+  "topic": "Vectors",
+  "prompt": "Inspect the last element.",
+  "code": "vector<int> v={9,4};\nv.push_back(5);\ncout << (v.back()) << \"\\n\";",
+  "choices": [
+   "5",
+   "3",
+   "8",
+   "4"
+  ],
+  "correct": 0,
+  "explanation": "push_back places the new element at the end.",
+  "id": "cpp-031"
+ },
+ {
+  "level": "Easy",
+  "topic": "References",
+  "prompt": "Which value changes through the reference?",
+  "code": "int x=9;\nint& r=x; r+=4;\ncout << (x) << \"\\n\";",
+  "choices": [
+   "13",
+   "16",
+   "12",
+   "11"
+  ],
+  "correct": 0,
+  "explanation": "A reference refers to the original object.",
+  "id": "cpp-032"
+ },
+ {
+  "level": "Easy",
+  "topic": "Pairs",
+  "prompt": "Evaluate the two members.",
+  "code": "pair<int,int> p={5,9};\ncout << (p.second-p.first) << \"\\n\";",
+  "choices": [
+   "5",
+   "3",
+   "4",
+   "2"
+  ],
+  "correct": 2,
+  "explanation": "second contains 9, first contains 5.",
+  "id": "cpp-033"
+ },
+ {
+  "level": "Easy",
+  "topic": "Range loops",
+  "prompt": "What sum is accumulated?",
+  "code": "int s=0;\nfor(int x: {9,5,4}) s+=x;\ncout << (s) << \"\\n\";",
+  "choices": [
+   "19",
+   "18",
+   "21",
+   "20"
+  ],
+  "correct": 1,
+  "explanation": "Every value in the initializer list is added once.",
+  "id": "cpp-034"
+ },
+ {
+  "level": "Easy",
+  "topic": "Algorithms",
+  "prompt": "Which endpoint wins the comparison?",
+  "code": "cout << (max(9-4,5)) << \"\\n\";",
+  "choices": [
+   "7",
+   "5",
+   "8",
+   "3"
+  ],
+  "correct": 1,
+  "explanation": "Evaluate the subtraction first, then select the larger argument.",
+  "id": "cpp-035"
+ },
+ {
+  "level": "Easy",
+  "topic": "Vectors",
+  "prompt": "How many elements remain after resize?",
+  "code": "vector<int> v(14,1);\nv.resize(6);\ncout << (v.size()) << \"\\n\";",
+  "choices": [
+   "8",
+   "9",
+   "6",
+   "4"
+  ],
+  "correct": 2,
+  "explanation": "resize sets the size directly. Capacity may remain larger.",
+  "id": "cpp-036"
+ },
+ {
+  "level": "Easy",
+  "topic": "Type conversion",
+  "prompt": "What is printed after casting?",
+  "code": "double x=9.8;\ncout << (static_cast<int>(x) - 5) << \"\\n\";",
+  "choices": [
+   "4",
+   "6",
+   "3",
+   "5"
+  ],
+  "correct": 0,
+  "explanation": "Conversion to int discards the fraction.",
+  "id": "cpp-037"
+ },
+ {
+  "level": "Easy",
+  "topic": "Deque",
+  "prompt": "Read the first element.",
+  "code": "deque<int> d={9,5};\nd.push_front(4);\ncout << (d.front()) << \"\\n\";",
+  "choices": [
+   "6",
+   "5",
+   "2",
+   "4"
+  ],
+  "correct": 3,
+  "explanation": "push_front prepends 4.",
+  "id": "cpp-038"
+ },
+ {
+  "level": "Easy",
+  "topic": "Strings",
+  "prompt": "Count the letters and suffix.",
+  "code": "string s=\"olive\";\ns+=string(4,'z');\ncout << (s.size()) << \"\\n\";",
+  "choices": [
+   "9",
+   "12",
+   "10",
+   "8"
+  ],
+  "correct": 0,
+  "explanation": "The word has five characters and the appended suffix has 4.",
+  "id": "cpp-039"
+ },
+ {
+  "level": "Easy",
+  "topic": "Stacks",
+  "prompt": "Which value remains at the top?",
+  "code": "stack<int> s;\ns.push(9); s.push(5); s.pop();\ncout << (s.top()) << \"\\n\";",
+  "choices": [
+   "11",
+   "9",
+   "7",
+   "10"
+  ],
+  "correct": 1,
+  "explanation": "The last pushed value leaves first.",
+  "id": "cpp-040"
+ },
+ {
+  "level": "Easy",
+  "topic": "Concepts",
+  "prompt": "Which keyword lets the compiler deduce a variable type from an initializer?",
+  "code": "",
+  "choices": [
+   "typedef",
+   "dynamic",
+   "auto",
+   "infer"
+  ],
+  "correct": 2,
+  "explanation": "auto asks the compiler to deduce the declared type.",
+  "id": "cpp-041"
+ },
+ {
+  "level": "Easy",
+  "topic": "Concepts",
+  "prompt": "Which literal denotes a null pointer in modern C++?",
+  "code": "",
+  "choices": [
+   "nullptr",
+   "nil",
+   "void",
+   "None"
+  ],
+  "correct": 0,
+  "explanation": "nullptr has its own type and converts to a null pointer.",
+  "id": "cpp-042"
+ },
+ {
+  "level": "Easy",
+  "topic": "Expressions",
+  "prompt": "Compute the combined quotient and remainder.",
+  "code": "int x=14, y=3;\ncout << (x / y + x % y) << \"\\n\";",
+  "choices": [
+   "6",
+   "9",
+   "8",
+   "4"
+  ],
+  "correct": 0,
+  "explanation": "Use integer division and add the remainder.",
+  "id": "cpp-043"
+ },
+ {
+  "level": "Easy",
+  "topic": "Strings",
+  "prompt": "Locate the substring.",
+  "code": "string s=\"peach-maple\";\ncout << (s.substr(3,3)) << \"\\n\";",
+  "choices": [
+   "-hc",
+   "ch-",
+   "ang",
+   "e-b"
+  ],
+  "correct": 1,
+  "explanation": "The second parameter is a length. Start at index 3 and take three characters.",
+  "id": "cpp-044"
+ },
+ {
+  "level": "Easy",
+  "topic": "Vectors",
+  "prompt": "Inspect the last element.",
+  "code": "vector<int> v={14,5};\nv.push_back(3);\ncout << (v.back()) << \"\\n\";",
+  "choices": [
+   "2",
+   "1",
+   "4",
+   "3"
+  ],
+  "correct": 3,
+  "explanation": "push_back places the new element at the end.",
+  "id": "cpp-045"
+ },
+ {
+  "level": "Easy",
+  "topic": "References",
+  "prompt": "Which value changes through the reference?",
+  "code": "int x=14;\nint& r=x; r+=5;\ncout << (x) << \"\\n\";",
+  "choices": [
+   "20",
+   "19",
+   "18",
+   "17"
+  ],
+  "correct": 1,
+  "explanation": "A reference refers to the original object.",
+  "id": "cpp-046"
+ },
+ {
+  "level": "Easy",
+  "topic": "Pairs",
+  "prompt": "Evaluate the two members.",
+  "code": "pair<int,int> p={3,14};\ncout << (p.second-p.first) << \"\\n\";",
+  "choices": [
+   "13",
+   "10",
+   "11",
+   "12"
+  ],
+  "correct": 2,
+  "explanation": "second contains 14, first contains 3.",
+  "id": "cpp-047"
+ },
+ {
+  "level": "Easy",
+  "topic": "Range loops",
+  "prompt": "What sum is accumulated?",
+  "code": "int s=0;\nfor(int x: {14,3,5}) s+=x;\ncout << (s) << \"\\n\";",
+  "choices": [
+   "22",
+   "24",
+   "21",
+   "25"
+  ],
+  "correct": 0,
+  "explanation": "Every value in the initializer list is added once.",
+  "id": "cpp-048"
+ },
+ {
+  "level": "Easy",
+  "topic": "Algorithms",
+  "prompt": "Which endpoint wins the comparison?",
+  "code": "cout << (max(14-5,3)) << \"\\n\";",
+  "choices": [
+   "10",
+   "8",
+   "11",
+   "9"
+  ],
+  "correct": 3,
+  "explanation": "Evaluate the subtraction first, then select the larger argument.",
+  "id": "cpp-049"
+ },
+ {
+  "level": "Easy",
+  "topic": "Vectors",
+  "prompt": "How many elements remain after resize?",
+  "code": "vector<int> v(17,1);\nv.resize(7);\ncout << (v.size()) << \"\\n\";",
+  "choices": [
+   "6",
+   "5",
+   "8",
+   "7"
+  ],
+  "correct": 3,
+  "explanation": "resize sets the size directly. Capacity may remain larger.",
+  "id": "cpp-050"
+ },
+ {
+  "level": "Easy",
+  "topic": "Type conversion",
+  "prompt": "What is printed after casting?",
+  "code": "double x=14.8;\ncout << (static_cast<int>(x) - 3) << \"\\n\";",
+  "choices": [
+   "10",
+   "11",
+   "12",
+   "13"
+  ],
+  "correct": 1,
+  "explanation": "Conversion to int discards the fraction.",
+  "id": "cpp-051"
+ },
+ {
+  "level": "Easy",
+  "topic": "Deque",
+  "prompt": "Read the first element.",
+  "code": "deque<int> d={14,3};\nd.push_front(5);\ncout << (d.front()) << \"\\n\";",
+  "choices": [
+   "6",
+   "4",
+   "3",
+   "5"
+  ],
+  "correct": 3,
+  "explanation": "push_front prepends 5.",
+  "id": "cpp-052"
+ },
+ {
+  "level": "Easy",
+  "topic": "Strings",
+  "prompt": "Count the letters and suffix.",
+  "code": "string s=\"peach\";\ns+=string(5,'z');\ncout << (s.size()) << \"\\n\";",
+  "choices": [
+   "12",
+   "11",
+   "10",
+   "8"
+  ],
+  "correct": 2,
+  "explanation": "The word has five characters and the appended suffix has 5.",
+  "id": "cpp-053"
+ },
+ {
+  "level": "Easy",
+  "topic": "Stacks",
+  "prompt": "Which value remains at the top?",
+  "code": "stack<int> s;\ns.push(14); s.push(3); s.pop();\ncout << (s.top()) << \"\\n\";",
+  "choices": [
+   "12",
+   "14",
+   "16",
+   "17"
+  ],
+  "correct": 1,
+  "explanation": "The last pushed value leaves first.",
+  "id": "cpp-054"
+ },
+ {
+  "level": "Easy",
+  "topic": "Concepts",
+  "prompt": "Which container is a last-in first-out adapter?",
+  "code": "",
+  "choices": [
+   "stack",
+   "queue",
+   "map",
+   "set"
+  ],
+  "correct": 0,
+  "explanation": "A stack exposes its most recently pushed item.",
+  "id": "cpp-055"
+ },
+ {
+  "level": "Easy",
+  "topic": "Concepts",
+  "prompt": "Which vector method removes the last element?",
+  "code": "",
+  "choices": [
+   "front",
+   "back",
+   "pop_back",
+   "remove_last"
+  ],
+  "correct": 2,
+  "explanation": "pop_back destroys the last element of a nonempty vector.",
+  "id": "cpp-056"
+ },
+ {
+  "level": "Easy",
+  "topic": "Expressions",
+  "prompt": "Compute the combined quotient and remainder.",
+  "code": "int x=17, y=6;\ncout << (x / y + x % y) << \"\\n\";",
+  "choices": [
+   "8",
+   "10",
+   "7",
+   "5"
+  ],
+  "correct": 2,
+  "explanation": "Use integer division and add the remainder.",
+  "id": "cpp-057"
+ },
+ {
+  "level": "Easy",
+  "topic": "Strings",
+  "prompt": "Locate the substring.",
+  "code": "string s=\"maple-birch\";\ncout << (s.substr(4,3)) << \"\\n\";",
+  "choices": [
+   "ch-",
+   "b-e",
+   "ive",
+   "e-b"
+  ],
+  "correct": 3,
+  "explanation": "The second parameter is a length. Start at index 4 and take three characters.",
+  "id": "cpp-058"
+ },
+ {
+  "level": "Easy",
+  "topic": "Vectors",
+  "prompt": "Inspect the last element.",
+  "code": "vector<int> v={17,3};\nv.push_back(6);\ncout << (v.back()) << \"\\n\";",
+  "choices": [
+   "7",
+   "4",
+   "6",
+   "8"
+  ],
+  "correct": 2,
+  "explanation": "push_back places the new element at the end.",
+  "id": "cpp-059"
+ },
+ {
+  "level": "Easy",
+  "topic": "References",
+  "prompt": "Which value changes through the reference?",
+  "code": "int x=17;\nint& r=x; r+=3;\ncout << (x) << \"\\n\";",
+  "choices": [
+   "23",
+   "20",
+   "19",
+   "22"
+  ],
+  "correct": 1,
+  "explanation": "A reference refers to the original object.",
+  "id": "cpp-060"
+ },
+ {
+  "level": "Easy",
+  "topic": "Pairs",
+  "prompt": "Evaluate the two members.",
+  "code": "pair<int,int> p={6,17};\ncout << (p.second-p.first) << \"\\n\";",
+  "choices": [
+   "9",
+   "14",
+   "11",
+   "10"
+  ],
+  "correct": 2,
+  "explanation": "second contains 17, first contains 6.",
+  "id": "cpp-061"
+ },
+ {
+  "level": "Easy",
+  "topic": "Range loops",
+  "prompt": "What sum is accumulated?",
+  "code": "int s=0;\nfor(int x: {17,6,3}) s+=x;\ncout << (s) << \"\\n\";",
+  "choices": [
+   "25",
+   "27",
+   "26",
+   "24"
+  ],
+  "correct": 2,
+  "explanation": "Every value in the initializer list is added once.",
+  "id": "cpp-062"
+ },
+ {
+  "level": "Easy",
+  "topic": "Algorithms",
+  "prompt": "Which endpoint wins the comparison?",
+  "code": "cout << (max(17-3,6)) << \"\\n\";",
+  "choices": [
+   "12",
+   "16",
+   "17",
+   "14"
+  ],
+  "correct": 3,
+  "explanation": "Evaluate the subtraction first, then select the larger argument.",
+  "id": "cpp-063"
+ },
+ {
+  "level": "Easy",
+  "topic": "Vectors",
+  "prompt": "How many elements remain after resize?",
+  "code": "vector<int> v(23,1);\nv.resize(8);\ncout << (v.size()) << \"\\n\";",
+  "choices": [
+   "8",
+   "7",
+   "9",
+   "10"
+  ],
+  "correct": 0,
+  "explanation": "resize sets the size directly. Capacity may remain larger.",
+  "id": "cpp-064"
+ },
+ {
+  "level": "Easy",
+  "topic": "Type conversion",
+  "prompt": "What is printed after casting?",
+  "code": "double x=17.8;\ncout << (static_cast<int>(x) - 6) << \"\\n\";",
+  "choices": [
+   "11",
+   "13",
+   "10",
+   "9"
+  ],
+  "correct": 0,
+  "explanation": "Conversion to int discards the fraction.",
+  "id": "cpp-065"
+ },
+ {
+  "level": "Easy",
+  "topic": "Deque",
+  "prompt": "Read the first element.",
+  "code": "deque<int> d={17,6};\nd.push_front(3);\ncout << (d.front()) << \"\\n\";",
+  "choices": [
+   "3",
+   "1",
+   "5",
+   "6"
+  ],
+  "correct": 0,
+  "explanation": "push_front prepends 3.",
+  "id": "cpp-066"
+ },
+ {
+  "level": "Easy",
+  "topic": "Strings",
+  "prompt": "Count the letters and suffix.",
+  "code": "string s=\"maple\";\ns+=string(6,'z');\ncout << (s.size()) << \"\\n\";",
+  "choices": [
+   "13",
+   "14",
+   "9",
+   "11"
+  ],
+  "correct": 3,
+  "explanation": "The word has five characters and the appended suffix has 6.",
+  "id": "cpp-067"
+ },
+ {
+  "level": "Easy",
+  "topic": "Stacks",
+  "prompt": "Which value remains at the top?",
+  "code": "stack<int> s;\ns.push(17); s.push(6); s.pop();\ncout << (s.top()) << \"\\n\";",
+  "choices": [
+   "18",
+   "19",
+   "15",
+   "17"
+  ],
+  "correct": 3,
+  "explanation": "The last pushed value leaves first.",
+  "id": "cpp-068"
+ },
+ {
+  "level": "Easy",
+  "topic": "Concepts",
+  "prompt": "Which keyword declares a namespace?",
+  "code": "",
+  "choices": [
+   "package",
+   "scope",
+   "namespace",
+   "using"
+  ],
+  "correct": 2,
+  "explanation": "A namespace groups names under a common qualifier.",
+  "id": "cpp-069"
+ },
+ {
+  "level": "Easy",
+  "topic": "Concepts",
+  "prompt": "Which header declares std::sort?",
+  "code": "",
+  "choices": [
+   "algorithm",
+   "string",
+   "numeric",
+   "memory"
+  ],
+  "correct": 0,
+  "explanation": "The standard sorting algorithms are in algorithm.",
+  "id": "cpp-070"
+ },
+ {
+  "level": "Medium",
+  "topic": "Algorithms",
+  "prompt": "Trace the sorted range.",
+  "code": "vector<int> v={9,2,3,4,7};\nsort(v.begin(),v.end());\ncout << (v[0]) << \"\\n\";",
+  "choices": [
+   "1",
+   "3",
+   "0",
+   "2"
+  ],
+  "correct": 3,
+  "explanation": "Sort in ascending order before reading index 0.",
+  "id": "cpp-071"
+ },
+ {
+  "level": "Medium",
+  "topic": "Iterators",
+  "prompt": "Which element follows the erase?",
+  "code": "vector<int> v={9,7,3,2};\nauto it=v.erase(v.begin()+1);\ncout << (*it) << \"\\n\";",
+  "choices": [
+   "6",
+   "2",
+   "3",
+   "1"
+  ],
+  "correct": 2,
+  "explanation": "erase returns the iterator immediately after the removed element.",
+  "id": "cpp-072"
+ },
+ {
+  "level": "Medium",
+  "topic": "Maps",
+  "prompt": "What sum belongs to the key?",
+  "code": "map<string,int> m;\nm[\"birch\"]+=2; m[\"birch\"]+=7;\ncout << (m[\"birch\"]) << \"\\n\";",
+  "choices": [
+   "9",
+   "12",
+   "10",
+   "8"
+  ],
+  "correct": 0,
+  "explanation": "A missing int value is initialized to zero, then both increments apply.",
+  "id": "cpp-073"
+ },
+ {
+  "level": "Medium",
+  "topic": "Sets",
+  "prompt": "How many values are distinct?",
+  "code": "set<int> s={7,3,2,2,3};\ncout << (s.size()) << \"\\n\";",
+  "choices": [
+   "4",
+   "5",
+   "3",
+   "2"
+  ],
+  "correct": 2,
+  "explanation": "set keeps one copy of each value.",
+  "id": "cpp-074"
+ },
+ {
+  "level": "Medium",
+  "topic": "References",
+  "prompt": "Which changes survive iteration by value?",
+  "code": "vector<int> v={7,2};\nfor(auto x:v) x+=4;\ncout << (v[0]+v[1]) << \"\\n\";",
+  "choices": [
+   "12",
+   "11",
+   "10",
+   "9"
+  ],
+  "correct": 3,
+  "explanation": "The loop modifies local copies, leaving the vector unchanged.",
+  "id": "cpp-075"
+ },
+ {
+  "level": "Medium",
+  "topic": "References",
+  "prompt": "Which changes survive iteration by reference?",
+  "code": "vector<int> v={7,2};\nfor(auto& x:v) x+=4;\ncout << (v[0]+v[1]) << \"\\n\";",
+  "choices": [
+   "16",
+   "17",
+   "18",
+   "15"
+  ],
+  "correct": 1,
+  "explanation": "Both elements are incremented through references.",
+  "id": "cpp-076"
+ },
+ {
+  "level": "Medium",
+  "topic": "Queues",
+  "prompt": "Which value moves to the front?",
+  "code": "queue<int> q;\nfor(int x:{7,2,3}) q.push(x);\nq.pop();\ncout << (q.front()) << \"\\n\";",
+  "choices": [
+   "0",
+   "5",
+   "2",
+   "3"
+  ],
+  "correct": 2,
+  "explanation": "The earliest inserted item is removed first.",
+  "id": "cpp-077"
+ },
+ {
+  "level": "Medium",
+  "topic": "Numeric algorithms",
+  "prompt": "Determine the sum including its seed.",
+  "code": "vector<int> v={7,3,4};\ncout << (accumulate(v.begin(),v.end(),2)) << \"\\n\";",
+  "choices": [
+   "14",
+   "15",
+   "17",
+   "16"
+  ],
+  "correct": 3,
+  "explanation": "accumulate begins with 2 and adds the range.",
+  "id": "cpp-078"
+ },
+ {
+  "level": "Medium",
+  "topic": "Lambdas",
+  "prompt": "Trace capture by value.",
+  "code": "int n=7;\nauto f=[n](int x){return n+x;};\nn+=4;\ncout << (f(3)) << \"\\n\";",
+  "choices": [
+   "11",
+   "12",
+   "9",
+   "10"
+  ],
+  "correct": 3,
+  "explanation": "The lambda keeps a copy of n at the time of construction.",
+  "id": "cpp-079"
+ },
+ {
+  "level": "Medium",
+  "topic": "Binary search",
+  "prompt": "How many elements are below the key?",
+  "code": "vector<int> v={1,3,4,6,9,11,13,15,18};\ncout << (lower_bound(v.begin(),v.end(),7) - v.begin()) << \"\\n\";",
+  "choices": [
+   "4",
+   "2",
+   "6",
+   "5"
+  ],
+  "correct": 0,
+  "explanation": "lower_bound locates the first element not less than the key.",
+  "id": "cpp-080"
+ },
+ {
+  "level": "Medium",
+  "topic": "Priority queues",
+  "prompt": "Which value is returned from the minimum heap?",
+  "code": "priority_queue<int,vector<int>,greater<int>> p;\nfor(int x:{7,2,3,4}) p.push(x);\np.pop();\ncout << (p.top()) << \"\\n\";",
+  "choices": [
+   "1",
+   "3",
+   "4",
+   "2"
+  ],
+  "correct": 1,
+  "explanation": "greater makes the smallest value the head. Remove it, then read the next smallest.",
+  "id": "cpp-081"
+ },
+ {
+  "level": "Medium",
+  "topic": "String search",
+  "prompt": "Where does the suffix begin?",
+  "code": "string s=string(2,'_')+\"birch\";\ncout << (s.find(\"birch\")) << \"\\n\";",
+  "choices": [
+   "5",
+   "1",
+   "2",
+   "4"
+  ],
+  "correct": 2,
+  "explanation": "The word begins immediately after 2 underscore characters.",
+  "id": "cpp-082"
+ },
+ {
+  "level": "Medium",
+  "topic": "Concepts",
+  "prompt": "Which method reserves vector capacity without changing size?",
+  "code": "",
+  "choices": [
+   "reserve",
+   "resize",
+   "clear",
+   "assign"
+  ],
+  "correct": 0,
+  "explanation": "reserve requests space for future elements.",
+  "id": "cpp-083"
+ },
+ {
+  "level": "Medium",
+  "topic": "Algorithms",
+  "prompt": "Trace the sorted range.",
+  "code": "vector<int> v={15,4,2,5,11};\nsort(v.begin(),v.end());\ncout << (v[1]) << \"\\n\";",
+  "choices": [
+   "7",
+   "5",
+   "6",
+   "4"
+  ],
+  "correct": 3,
+  "explanation": "Sort in ascending order before reading index 1.",
+  "id": "cpp-084"
+ },
+ {
+  "level": "Medium",
+  "topic": "Iterators",
+  "prompt": "Which element follows the erase?",
+  "code": "vector<int> v={15,11,2,4};\nauto it=v.erase(v.begin()+1);\ncout << (*it) << \"\\n\";",
+  "choices": [
+   "0",
+   "2",
+   "5",
+   "4"
+  ],
+  "correct": 1,
+  "explanation": "erase returns the iterator immediately after the removed element.",
+  "id": "cpp-085"
+ },
+ {
+  "level": "Medium",
+  "topic": "Maps",
+  "prompt": "What sum belongs to the key?",
+  "code": "map<string,int> m;\nm[\"mango\"]+=4; m[\"mango\"]+=11;\ncout << (m[\"mango\"]) << \"\\n\";",
+  "choices": [
+   "13",
+   "17",
+   "14",
+   "15"
+  ],
+  "correct": 3,
+  "explanation": "A missing int value is initialized to zero, then both increments apply.",
+  "id": "cpp-086"
+ },
+ {
+  "level": "Medium",
+  "topic": "Sets",
+  "prompt": "How many values are distinct?",
+  "code": "set<int> s={11,2,4,3,2};\ncout << (s.size()) << \"\\n\";",
+  "choices": [
+   "2",
+   "4",
+   "7",
+   "3"
+  ],
+  "correct": 1,
+  "explanation": "set keeps one copy of each value.",
+  "id": "cpp-087"
+ },
+ {
+  "level": "Medium",
+  "topic": "References",
+  "prompt": "Which changes survive iteration by value?",
+  "code": "vector<int> v={11,4};\nfor(auto x:v) x+=5;\ncout << (v[0]+v[1]) << \"\\n\";",
+  "choices": [
+   "17",
+   "16",
+   "15",
+   "18"
+  ],
+  "correct": 2,
+  "explanation": "The loop modifies local copies, leaving the vector unchanged.",
+  "id": "cpp-088"
+ },
+ {
+  "level": "Medium",
+  "topic": "References",
+  "prompt": "Which changes survive iteration by reference?",
+  "code": "vector<int> v={11,4};\nfor(auto& x:v) x+=5;\ncout << (v[0]+v[1]) << \"\\n\";",
+  "choices": [
+   "26",
+   "25",
+   "27",
+   "23"
+  ],
+  "correct": 1,
+  "explanation": "Both elements are incremented through references.",
+  "id": "cpp-089"
+ },
+ {
+  "level": "Medium",
+  "topic": "Queues",
+  "prompt": "Which value moves to the front?",
+  "code": "queue<int> q;\nfor(int x:{11,4,2}) q.push(x);\nq.pop();\ncout << (q.front()) << \"\\n\";",
+  "choices": [
+   "3",
+   "2",
+   "7",
+   "4"
+  ],
+  "correct": 3,
+  "explanation": "The earliest inserted item is removed first.",
+  "id": "cpp-090"
+ },
+ {
+  "level": "Medium",
+  "topic": "Numeric algorithms",
+  "prompt": "Determine the sum including its seed.",
+  "code": "vector<int> v={11,2,5};\ncout << (accumulate(v.begin(),v.end(),4)) << \"\\n\";",
+  "choices": [
+   "24",
+   "23",
+   "25",
+   "22"
+  ],
+  "correct": 3,
+  "explanation": "accumulate begins with 4 and adds the range.",
+  "id": "cpp-091"
+ },
+ {
+  "level": "Medium",
+  "topic": "Lambdas",
+  "prompt": "Trace capture by value.",
+  "code": "int n=11;\nauto f=[n](int x){return n+x;};\nn+=5;\ncout << (f(2)) << \"\\n\";",
+  "choices": [
+   "11",
+   "15",
+   "14",
+   "13"
+  ],
+  "correct": 3,
+  "explanation": "The lambda keeps a copy of n at the time of construction.",
+  "id": "cpp-092"
+ },
+ {
+  "level": "Medium",
+  "topic": "Binary search",
+  "prompt": "How many elements are below the key?",
+  "code": "vector<int> v={1,3,4,6,9,11,13,15,18};\ncout << (lower_bound(v.begin(),v.end(),11) - v.begin()) << \"\\n\";",
+  "choices": [
+   "7",
+   "8",
+   "5",
+   "4"
+  ],
+  "correct": 2,
+  "explanation": "lower_bound locates the first element not less than the key.",
+  "id": "cpp-093"
+ },
+ {
+  "level": "Medium",
+  "topic": "Priority queues",
+  "prompt": "Which value is returned from the minimum heap?",
+  "code": "priority_queue<int,vector<int>,greater<int>> p;\nfor(int x:{11,4,2,5}) p.push(x);\np.pop();\ncout << (p.top()) << \"\\n\";",
+  "choices": [
+   "4",
+   "6",
+   "7",
+   "2"
+  ],
+  "correct": 0,
+  "explanation": "greater makes the smallest value the head. Remove it, then read the next smallest.",
+  "id": "cpp-094"
+ },
+ {
+  "level": "Medium",
+  "topic": "String search",
+  "prompt": "Where does the suffix begin?",
+  "code": "string s=string(3,'_')+\"mango\";\ncout << (s.find(\"mango\")) << \"\\n\";",
+  "choices": [
+   "6",
+   "2",
+   "5",
+   "3"
+  ],
+  "correct": 3,
+  "explanation": "The word begins immediately after 3 underscore characters.",
+  "id": "cpp-095"
+ },
+ {
+  "level": "Medium",
+  "topic": "Concepts",
+  "prompt": "Which pointer type expresses exclusive ownership?",
+  "code": "",
+  "choices": [
+   "weak_ptr",
+   "void pointer",
+   "unique_ptr",
+   "shared_ptr"
+  ],
+  "correct": 2,
+  "explanation": "A unique_ptr can transfer ownership but cannot copy it.",
+  "id": "cpp-096"
+ },
+ {
+  "level": "Medium",
+  "topic": "Algorithms",
+  "prompt": "Trace the sorted range.",
+  "code": "vector<int> v={14,5,4,6,9};\nsort(v.begin(),v.end());\ncout << (v[2]) << \"\\n\";",
+  "choices": [
+   "6",
+   "4",
+   "9",
+   "8"
+  ],
+  "correct": 0,
+  "explanation": "Sort in ascending order before reading index 2.",
+  "id": "cpp-097"
+ },
+ {
+  "level": "Medium",
+  "topic": "Iterators",
+  "prompt": "Which element follows the erase?",
+  "code": "vector<int> v={14,9,4,5};\nauto it=v.erase(v.begin()+1);\ncout << (*it) << \"\\n\";",
+  "choices": [
+   "7",
+   "6",
+   "2",
+   "4"
+  ],
+  "correct": 3,
+  "explanation": "erase returns the iterator immediately after the removed element.",
+  "id": "cpp-098"
+ },
+ {
+  "level": "Medium",
+  "topic": "Maps",
+  "prompt": "What sum belongs to the key?",
+  "code": "map<string,int> m;\nm[\"olive\"]+=5; m[\"olive\"]+=9;\ncout << (m[\"olive\"]) << \"\\n\";",
+  "choices": [
+   "14",
+   "16",
+   "13",
+   "17"
+  ],
+  "correct": 0,
+  "explanation": "A missing int value is initialized to zero, then both increments apply.",
+  "id": "cpp-099"
+ },
+ {
+  "level": "Medium",
+  "topic": "Sets",
+  "prompt": "How many values are distinct?",
+  "code": "set<int> s={9,4,5,4,4};\ncout << (s.size()) << \"\\n\";",
+  "choices": [
+   "2",
+   "1",
+   "6",
+   "3"
+  ],
+  "correct": 3,
+  "explanation": "set keeps one copy of each value.",
+  "id": "cpp-100"
+ },
+ {
+  "level": "Medium",
+  "topic": "References",
+  "prompt": "Which changes survive iteration by value?",
+  "code": "vector<int> v={9,5};\nfor(auto x:v) x+=6;\ncout << (v[0]+v[1]) << \"\\n\";",
+  "choices": [
+   "17",
+   "12",
+   "14",
+   "15"
+  ],
+  "correct": 2,
+  "explanation": "The loop modifies local copies, leaving the vector unchanged.",
+  "id": "cpp-101"
+ },
+ {
+  "level": "Medium",
+  "topic": "References",
+  "prompt": "Which changes survive iteration by reference?",
+  "code": "vector<int> v={9,5};\nfor(auto& x:v) x+=6;\ncout << (v[0]+v[1]) << \"\\n\";",
+  "choices": [
+   "27",
+   "28",
+   "29",
+   "26"
+  ],
+  "correct": 3,
+  "explanation": "Both elements are incremented through references.",
+  "id": "cpp-102"
+ },
+ {
+  "level": "Medium",
+  "topic": "Queues",
+  "prompt": "Which value moves to the front?",
+  "code": "queue<int> q;\nfor(int x:{9,5,4}) q.push(x);\nq.pop();\ncout << (q.front()) << \"\\n\";",
+  "choices": [
+   "6",
+   "7",
+   "5",
+   "3"
+  ],
+  "correct": 2,
+  "explanation": "The earliest inserted item is removed first.",
+  "id": "cpp-103"
+ },
+ {
+  "level": "Medium",
+  "topic": "Numeric algorithms",
+  "prompt": "Determine the sum including its seed.",
+  "code": "vector<int> v={9,4,6};\ncout << (accumulate(v.begin(),v.end(),5)) << \"\\n\";",
+  "choices": [
+   "24",
+   "25",
+   "27",
+   "23"
+  ],
+  "correct": 0,
+  "explanation": "accumulate begins with 5 and adds the range.",
+  "id": "cpp-104"
+ },
+ {
+  "level": "Medium",
+  "topic": "Lambdas",
+  "prompt": "Trace capture by value.",
+  "code": "int n=9;\nauto f=[n](int x){return n+x;};\nn+=6;\ncout << (f(4)) << \"\\n\";",
+  "choices": [
+   "12",
+   "16",
+   "13",
+   "11"
+  ],
+  "correct": 2,
+  "explanation": "The lambda keeps a copy of n at the time of construction.",
+  "id": "cpp-105"
+ },
+ {
+  "level": "Medium",
+  "topic": "Binary search",
+  "prompt": "How many elements are below the key?",
+  "code": "vector<int> v={1,3,4,6,9,11,13,15,18};\ncout << (lower_bound(v.begin(),v.end(),9) - v.begin()) << \"\\n\";",
+  "choices": [
+   "6",
+   "4",
+   "5",
+   "3"
+  ],
+  "correct": 1,
+  "explanation": "lower_bound locates the first element not less than the key.",
+  "id": "cpp-106"
+ },
+ {
+  "level": "Medium",
+  "topic": "Priority queues",
+  "prompt": "Which value is returned from the minimum heap?",
+  "code": "priority_queue<int,vector<int>,greater<int>> p;\nfor(int x:{9,5,4,6}) p.push(x);\np.pop();\ncout << (p.top()) << \"\\n\";",
+  "choices": [
+   "6",
+   "8",
+   "3",
+   "5"
+  ],
+  "correct": 3,
+  "explanation": "greater makes the smallest value the head. Remove it, then read the next smallest.",
+  "id": "cpp-107"
+ },
+ {
+  "level": "Medium",
+  "topic": "String search",
+  "prompt": "Where does the suffix begin?",
+  "code": "string s=string(4,'_')+\"olive\";\ncout << (s.find(\"olive\")) << \"\\n\";",
+  "choices": [
+   "2",
+   "3",
+   "7",
+   "4"
+  ],
+  "correct": 3,
+  "explanation": "The word begins immediately after 4 underscore characters.",
+  "id": "cpp-108"
+ },
+ {
+  "level": "Medium",
+  "topic": "Concepts",
+  "prompt": "Why use a virtual destructor in a polymorphic base class?",
+  "code": "",
+  "choices": [
+   "Prevent allocation",
+   "Make all calls static",
+   "Disable inheritance",
+   "Support deletion through a base pointer"
+  ],
+  "correct": 3,
+  "explanation": "A virtual destructor allows the derived destructor to run during polymorphic deletion.",
+  "id": "cpp-109"
+ },
+ {
+  "level": "Medium",
+  "topic": "Algorithms",
+  "prompt": "Trace the sorted range.",
+  "code": "vector<int> v={17,3,5,7,14};\nsort(v.begin(),v.end());\ncout << (v[3]) << \"\\n\";",
+  "choices": [
+   "16",
+   "17",
+   "15",
+   "14"
+  ],
+  "correct": 3,
+  "explanation": "Sort in ascending order before reading index 3.",
+  "id": "cpp-110"
+ },
+ {
+  "level": "Medium",
+  "topic": "Iterators",
+  "prompt": "Which element follows the erase?",
+  "code": "vector<int> v={17,14,5,3};\nauto it=v.erase(v.begin()+1);\ncout << (*it) << \"\\n\";",
+  "choices": [
+   "5",
+   "4",
+   "8",
+   "7"
+  ],
+  "correct": 0,
+  "explanation": "erase returns the iterator immediately after the removed element.",
+  "id": "cpp-111"
+ },
+ {
+  "level": "Medium",
+  "topic": "Maps",
+  "prompt": "What sum belongs to the key?",
+  "code": "map<string,int> m;\nm[\"peach\"]+=3; m[\"peach\"]+=14;\ncout << (m[\"peach\"]) << \"\\n\";",
+  "choices": [
+   "19",
+   "18",
+   "20",
+   "17"
+  ],
+  "correct": 3,
+  "explanation": "A missing int value is initialized to zero, then both increments apply.",
+  "id": "cpp-112"
+ },
+ {
+  "level": "Medium",
+  "topic": "Sets",
+  "prompt": "How many values are distinct?",
+  "code": "set<int> s={14,5,3,5,5};\ncout << (s.size()) << \"\\n\";",
+  "choices": [
+   "3",
+   "1",
+   "5",
+   "4"
+  ],
+  "correct": 0,
+  "explanation": "set keeps one copy of each value.",
+  "id": "cpp-113"
+ },
+ {
+  "level": "Medium",
+  "topic": "References",
+  "prompt": "Which changes survive iteration by value?",
+  "code": "vector<int> v={14,3};\nfor(auto x:v) x+=7;\ncout << (v[0]+v[1]) << \"\\n\";",
+  "choices": [
+   "20",
+   "19",
+   "16",
+   "17"
+  ],
+  "correct": 3,
+  "explanation": "The loop modifies local copies, leaving the vector unchanged.",
+  "id": "cpp-114"
+ },
+ {
+  "level": "Medium",
+  "topic": "References",
+  "prompt": "Which changes survive iteration by reference?",
+  "code": "vector<int> v={14,3};\nfor(auto& x:v) x+=7;\ncout << (v[0]+v[1]) << \"\\n\";",
+  "choices": [
+   "34",
+   "29",
+   "30",
+   "31"
+  ],
+  "correct": 3,
+  "explanation": "Both elements are incremented through references.",
+  "id": "cpp-115"
+ },
+ {
+  "level": "Medium",
+  "topic": "Queues",
+  "prompt": "Which value moves to the front?",
+  "code": "queue<int> q;\nfor(int x:{14,3,5}) q.push(x);\nq.pop();\ncout << (q.front()) << \"\\n\";",
+  "choices": [
+   "2",
+   "3",
+   "5",
+   "6"
+  ],
+  "correct": 1,
+  "explanation": "The earliest inserted item is removed first.",
+  "id": "cpp-116"
+ },
+ {
+  "level": "Medium",
+  "topic": "Numeric algorithms",
+  "prompt": "Determine the sum including its seed.",
+  "code": "vector<int> v={14,5,7};\ncout << (accumulate(v.begin(),v.end(),3)) << \"\\n\";",
+  "choices": [
+   "28",
+   "32",
+   "29",
+   "27"
+  ],
+  "correct": 2,
+  "explanation": "accumulate begins with 3 and adds the range.",
+  "id": "cpp-117"
+ },
+ {
+  "level": "Medium",
+  "topic": "Lambdas",
+  "prompt": "Trace capture by value.",
+  "code": "int n=14;\nauto f=[n](int x){return n+x;};\nn+=7;\ncout << (f(5)) << \"\\n\";",
+  "choices": [
+   "20",
+   "22",
+   "19",
+   "21"
+  ],
+  "correct": 2,
+  "explanation": "The lambda keeps a copy of n at the time of construction.",
+  "id": "cpp-118"
+ },
+ {
+  "level": "Medium",
+  "topic": "Binary search",
+  "prompt": "How many elements are below the key?",
+  "code": "vector<int> v={1,3,4,6,9,11,13,15,18};\ncout << (lower_bound(v.begin(),v.end(),14) - v.begin()) << \"\\n\";",
+  "choices": [
+   "9",
+   "7",
+   "6",
+   "10"
+  ],
+  "correct": 1,
+  "explanation": "lower_bound locates the first element not less than the key.",
+  "id": "cpp-119"
+ },
+ {
+  "level": "Medium",
+  "topic": "Priority queues",
+  "prompt": "Which value is returned from the minimum heap?",
+  "code": "priority_queue<int,vector<int>,greater<int>> p;\nfor(int x:{14,3,5,7}) p.push(x);\np.pop();\ncout << (p.top()) << \"\\n\";",
+  "choices": [
+   "6",
+   "5",
+   "8",
+   "4"
+  ],
+  "correct": 1,
+  "explanation": "greater makes the smallest value the head. Remove it, then read the next smallest.",
+  "id": "cpp-120"
+ },
+ {
+  "level": "Medium",
+  "topic": "String search",
+  "prompt": "Where does the suffix begin?",
+  "code": "string s=string(5,'_')+\"peach\";\ncout << (s.find(\"peach\")) << \"\\n\";",
+  "choices": [
+   "4",
+   "7",
+   "5",
+   "3"
+  ],
+  "correct": 2,
+  "explanation": "The word begins immediately after 5 underscore characters.",
+  "id": "cpp-121"
+ },
+ {
+  "level": "Medium",
+  "topic": "Concepts",
+  "prompt": "Which operation on a map can insert a missing key?",
+  "code": "",
+  "choices": [
+   "contains",
+   "Subscript access",
+   "find",
+   "count"
+  ],
+  "correct": 1,
+  "explanation": "A missing key accessed by subscript creates a mapped value.",
+  "id": "cpp-122"
+ },
+ {
+  "level": "Medium",
+  "topic": "Algorithms",
+  "prompt": "Trace the sorted range.",
+  "code": "vector<int> v={23,6,3,8,17};\nsort(v.begin(),v.end());\ncout << (v[4]) << \"\\n\";",
+  "choices": [
+   "24",
+   "25",
+   "22",
+   "23"
+  ],
+  "correct": 3,
+  "explanation": "Sort in ascending order before reading index 4.",
+  "id": "cpp-123"
+ },
+ {
+  "level": "Medium",
+  "topic": "Iterators",
+  "prompt": "Which element follows the erase?",
+  "code": "vector<int> v={23,17,3,6};\nauto it=v.erase(v.begin()+1);\ncout << (*it) << \"\\n\";",
+  "choices": [
+   "4",
+   "5",
+   "3",
+   "1"
+  ],
+  "correct": 2,
+  "explanation": "erase returns the iterator immediately after the removed element.",
+  "id": "cpp-124"
+ },
+ {
+  "level": "Medium",
+  "topic": "Maps",
+  "prompt": "What sum belongs to the key?",
+  "code": "map<string,int> m;\nm[\"maple\"]+=6; m[\"maple\"]+=17;\ncout << (m[\"maple\"]) << \"\\n\";",
+  "choices": [
+   "26",
+   "23",
+   "22",
+   "24"
+  ],
+  "correct": 1,
+  "explanation": "A missing int value is initialized to zero, then both increments apply.",
+  "id": "cpp-125"
+ },
+ {
+  "level": "Medium",
+  "topic": "Sets",
+  "prompt": "How many values are distinct?",
+  "code": "set<int> s={17,3,6,6,3};\ncout << (s.size()) << \"\\n\";",
+  "choices": [
+   "1",
+   "3",
+   "5",
+   "2"
+  ],
+  "correct": 1,
+  "explanation": "set keeps one copy of each value.",
+  "id": "cpp-126"
+ },
+ {
+  "level": "Medium",
+  "topic": "References",
+  "prompt": "Which changes survive iteration by value?",
+  "code": "vector<int> v={17,6};\nfor(auto x:v) x+=8;\ncout << (v[0]+v[1]) << \"\\n\";",
+  "choices": [
+   "24",
+   "23",
+   "26",
+   "22"
+  ],
+  "correct": 1,
+  "explanation": "The loop modifies local copies, leaving the vector unchanged.",
+  "id": "cpp-127"
+ },
+ {
+  "level": "Medium",
+  "topic": "References",
+  "prompt": "Which changes survive iteration by reference?",
+  "code": "vector<int> v={17,6};\nfor(auto& x:v) x+=8;\ncout << (v[0]+v[1]) << \"\\n\";",
+  "choices": [
+   "39",
+   "38",
+   "40",
+   "42"
+  ],
+  "correct": 0,
+  "explanation": "Both elements are incremented through references.",
+  "id": "cpp-128"
+ },
+ {
+  "level": "Medium",
+  "topic": "Queues",
+  "prompt": "Which value moves to the front?",
+  "code": "queue<int> q;\nfor(int x:{17,6,3}) q.push(x);\nq.pop();\ncout << (q.front()) << \"\\n\";",
+  "choices": [
+   "4",
+   "8",
+   "6",
+   "7"
+  ],
+  "correct": 2,
+  "explanation": "The earliest inserted item is removed first.",
+  "id": "cpp-129"
+ },
+ {
+  "level": "Medium",
+  "topic": "Numeric algorithms",
+  "prompt": "Determine the sum including its seed.",
+  "code": "vector<int> v={17,3,8};\ncout << (accumulate(v.begin(),v.end(),6)) << \"\\n\";",
+  "choices": [
+   "36",
+   "33",
+   "37",
+   "34"
+  ],
+  "correct": 3,
+  "explanation": "accumulate begins with 6 and adds the range.",
+  "id": "cpp-130"
+ },
+ {
+  "level": "Medium",
+  "topic": "Lambdas",
+  "prompt": "Trace capture by value.",
+  "code": "int n=17;\nauto f=[n](int x){return n+x;};\nn+=8;\ncout << (f(3)) << \"\\n\";",
+  "choices": [
+   "19",
+   "18",
+   "22",
+   "20"
+  ],
+  "correct": 3,
+  "explanation": "The lambda keeps a copy of n at the time of construction.",
+  "id": "cpp-131"
+ },
+ {
+  "level": "Medium",
+  "topic": "Binary search",
+  "prompt": "How many elements are below the key?",
+  "code": "vector<int> v={1,3,4,6,9,11,13,15,18};\ncout << (lower_bound(v.begin(),v.end(),17) - v.begin()) << \"\\n\";",
+  "choices": [
+   "7",
+   "11",
+   "6",
+   "8"
+  ],
+  "correct": 3,
+  "explanation": "lower_bound locates the first element not less than the key.",
+  "id": "cpp-132"
+ },
+ {
+  "level": "Medium",
+  "topic": "Priority queues",
+  "prompt": "Which value is returned from the minimum heap?",
+  "code": "priority_queue<int,vector<int>,greater<int>> p;\nfor(int x:{17,6,3,8}) p.push(x);\np.pop();\ncout << (p.top()) << \"\\n\";",
+  "choices": [
+   "4",
+   "6",
+   "5",
+   "7"
+  ],
+  "correct": 1,
+  "explanation": "greater makes the smallest value the head. Remove it, then read the next smallest.",
+  "id": "cpp-133"
+ },
+ {
+  "level": "Medium",
+  "topic": "String search",
+  "prompt": "Where does the suffix begin?",
+  "code": "string s=string(6,'_')+\"maple\";\ncout << (s.find(\"maple\")) << \"\\n\";",
+  "choices": [
+   "4",
+   "7",
+   "5",
+   "6"
+  ],
+  "correct": 3,
+  "explanation": "The word begins immediately after 6 underscore characters.",
+  "id": "cpp-134"
+ },
+ {
+  "level": "Medium",
+  "topic": "Concepts",
+  "prompt": "Which object typically expresses a non-owning view of a string?",
+  "code": "",
+  "choices": [
+   "string_view",
+   "vector<char>",
+   "stringstream",
+   "string"
+  ],
+  "correct": 0,
+  "explanation": "A string_view refers to existing character storage whose lifetime must be sufficient.",
+  "id": "cpp-135"
+ },
+ {
+  "level": "Hard",
+  "topic": "Move semantics",
+  "prompt": "Which object owns the integer?",
+  "code": "auto p=make_unique<int>(9);\nauto q=move(p);\ncout << (p ? 2 : *q) << \"\\n\";",
+  "choices": [
+   "8",
+   "10",
+   "11",
+   "9"
+  ],
+  "correct": 3,
+  "explanation": "Moving a unique_ptr transfers ownership. The source is empty.",
+  "id": "cpp-136"
+ },
+ {
+  "level": "Hard",
+  "topic": "Overloading",
+  "prompt": "Which callable is selected?",
+  "code": "struct F {int operator()(int){return 7;}\n int operator()(double){return 2;} };\ncout << (F{}(3.0)) << \"\\n\";",
+  "choices": [
+   "5",
+   "0",
+   "3",
+   "2"
+  ],
+  "correct": 3,
+  "explanation": "The decimal literal is a double and exactly matches the second overload.",
+  "id": "cpp-137"
+ },
+ {
+  "level": "Hard",
+  "topic": "Virtual dispatch",
+  "prompt": "Which implementation is used?",
+  "code": "struct A{virtual int n(){return 7;}};\nstruct B:A{int n() override{return 2;}};\nB b; A& a=b;\ncout << (a.n()) << \"\\n\";",
+  "choices": [
+   "2",
+   "4",
+   "3",
+   "5"
+  ],
+  "correct": 0,
+  "explanation": "The virtual call dispatches to the actual B object.",
+  "id": "cpp-138"
+ },
+ {
+  "level": "Hard",
+  "topic": "Object slicing",
+  "prompt": "What happens when the derived object is copied by value?",
+  "code": "struct A{virtual int n(){return 7;}};\nstruct B:A{int n() override{return 2;}};\nB b; A a=b;\ncout << (a.n()) << \"\\n\";",
+  "choices": [
+   "10",
+   "5",
+   "7",
+   "8"
+  ],
+  "correct": 2,
+  "explanation": "The standalone copy has type A. Its derived portion was sliced away.",
+  "id": "cpp-139"
+ },
+ {
+  "level": "Hard",
+  "topic": "Removal idiom",
+  "prompt": "Find the size after erase-remove.",
+  "code": "vector<int> v={7,2,3,2,2};\nv.erase(remove(v.begin(),v.end(),2),v.end());\ncout << (v.size()) << \"\\n\";",
+  "choices": [
+   "5",
+   "3",
+   "2",
+   "0"
+  ],
+  "correct": 2,
+  "explanation": "Remove every occurrence of 2, including any additional equal values.",
+  "id": "cpp-140"
+ },
+ {
+  "level": "Hard",
+  "topic": "Structured bindings",
+  "prompt": "What does a reference binding change?",
+  "code": "pair<int,int> p={7,2};\nauto& [x,y]=p;\nx+=y;\ncout << (p.first) << \"\\n\";",
+  "choices": [
+   "10",
+   "8",
+   "7",
+   "9"
+  ],
+  "correct": 3,
+  "explanation": "The binding x refers to the original first member.",
+  "id": "cpp-141"
+ },
+ {
+  "level": "Hard",
+  "topic": "Algorithms",
+  "prompt": "What moves into the first slot?",
+  "code": "vector<int> v={7,2,3,9,4};\nrotate(v.begin(),v.begin()+1,v.end());\ncout << (v.front()) << \"\\n\";",
+  "choices": [
+   "2",
+   "1",
+   "5",
+   "3"
+  ],
+  "correct": 0,
+  "explanation": "The middle iterator marks the new first element.",
+  "id": "cpp-142"
+ },
+ {
+  "level": "Hard",
+  "topic": "Lambda state",
+  "prompt": "What does the second invocation return?",
+  "code": "int x=2;\nauto f=[x]() mutable {return x+=3;};\nf();\ncout << (f()) << \"\\n\";",
+  "choices": [
+   "11",
+   "8",
+   "10",
+   "6"
+  ],
+  "correct": 1,
+  "explanation": "mutable permits the closure to keep changes to its captured copy.",
+  "id": "cpp-143"
+ },
+ {
+  "level": "Hard",
+  "topic": "RAII",
+  "prompt": "What value survives destruction?",
+  "code": "struct Guard{int& x; ~Guard(){x+=3;}};\nint n=7;\n{ Guard guard{n}; n*=2; }\ncout << (n) << \"\\n\";",
+  "choices": [
+   "19",
+   "18",
+   "17",
+   "15"
+  ],
+  "correct": 2,
+  "explanation": "The destructor runs on block exit after n has doubled.",
+  "id": "cpp-144"
+ },
+ {
+  "level": "Hard",
+  "topic": "Iterator ranges",
+  "prompt": "Count matching values in a half-open range.",
+  "code": "vector<int> v={7,2,3,4,9};\ncout << (count_if(v.begin()+1,v.end(),[](int x){return x % 2 == 0;})) << \"\\n\";",
+  "choices": [
+   "4",
+   "5",
+   "2",
+   "0"
+  ],
+  "correct": 2,
+  "explanation": "Ignore the first value and count the even numbers among the rest.",
+  "id": "cpp-145"
+ },
+ {
+  "level": "Hard",
+  "topic": "Function objects",
+  "prompt": "What product is accumulated?",
+  "code": "vector<int> v={2,3,2};\ncout << (accumulate(v.begin(),v.end(),2,multiplies<int>())) << \"\\n\";",
+  "choices": [
+   "24",
+   "23",
+   "27",
+   "26"
+  ],
+  "correct": 0,
+  "explanation": "The fold multiplies the starting value 2 by each element.",
+  "id": "cpp-146"
+ },
+ {
+  "level": "Hard",
+  "topic": "Integer promotion",
+  "prompt": "Which value is calculated before assignment?",
+  "code": "double q = 7 / 2;\ncout << (static_cast<int>(q * 10)) << \"\\n\";",
+  "choices": [
+   "29",
+   "30",
+   "32",
+   "31"
+  ],
+  "correct": 1,
+  "explanation": "Both operands of division are integers. The truncated quotient is converted to double afterward.",
+  "id": "cpp-147"
+ },
+ {
+  "level": "Hard",
+  "topic": "Concepts",
+  "prompt": "What does std::move itself perform?",
+  "code": "",
+  "choices": [
+   "Immediate destruction",
+   "Guaranteed buffer transfer",
+   "An unconditional deep copy",
+   "A cast to an rvalue reference"
+  ],
+  "correct": 3,
+  "explanation": "The receiving operation decides whether a move actually takes place.",
+  "id": "cpp-148"
+ },
+ {
+  "level": "Hard",
+  "topic": "Move semantics",
+  "prompt": "Which object owns the integer?",
+  "code": "auto p=make_unique<int>(15);\nauto q=move(p);\ncout << (p ? 4 : *q) << \"\\n\";",
+  "choices": [
+   "16",
+   "15",
+   "14",
+   "18"
+  ],
+  "correct": 1,
+  "explanation": "Moving a unique_ptr transfers ownership. The source is empty.",
+  "id": "cpp-149"
+ },
+ {
+  "level": "Hard",
+  "topic": "Overloading",
+  "prompt": "Which callable is selected?",
+  "code": "struct F {int operator()(int){return 11;}\n int operator()(double){return 4;} };\ncout << (F{}(2.0)) << \"\\n\";",
+  "choices": [
+   "3",
+   "2",
+   "4",
+   "7"
+  ],
+  "correct": 2,
+  "explanation": "The decimal literal is a double and exactly matches the second overload.",
+  "id": "cpp-150"
+ },
+ {
+  "level": "Hard",
+  "topic": "Virtual dispatch",
+  "prompt": "Which implementation is used?",
+  "code": "struct A{virtual int n(){return 11;}};\nstruct B:A{int n() override{return 4;}};\nB b; A& a=b;\ncout << (a.n()) << \"\\n\";",
+  "choices": [
+   "5",
+   "4",
+   "6",
+   "7"
+  ],
+  "correct": 1,
+  "explanation": "The virtual call dispatches to the actual B object.",
+  "id": "cpp-151"
+ },
+ {
+  "level": "Hard",
+  "topic": "Object slicing",
+  "prompt": "What happens when the derived object is copied by value?",
+  "code": "struct A{virtual int n(){return 11;}};\nstruct B:A{int n() override{return 4;}};\nB b; A a=b;\ncout << (a.n()) << \"\\n\";",
+  "choices": [
+   "11",
+   "13",
+   "10",
+   "12"
+  ],
+  "correct": 0,
+  "explanation": "The standalone copy has type A. Its derived portion was sliced away.",
+  "id": "cpp-152"
+ },
+ {
+  "level": "Hard",
+  "topic": "Removal idiom",
+  "prompt": "Find the size after erase-remove.",
+  "code": "vector<int> v={11,4,2,4,3};\nv.erase(remove(v.begin(),v.end(),4),v.end());\ncout << (v.size()) << \"\\n\";",
+  "choices": [
+   "1",
+   "3",
+   "5",
+   "2"
+  ],
+  "correct": 1,
+  "explanation": "Remove every occurrence of 4, including any additional equal values.",
+  "id": "cpp-153"
+ },
+ {
+  "level": "Hard",
+  "topic": "Structured bindings",
+  "prompt": "What does a reference binding change?",
+  "code": "pair<int,int> p={11,4};\nauto& [x,y]=p;\nx+=y;\ncout << (p.first) << \"\\n\";",
+  "choices": [
+   "13",
+   "18",
+   "15",
+   "17"
+  ],
+  "correct": 2,
+  "explanation": "The binding x refers to the original first member.",
+  "id": "cpp-154"
+ },
+ {
+  "level": "Hard",
+  "topic": "Algorithms",
+  "prompt": "What moves into the first slot?",
+  "code": "vector<int> v={11,4,2,15,5};\nrotate(v.begin(),v.begin()+4,v.end());\ncout << (v.front()) << \"\\n\";",
+  "choices": [
+   "8",
+   "7",
+   "5",
+   "6"
+  ],
+  "correct": 2,
+  "explanation": "The middle iterator marks the new first element.",
+  "id": "cpp-155"
+ },
+ {
+  "level": "Hard",
+  "topic": "Lambda state",
+  "prompt": "What does the second invocation return?",
+  "code": "int x=4;\nauto f=[x]() mutable {return x+=2;};\nf();\ncout << (f()) << \"\\n\";",
+  "choices": [
+   "8",
+   "6",
+   "7",
+   "9"
+  ],
+  "correct": 0,
+  "explanation": "mutable permits the closure to keep changes to its captured copy.",
+  "id": "cpp-156"
+ },
+ {
+  "level": "Hard",
+  "topic": "RAII",
+  "prompt": "What value survives destruction?",
+  "code": "struct Guard{int& x; ~Guard(){x+=2;}};\nint n=11;\n{ Guard guard{n}; n*=2; }\ncout << (n) << \"\\n\";",
+  "choices": [
+   "27",
+   "25",
+   "24",
+   "23"
+  ],
+  "correct": 2,
+  "explanation": "The destructor runs on block exit after n has doubled.",
+  "id": "cpp-157"
+ },
+ {
+  "level": "Hard",
+  "topic": "Iterator ranges",
+  "prompt": "Count matching values in a half-open range.",
+  "code": "vector<int> v={11,4,2,5,15};\ncout << (count_if(v.begin()+1,v.end(),[](int x){return x % 2 == 0;})) << \"\\n\";",
+  "choices": [
+   "4",
+   "2",
+   "1",
+   "0"
+  ],
+  "correct": 1,
+  "explanation": "Ignore the first value and count the even numbers among the rest.",
+  "id": "cpp-158"
+ },
+ {
+  "level": "Hard",
+  "topic": "Function objects",
+  "prompt": "What product is accumulated?",
+  "code": "vector<int> v={4,2,3};\ncout << (accumulate(v.begin(),v.end(),2,multiplies<int>())) << \"\\n\";",
+  "choices": [
+   "49",
+   "48",
+   "47",
+   "46"
+  ],
+  "correct": 1,
+  "explanation": "The fold multiplies the starting value 2 by each element.",
+  "id": "cpp-159"
+ },
+ {
+  "level": "Hard",
+  "topic": "Integer promotion",
+  "prompt": "Which value is calculated before assignment?",
+  "code": "double q = 11 / 4;\ncout << (static_cast<int>(q * 10)) << \"\\n\";",
+  "choices": [
+   "20",
+   "23",
+   "22",
+   "21"
+  ],
+  "correct": 0,
+  "explanation": "Both operands of division are integers. The truncated quotient is converted to double afterward.",
+  "id": "cpp-160"
+ },
+ {
+  "level": "Hard",
+  "topic": "Concepts",
+  "prompt": "Which property is required of a comparison passed to std::sort?",
+  "code": "",
+  "choices": [
+   "Strict weak ordering",
+   "Always returning true on equality",
+   "Random tie breaking",
+   "Reflexivity"
+  ],
+  "correct": 0,
+  "explanation": "The ordering must be consistent and irreflexive.",
+  "id": "cpp-161"
+ },
+ {
+  "level": "Hard",
+  "topic": "Move semantics",
+  "prompt": "Which object owns the integer?",
+  "code": "auto p=make_unique<int>(14);\nauto q=move(p);\ncout << (p ? 5 : *q) << \"\\n\";",
+  "choices": [
+   "14",
+   "16",
+   "15",
+   "13"
+  ],
+  "correct": 0,
+  "explanation": "Moving a unique_ptr transfers ownership. The source is empty.",
+  "id": "cpp-162"
+ },
+ {
+  "level": "Hard",
+  "topic": "Overloading",
+  "prompt": "Which callable is selected?",
+  "code": "struct F {int operator()(int){return 9;}\n int operator()(double){return 5;} };\ncout << (F{}(4.0)) << \"\\n\";",
+  "choices": [
+   "4",
+   "8",
+   "7",
+   "5"
+  ],
+  "correct": 3,
+  "explanation": "The decimal literal is a double and exactly matches the second overload.",
+  "id": "cpp-163"
+ },
+ {
+  "level": "Hard",
+  "topic": "Virtual dispatch",
+  "prompt": "Which implementation is used?",
+  "code": "struct A{virtual int n(){return 9;}};\nstruct B:A{int n() override{return 5;}};\nB b; A& a=b;\ncout << (a.n()) << \"\\n\";",
+  "choices": [
+   "5",
+   "7",
+   "3",
+   "6"
+  ],
+  "correct": 0,
+  "explanation": "The virtual call dispatches to the actual B object.",
+  "id": "cpp-164"
+ },
+ {
+  "level": "Hard",
+  "topic": "Object slicing",
+  "prompt": "What happens when the derived object is copied by value?",
+  "code": "struct A{virtual int n(){return 9;}};\nstruct B:A{int n() override{return 5;}};\nB b; A a=b;\ncout << (a.n()) << \"\\n\";",
+  "choices": [
+   "8",
+   "12",
+   "10",
+   "9"
+  ],
+  "correct": 3,
+  "explanation": "The standalone copy has type A. Its derived portion was sliced away.",
+  "id": "cpp-165"
+ },
+ {
+  "level": "Hard",
+  "topic": "Removal idiom",
+  "prompt": "Find the size after erase-remove.",
+  "code": "vector<int> v={9,5,4,5,4};\nv.erase(remove(v.begin(),v.end(),5),v.end());\ncout << (v.size()) << \"\\n\";",
+  "choices": [
+   "6",
+   "3",
+   "1",
+   "2"
+  ],
+  "correct": 1,
+  "explanation": "Remove every occurrence of 5, including any additional equal values.",
+  "id": "cpp-166"
+ },
+ {
+  "level": "Hard",
+  "topic": "Structured bindings",
+  "prompt": "What does a reference binding change?",
+  "code": "pair<int,int> p={9,5};\nauto& [x,y]=p;\nx+=y;\ncout << (p.first) << \"\\n\";",
+  "choices": [
+   "12",
+   "15",
+   "17",
+   "14"
+  ],
+  "correct": 3,
+  "explanation": "The binding x refers to the original first member.",
+  "id": "cpp-167"
+ },
+ {
+  "level": "Hard",
+  "topic": "Algorithms",
+  "prompt": "What moves into the first slot?",
+  "code": "vector<int> v={9,5,4,14,6};\nrotate(v.begin(),v.begin()+2,v.end());\ncout << (v.front()) << \"\\n\";",
+  "choices": [
+   "5",
+   "4",
+   "3",
+   "2"
+  ],
+  "correct": 1,
+  "explanation": "The middle iterator marks the new first element.",
+  "id": "cpp-168"
+ },
+ {
+  "level": "Hard",
+  "topic": "Lambda state",
+  "prompt": "What does the second invocation return?",
+  "code": "int x=5;\nauto f=[x]() mutable {return x+=4;};\nf();\ncout << (f()) << \"\\n\";",
+  "choices": [
+   "13",
+   "16",
+   "11",
+   "14"
+  ],
+  "correct": 0,
+  "explanation": "mutable permits the closure to keep changes to its captured copy.",
+  "id": "cpp-169"
+ },
+ {
+  "level": "Hard",
+  "topic": "RAII",
+  "prompt": "What value survives destruction?",
+  "code": "struct Guard{int& x; ~Guard(){x+=4;}};\nint n=9;\n{ Guard guard{n}; n*=2; }\ncout << (n) << \"\\n\";",
+  "choices": [
+   "22",
+   "21",
+   "20",
+   "24"
+  ],
+  "correct": 0,
+  "explanation": "The destructor runs on block exit after n has doubled.",
+  "id": "cpp-170"
+ },
+ {
+  "level": "Hard",
+  "topic": "Iterator ranges",
+  "prompt": "Count matching values in a half-open range.",
+  "code": "vector<int> v={9,5,4,6,14};\ncout << (count_if(v.begin()+1,v.end(),[](int x){return x % 2 == 0;})) << \"\\n\";",
+  "choices": [
+   "3",
+   "1",
+   "5",
+   "6"
+  ],
+  "correct": 0,
+  "explanation": "Ignore the first value and count the even numbers among the rest.",
+  "id": "cpp-171"
+ },
+ {
+  "level": "Hard",
+  "topic": "Function objects",
+  "prompt": "What product is accumulated?",
+  "code": "vector<int> v={5,4,4};\ncout << (accumulate(v.begin(),v.end(),2,multiplies<int>())) << \"\\n\";",
+  "choices": [
+   "161",
+   "160",
+   "158",
+   "159"
+  ],
+  "correct": 1,
+  "explanation": "The fold multiplies the starting value 2 by each element.",
+  "id": "cpp-172"
+ },
+ {
+  "level": "Hard",
+  "topic": "Integer promotion",
+  "prompt": "Which value is calculated before assignment?",
+  "code": "double q = 9 / 5;\ncout << (static_cast<int>(q * 10)) << \"\\n\";",
+  "choices": [
+   "9",
+   "13",
+   "11",
+   "10"
+  ],
+  "correct": 3,
+  "explanation": "Both operands of division are integers. The truncated quotient is converted to double afterward.",
+  "id": "cpp-173"
+ },
+ {
+  "level": "Hard",
+  "topic": "Concepts",
+  "prompt": "What happens to iterators when a vector reallocates its storage?",
+  "code": "",
+  "choices": [
+   "Only the first changes",
+   "All remain valid",
+   "Only end changes",
+   "All are invalidated"
+  ],
+  "correct": 3,
+  "explanation": "The old storage is replaced and references into it are invalid.",
+  "id": "cpp-174"
+ },
+ {
+  "level": "Hard",
+  "topic": "Move semantics",
+  "prompt": "Which object owns the integer?",
+  "code": "auto p=make_unique<int>(17);\nauto q=move(p);\ncout << (p ? 3 : *q) << \"\\n\";",
+  "choices": [
+   "20",
+   "16",
+   "17",
+   "18"
+  ],
+  "correct": 2,
+  "explanation": "Moving a unique_ptr transfers ownership. The source is empty.",
+  "id": "cpp-175"
+ },
+ {
+  "level": "Hard",
+  "topic": "Overloading",
+  "prompt": "Which callable is selected?",
+  "code": "struct F {int operator()(int){return 14;}\n int operator()(double){return 3;} };\ncout << (F{}(5.0)) << \"\\n\";",
+  "choices": [
+   "4",
+   "5",
+   "2",
+   "3"
+  ],
+  "correct": 3,
+  "explanation": "The decimal literal is a double and exactly matches the second overload.",
+  "id": "cpp-176"
+ },
+ {
+  "level": "Hard",
+  "topic": "Virtual dispatch",
+  "prompt": "Which implementation is used?",
+  "code": "struct A{virtual int n(){return 14;}};\nstruct B:A{int n() override{return 3;}};\nB b; A& a=b;\ncout << (a.n()) << \"\\n\";",
+  "choices": [
+   "6",
+   "1",
+   "4",
+   "3"
+  ],
+  "correct": 3,
+  "explanation": "The virtual call dispatches to the actual B object.",
+  "id": "cpp-177"
+ },
+ {
+  "level": "Hard",
+  "topic": "Object slicing",
+  "prompt": "What happens when the derived object is copied by value?",
+  "code": "struct A{virtual int n(){return 14;}};\nstruct B:A{int n() override{return 3;}};\nB b; A a=b;\ncout << (a.n()) << \"\\n\";",
+  "choices": [
+   "14",
+   "12",
+   "16",
+   "13"
+  ],
+  "correct": 0,
+  "explanation": "The standalone copy has type A. Its derived portion was sliced away.",
+  "id": "cpp-178"
+ },
+ {
+  "level": "Hard",
+  "topic": "Removal idiom",
+  "prompt": "Find the size after erase-remove.",
+  "code": "vector<int> v={14,3,5,3,5};\nv.erase(remove(v.begin(),v.end(),3),v.end());\ncout << (v.size()) << \"\\n\";",
+  "choices": [
+   "5",
+   "3",
+   "2",
+   "4"
+  ],
+  "correct": 1,
+  "explanation": "Remove every occurrence of 3, including any additional equal values.",
+  "id": "cpp-179"
+ },
+ {
+  "level": "Hard",
+  "topic": "Structured bindings",
+  "prompt": "What does a reference binding change?",
+  "code": "pair<int,int> p={14,3};\nauto& [x,y]=p;\nx+=y;\ncout << (p.first) << \"\\n\";",
+  "choices": [
+   "19",
+   "18",
+   "17",
+   "15"
+  ],
+  "correct": 2,
+  "explanation": "The binding x refers to the original first member.",
+  "id": "cpp-180"
+ },
+ {
+  "level": "Hard",
+  "topic": "Algorithms",
+  "prompt": "What moves into the first slot?",
+  "code": "vector<int> v={14,3,5,17,7};\nrotate(v.begin(),v.begin()+0,v.end());\ncout << (v.front()) << \"\\n\";",
+  "choices": [
+   "17",
+   "12",
+   "13",
+   "14"
+  ],
+  "correct": 3,
+  "explanation": "The middle iterator marks the new first element.",
+  "id": "cpp-181"
+ },
+ {
+  "level": "Hard",
+  "topic": "Lambda state",
+  "prompt": "What does the second invocation return?",
+  "code": "int x=3;\nauto f=[x]() mutable {return x+=5;};\nf();\ncout << (f()) << \"\\n\";",
+  "choices": [
+   "15",
+   "16",
+   "13",
+   "11"
+  ],
+  "correct": 2,
+  "explanation": "mutable permits the closure to keep changes to its captured copy.",
+  "id": "cpp-182"
+ },
+ {
+  "level": "Hard",
+  "topic": "RAII",
+  "prompt": "What value survives destruction?",
+  "code": "struct Guard{int& x; ~Guard(){x+=5;}};\nint n=14;\n{ Guard guard{n}; n*=2; }\ncout << (n) << \"\\n\";",
+  "choices": [
+   "35",
+   "36",
+   "33",
+   "34"
+  ],
+  "correct": 2,
+  "explanation": "The destructor runs on block exit after n has doubled.",
+  "id": "cpp-183"
+ },
+ {
+  "level": "Hard",
+  "topic": "Iterator ranges",
+  "prompt": "Count matching values in a half-open range.",
+  "code": "vector<int> v={14,3,5,7,17};\ncout << (count_if(v.begin()+1,v.end(),[](int x){return x % 2 == 0;})) << \"\\n\";",
+  "choices": [
+   "5",
+   "3",
+   "0",
+   "1"
+  ],
+  "correct": 2,
+  "explanation": "Ignore the first value and count the even numbers among the rest.",
+  "id": "cpp-184"
+ },
+ {
+  "level": "Hard",
+  "topic": "Function objects",
+  "prompt": "What product is accumulated?",
+  "code": "vector<int> v={3,5,5};\ncout << (accumulate(v.begin(),v.end(),2,multiplies<int>())) << \"\\n\";",
+  "choices": [
+   "150",
+   "153",
+   "151",
+   "148"
+  ],
+  "correct": 0,
+  "explanation": "The fold multiplies the starting value 2 by each element.",
+  "id": "cpp-185"
+ },
+ {
+  "level": "Hard",
+  "topic": "Integer promotion",
+  "prompt": "Which value is calculated before assignment?",
+  "code": "double q = 14 / 3;\ncout << (static_cast<int>(q * 10)) << \"\\n\";",
+  "choices": [
+   "40",
+   "42",
+   "41",
+   "38"
+  ],
+  "correct": 0,
+  "explanation": "Both operands of division are integers. The truncated quotient is converted to double afterward.",
+  "id": "cpp-186"
+ },
+ {
+  "level": "Hard",
+  "topic": "Concepts",
+  "prompt": "What does a successful weak_ptr::lock return?",
+  "code": "",
+  "choices": [
+   "A raw count",
+   "A unique_ptr",
+   "A shared_ptr",
+   "A reference_wrapper"
+  ],
+  "correct": 2,
+  "explanation": "lock acquires shared ownership if the object still exists.",
+  "id": "cpp-187"
+ },
+ {
+  "level": "Hard",
+  "topic": "Move semantics",
+  "prompt": "Which object owns the integer?",
+  "code": "auto p=make_unique<int>(23);\nauto q=move(p);\ncout << (p ? 6 : *q) << \"\\n\";",
+  "choices": [
+   "23",
+   "25",
+   "22",
+   "21"
+  ],
+  "correct": 0,
+  "explanation": "Moving a unique_ptr transfers ownership. The source is empty.",
+  "id": "cpp-188"
+ },
+ {
+  "level": "Hard",
+  "topic": "Overloading",
+  "prompt": "Which callable is selected?",
+  "code": "struct F {int operator()(int){return 17;}\n int operator()(double){return 6;} };\ncout << (F{}(3.0)) << \"\\n\";",
+  "choices": [
+   "6",
+   "7",
+   "5",
+   "4"
+  ],
+  "correct": 0,
+  "explanation": "The decimal literal is a double and exactly matches the second overload.",
+  "id": "cpp-189"
+ },
+ {
+  "level": "Hard",
+  "topic": "Virtual dispatch",
+  "prompt": "Which implementation is used?",
+  "code": "struct A{virtual int n(){return 17;}};\nstruct B:A{int n() override{return 6;}};\nB b; A& a=b;\ncout << (a.n()) << \"\\n\";",
+  "choices": [
+   "9",
+   "5",
+   "6",
+   "4"
+  ],
+  "correct": 2,
+  "explanation": "The virtual call dispatches to the actual B object.",
+  "id": "cpp-190"
+ },
+ {
+  "level": "Hard",
+  "topic": "Object slicing",
+  "prompt": "What happens when the derived object is copied by value?",
+  "code": "struct A{virtual int n(){return 17;}};\nstruct B:A{int n() override{return 6;}};\nB b; A a=b;\ncout << (a.n()) << \"\\n\";",
+  "choices": [
+   "15",
+   "19",
+   "17",
+   "16"
+  ],
+  "correct": 2,
+  "explanation": "The standalone copy has type A. Its derived portion was sliced away.",
+  "id": "cpp-191"
+ },
+ {
+  "level": "Hard",
+  "topic": "Removal idiom",
+  "prompt": "Find the size after erase-remove.",
+  "code": "vector<int> v={17,6,3,6,6};\nv.erase(remove(v.begin(),v.end(),6),v.end());\ncout << (v.size()) << \"\\n\";",
+  "choices": [
+   "1",
+   "2",
+   "3",
+   "0"
+  ],
+  "correct": 1,
+  "explanation": "Remove every occurrence of 6, including any additional equal values.",
+  "id": "cpp-192"
+ },
+ {
+  "level": "Hard",
+  "topic": "Structured bindings",
+  "prompt": "What does a reference binding change?",
+  "code": "pair<int,int> p={17,6};\nauto& [x,y]=p;\nx+=y;\ncout << (p.first) << \"\\n\";",
+  "choices": [
+   "24",
+   "26",
+   "23",
+   "25"
+  ],
+  "correct": 2,
+  "explanation": "The binding x refers to the original first member.",
+  "id": "cpp-193"
+ },
+ {
+  "level": "Hard",
+  "topic": "Algorithms",
+  "prompt": "What moves into the first slot?",
+  "code": "vector<int> v={17,6,3,23,8};\nrotate(v.begin(),v.begin()+3,v.end());\ncout << (v.front()) << \"\\n\";",
+  "choices": [
+   "23",
+   "24",
+   "21",
+   "26"
+  ],
+  "correct": 0,
+  "explanation": "The middle iterator marks the new first element.",
+  "id": "cpp-194"
+ },
+ {
+  "level": "Hard",
+  "topic": "Lambda state",
+  "prompt": "What does the second invocation return?",
+  "code": "int x=6;\nauto f=[x]() mutable {return x+=3;};\nf();\ncout << (f()) << \"\\n\";",
+  "choices": [
+   "14",
+   "15",
+   "10",
+   "12"
+  ],
+  "correct": 3,
+  "explanation": "mutable permits the closure to keep changes to its captured copy.",
+  "id": "cpp-195"
+ },
+ {
+  "level": "Hard",
+  "topic": "RAII",
+  "prompt": "What value survives destruction?",
+  "code": "struct Guard{int& x; ~Guard(){x+=3;}};\nint n=17;\n{ Guard guard{n}; n*=2; }\ncout << (n) << \"\\n\";",
+  "choices": [
+   "39",
+   "40",
+   "37",
+   "35"
+  ],
+  "correct": 2,
+  "explanation": "The destructor runs on block exit after n has doubled.",
+  "id": "cpp-196"
+ },
+ {
+  "level": "Hard",
+  "topic": "Iterator ranges",
+  "prompt": "Count matching values in a half-open range.",
+  "code": "vector<int> v={17,6,3,8,23};\ncout << (count_if(v.begin()+1,v.end(),[](int x){return x % 2 == 0;})) << \"\\n\";",
+  "choices": [
+   "5",
+   "4",
+   "2",
+   "3"
+  ],
+  "correct": 2,
+  "explanation": "Ignore the first value and count the even numbers among the rest.",
+  "id": "cpp-197"
+ },
+ {
+  "level": "Hard",
+  "topic": "Function objects",
+  "prompt": "What product is accumulated?",
+  "code": "vector<int> v={6,3,6};\ncout << (accumulate(v.begin(),v.end(),2,multiplies<int>())) << \"\\n\";",
+  "choices": [
+   "216",
+   "217",
+   "219",
+   "218"
+  ],
+  "correct": 0,
+  "explanation": "The fold multiplies the starting value 2 by each element.",
+  "id": "cpp-198"
+ },
+ {
+  "level": "Hard",
+  "topic": "Integer promotion",
+  "prompt": "Which value is calculated before assignment?",
+  "code": "double q = 17 / 6;\ncout << (static_cast<int>(q * 10)) << \"\\n\";",
+  "choices": [
+   "20",
+   "21",
+   "23",
+   "22"
+  ],
+  "correct": 0,
+  "explanation": "Both operands of division are integers. The truncated quotient is converted to double afterward.",
+  "id": "cpp-199"
+ },
+ {
+  "level": "Hard",
+  "topic": "Concepts",
+  "prompt": "When is a local static variable with dynamic initialization normally initialized?",
+  "code": "",
+  "choices": [
+   "At the second call",
+   "Only at destruction",
+   "At every function call",
+   "First control passage through its declaration"
+  ],
+  "correct": 3,
+  "explanation": "A block-scope static is initialized once on first use of its declaration.",
+  "id": "cpp-200"
+ }
+]

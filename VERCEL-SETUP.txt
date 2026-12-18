@@ -1,0 +1,118 @@
+SKILLTRAIL 3.4.0  |  HOSTING KIT ON VERCEL
+
+This source package is ready for a deployment trial. No site, cloud table,
+sender account or live users were created as part of packaging.
+
+Read AIDS-A-START.txt before onboarding students. Use a clean source
+folder. The private import file and owner key must remain outside it.
+
+1. DATABASE AND AUTH
+Use a dedicated Supabase project. Run db/supabase.sql once. Follow
+SUPABASE-SETUP.txt steps 1 and 2. Turn off public signup. Use the code
+placeholder {{ .Token }} in Invite user, Magic link or OTP, and Reset
+password templates. Configure a verified Auth sender for real recipients.
+Do not upload the local data directory, temporary passwords, active
+invitations or private credentials. Existing local data is not migrated.
+
+2. SOURCE
+Extract SkillTrail-KIT-Vercel.zip and use SkillTrail as your project
+root. The root must contain package.json, vercel.json, api, server,
+vendor, utils, public and src. Use a private repository. Include vendor
+and the JSON banks under server/questions. Keep .env* private.
+For a Git deployment, import the private project in Vercel. For the
+Windows CLI route, install Node.js 24 with npm. Run DEPLOY-VERCEL.cmd
+in the extracted Vercel package. The helper tests the project, signs you
+in if needed, and links a Vercel project. Choose your own account and
+the correct project. Decline pulling environment files into the source.
+If any Production settings are missing, enter them privately in the
+project dashboard as shown below. Run the helper again to deploy.
+Confirm its target and type DEPLOY when ready. This helper checks variable
+names only. Test the live values with a private account after deploying.
+
+Use Vite, Node 24, npm ci, npm run build
+and dist. This is a server-backed application. Uploading dist alone
+will not provide the API. Set your final production domain.
+
+3. PRIVATE HOSTING SETTINGS
+Add these names to the production environment in your Vercel project.
+Do not paste any private value into chat or browser-side source code.
+
+SKILLTRAIL_DB                         supabase
+NEXT_PUBLIC_SUPABASE_URL             your Supabase project URL
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY public value from the same project
+SUPABASE_SECRET_KEY                  server secret for that project
+DATA_ENCRYPTION_KEY                  private stable 64-digit hex key
+PUBLIC_ORIGIN                        https://your-domain without trailing slash
+SKILLTRAIL_SETUP_KEY                 private random setup token
+CRON_SECRET                          different private random scheduler token
+DISABLE_DEMO                         yes
+
+OWNER_EMAIL                          original administrator email
+GMAIL_ADDRESS                        email for the app sender
+GMAIL_APP_PASSWORD                   optional Gmail App Password
+
+Set the sender separately in Supabase Auth for verification and recovery
+codes. Keep Windows credential files and student records off Vercel.
+Local role previews on port 4179 are unavailable on the hosted site.
+
+For the three private random values, run HOSTING-KEYS.cmd in the Windows
+package or run node tools/hosting-keys.mjs on a trusted computer. Keep the
+values private and stable. Use the same DATA_ENCRYPTION_KEY on every host
+that uses this database. Back it up securely. Never replace an existing
+key on a live database. Configure app senders using ALERTS.txt. Staff
+invitations use the app sender and PUBLIC_ORIGIN. Account codes use the
+separately configured Supabase Auth sender.
+Set the Supabase Auth site URL to your production origin and redeploy.
+
+4. OPEN THE FIRST ADMIN PORTAL
+Use your production origin followed by /#owner= and your private setup
+token. For example, replace both placeholders in this local instruction.
+
+https://your-domain/#owner=YOUR_PRIVATE_SETUP_TOKEN
+
+Click the logo, choose Set up a college, and verify your email. If your
+single KIT college already exists, sign in with its administrator email.
+Open Sign-in links. Bookmark your normal administrator link. Share the
+six other role links with their intended groups. Keep the owner URL
+private. Students use /student.platform. Other roles use /s/ followed
+by a random key. Only the original administrator sees the full directory.
+The links remain stable across deployments that use the same database.
+Open each role address in a separate private browser profile when testing.
+
+5. AUTOMATIC REMINDERS
+The production scheduler must request GET /api every minute with the
+Authorization header set to Bearer followed by a space and CRON_SECRET.
+Use either a trusted external scheduler with custom headers or the
+built-in minute cron on a compatible Vercel plan. Do not place credentials
+in a URL. On a plan allowing minute cron, run the following in the source
+folder before deployment to add the schedule to vercel.json.
+
+node tools/enable-cron.mjs --minute-plan
+
+Vercel Hobby allows daily cron only. The default vercel.json deliberately
+leaves minute scheduling unconfigured. Use a supported scheduler if you
+need unattended 30-minute reminders. A local running Windows server
+checks automatically every 15 seconds. Use a single scheduler per database.
+
+6. TEST BEFORE INVITING THE COLLEGE
+Use a test department, two teachers and a few approved test emails.
+Confirm sign-in, password reset, class boundaries, an assignment, an early
+deadline, a contest alert, a cancelled event and an email plus SMS receipt.
+Check the Audit page and provider logs. Test simultaneous writes and
+backup restoration on a private copy before expanding beyond a pilot.
+
+The hosted service uses a revision-checked JSON record for the campus and
+separate records for evidence and OTP challenges. This keeps older data
+compatible but high-volume writes can contend. Run your own load test with
+realistic data before a college-wide launch. A signed session and verified
+Supabase identity are checked on the server. Hosting fees and provider
+limits depend on your plans.
+
+Reference
+https://vercel.com/docs/cli/link
+https://vercel.com/docs/cli/env
+https://vercel.com/docs/cli/deploy
+https://supabase.com/docs/guides/auth/auth-smtp
+https://vercel.com/docs/cron-jobs/usage-and-pricing
+https://vercel.com/docs/cron-jobs/manage-cron-jobs
+https://supabase.com/docs/guides/auth/auth-email-templates

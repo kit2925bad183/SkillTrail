@@ -1,0 +1,3002 @@
+[
+ {
+  "level": "Easy",
+  "topic": "Arithmetic",
+  "prompt": "What does floor division return?",
+  "code": "print(7 // 2)",
+  "choices": [
+   "4",
+   "5",
+   "1",
+   "3"
+  ],
+  "correct": 3,
+  "explanation": "Floor division rounds toward negative infinity.",
+  "id": "python-001"
+ },
+ {
+  "level": "Easy",
+  "topic": "Remainder",
+  "prompt": "How many items are left?",
+  "code": "print(9 % 3)",
+  "choices": [
+   "3",
+   "2",
+   "0",
+   "1"
+  ],
+  "correct": 2,
+  "explanation": "Subtract the largest multiple of 3 not exceeding 9.",
+  "id": "python-002"
+ },
+ {
+  "level": "Easy",
+  "topic": "Powers",
+  "prompt": "Which operator is evaluated first?",
+  "code": "print(2 + 3 ** 2)",
+  "choices": [
+   "10",
+   "11",
+   "12",
+   "13"
+  ],
+  "correct": 1,
+  "explanation": "Exponentiation is evaluated before addition.",
+  "id": "python-003"
+ },
+ {
+  "level": "Easy",
+  "topic": "Indexing",
+  "prompt": "Read the element from the end.",
+  "code": "a = [7,2,9,3,4]\nprint(a[-(0+1)])",
+  "choices": [
+   "4",
+   "7",
+   "5",
+   "3"
+  ],
+  "correct": 0,
+  "explanation": "Index -1 is the last element. Count left from there.",
+  "id": "python-004"
+ },
+ {
+  "level": "Easy",
+  "topic": "Slicing",
+  "prompt": "Which characters remain?",
+  "code": "s = \"birchmango\"\nprint(s[1:8:2])",
+  "choices": [
+   "agoi",
+   "icmn",
+   "albr",
+   "lvpa"
+  ],
+  "correct": 1,
+  "explanation": "Select positions 1, 3, 5 and 7. The stop position is excluded.",
+  "id": "python-005"
+ },
+ {
+  "level": "Easy",
+  "topic": "String methods",
+  "prompt": "What word does this produce?",
+  "code": "s = \"  birch  \"\nprint(s.strip().upper())",
+  "choices": [
+   "OLIVE",
+   "BIRCH",
+   "PEACH",
+   "MANGO"
+  ],
+  "correct": 1,
+  "explanation": "strip removes spaces at the ends and upper converts letters to capitals.",
+  "id": "python-006"
+ },
+ {
+  "level": "Easy",
+  "topic": "Ranges",
+  "prompt": "Count the generated steps.",
+  "code": "print(len(range(1, 9, 3)))",
+  "choices": [
+   "3",
+   "4",
+   "1",
+   "2"
+  ],
+  "correct": 0,
+  "explanation": "Start at 1, advance by 3 and stop before 9.",
+  "id": "python-007"
+ },
+ {
+  "level": "Easy",
+  "topic": "Lists",
+  "prompt": "Read the new final item.",
+  "code": "v = [7,3]\nv.append(2)\nprint(v[-1])",
+  "choices": [
+   "2",
+   "3",
+   "5",
+   "1"
+  ],
+  "correct": 0,
+  "explanation": "append adds one object to the end.",
+  "id": "python-008"
+ },
+ {
+  "level": "Easy",
+  "topic": "Dictionaries",
+  "prompt": "What does the missing key return?",
+  "code": "d = {\"birch\": 7}\nprint(d.get(\"mango\", 2))",
+  "choices": [
+   "2",
+   "5",
+   "1",
+   "4"
+  ],
+  "correct": 0,
+  "explanation": "The requested word is missing, so get returns the specified fallback.",
+  "id": "python-009"
+ },
+ {
+  "level": "Easy",
+  "topic": "Conditions",
+  "prompt": "Which result is selected?",
+  "code": "n = 7\nprint(n * 2 if n % 2 else n // 2)",
+  "choices": [
+   "17",
+   "16",
+   "14",
+   "12"
+  ],
+  "correct": 2,
+  "explanation": "A nonzero remainder is truthy. Even numbers use the else expression.",
+  "id": "python-010"
+ },
+ {
+  "level": "Easy",
+  "topic": "Sequences",
+  "prompt": "How many characters are produced?",
+  "code": "s = \"birch\" * 2\nprint(len(s))",
+  "choices": [
+   "12",
+   "8",
+   "13",
+   "10"
+  ],
+  "correct": 3,
+  "explanation": "Each copy adds five characters.",
+  "id": "python-011"
+ },
+ {
+  "level": "Easy",
+  "topic": "Unpacking",
+  "prompt": "What value is in the first name?",
+  "code": "x,y = 7,2\nx,y = y,x\nprint(x)",
+  "choices": [
+   "3",
+   "2",
+   "4",
+   "0"
+  ],
+  "correct": 1,
+  "explanation": "Both right-hand values are evaluated before either name is reassigned.",
+  "id": "python-012"
+ },
+ {
+  "level": "Easy",
+  "topic": "Concepts",
+  "prompt": "Which collection is an immutable sequence?",
+  "code": "",
+  "choices": [
+   "list",
+   "set",
+   "tuple",
+   "dict"
+  ],
+  "correct": 2,
+  "explanation": "A tuple has fixed element references.",
+  "id": "python-013"
+ },
+ {
+  "level": "Easy",
+  "topic": "Concepts",
+  "prompt": "What ends a function and sends a value to its caller?",
+  "code": "",
+  "choices": [
+   "return",
+   "break",
+   "yield from only",
+   "send"
+  ],
+  "correct": 0,
+  "explanation": "return exits a regular function with its result.",
+  "id": "python-014"
+ },
+ {
+  "level": "Easy",
+  "topic": "Arithmetic",
+  "prompt": "What does floor division return?",
+  "code": "print(11 // 4)",
+  "choices": [
+   "2",
+   "3",
+   "0",
+   "5"
+  ],
+  "correct": 0,
+  "explanation": "Floor division rounds toward negative infinity.",
+  "id": "python-015"
+ },
+ {
+  "level": "Easy",
+  "topic": "Remainder",
+  "prompt": "How many items are left?",
+  "code": "print(15 % 2)",
+  "choices": [
+   "0",
+   "4",
+   "1",
+   "3"
+  ],
+  "correct": 2,
+  "explanation": "Subtract the largest multiple of 2 not exceeding 15.",
+  "id": "python-016"
+ },
+ {
+  "level": "Easy",
+  "topic": "Powers",
+  "prompt": "Which operator is evaluated first?",
+  "code": "print(4 + 2 ** 2)",
+  "choices": [
+   "8",
+   "9",
+   "10",
+   "7"
+  ],
+  "correct": 0,
+  "explanation": "Exponentiation is evaluated before addition.",
+  "id": "python-017"
+ },
+ {
+  "level": "Easy",
+  "topic": "Indexing",
+  "prompt": "Read the element from the end.",
+  "code": "a = [11,4,15,2,5]\nprint(a[-(1+1)])",
+  "choices": [
+   "5",
+   "4",
+   "3",
+   "2"
+  ],
+  "correct": 3,
+  "explanation": "Index -1 is the last element. Count left from there.",
+  "id": "python-018"
+ },
+ {
+  "level": "Easy",
+  "topic": "Slicing",
+  "prompt": "Which characters remain?",
+  "code": "s = \"mangoolive\"\nprint(s[1:8:2])",
+  "choices": [
+   "icmn",
+   "ioga",
+   "agoi",
+   "albr"
+  ],
+  "correct": 2,
+  "explanation": "Select positions 1, 3, 5 and 7. The stop position is excluded.",
+  "id": "python-019"
+ },
+ {
+  "level": "Easy",
+  "topic": "String methods",
+  "prompt": "What word does this produce?",
+  "code": "s = \"  mango  \"\nprint(s.strip().upper())",
+  "choices": [
+   "OGNAM",
+   "MANGO",
+   "OLIVE",
+   "BIRCH"
+  ],
+  "correct": 1,
+  "explanation": "strip removes spaces at the ends and upper converts letters to capitals.",
+  "id": "python-020"
+ },
+ {
+  "level": "Easy",
+  "topic": "Ranges",
+  "prompt": "Count the generated steps.",
+  "code": "print(len(range(1, 15, 2)))",
+  "choices": [
+   "9",
+   "5",
+   "10",
+   "7"
+  ],
+  "correct": 3,
+  "explanation": "Start at 1, advance by 2 and stop before 15.",
+  "id": "python-021"
+ },
+ {
+  "level": "Easy",
+  "topic": "Lists",
+  "prompt": "Read the new final item.",
+  "code": "v = [11,2]\nv.append(4)\nprint(v[-1])",
+  "choices": [
+   "7",
+   "4",
+   "3",
+   "6"
+  ],
+  "correct": 1,
+  "explanation": "append adds one object to the end.",
+  "id": "python-022"
+ },
+ {
+  "level": "Easy",
+  "topic": "Dictionaries",
+  "prompt": "What does the missing key return?",
+  "code": "d = {\"mango\": 11}\nprint(d.get(\"olive\", 4))",
+  "choices": [
+   "6",
+   "7",
+   "5",
+   "4"
+  ],
+  "correct": 3,
+  "explanation": "The requested word is missing, so get returns the specified fallback.",
+  "id": "python-023"
+ },
+ {
+  "level": "Easy",
+  "topic": "Conditions",
+  "prompt": "Which result is selected?",
+  "code": "n = 11\nprint(n * 2 if n % 2 else n // 2)",
+  "choices": [
+   "22",
+   "23",
+   "24",
+   "25"
+  ],
+  "correct": 0,
+  "explanation": "A nonzero remainder is truthy. Even numbers use the else expression.",
+  "id": "python-024"
+ },
+ {
+  "level": "Easy",
+  "topic": "Sequences",
+  "prompt": "How many characters are produced?",
+  "code": "s = \"mango\" * 3\nprint(len(s))",
+  "choices": [
+   "15",
+   "18",
+   "17",
+   "14"
+  ],
+  "correct": 0,
+  "explanation": "Each copy adds five characters.",
+  "id": "python-025"
+ },
+ {
+  "level": "Easy",
+  "topic": "Unpacking",
+  "prompt": "What value is in the first name?",
+  "code": "x,y = 11,4\nx,y = y,x\nprint(x)",
+  "choices": [
+   "3",
+   "2",
+   "4",
+   "7"
+  ],
+  "correct": 2,
+  "explanation": "Both right-hand values are evaluated before either name is reassigned.",
+  "id": "python-026"
+ },
+ {
+  "level": "Easy",
+  "topic": "Concepts",
+  "prompt": "Which operator raises a number to a power?",
+  "code": "",
+  "choices": [
+   "**",
+   "^",
+   "%%",
+   "//"
+  ],
+  "correct": 0,
+  "explanation": "Double asterisk is the exponentiation operator.",
+  "id": "python-027"
+ },
+ {
+  "level": "Easy",
+  "topic": "Concepts",
+  "prompt": "Which keyword introduces a function definition?",
+  "code": "",
+  "choices": [
+   "def",
+   "func",
+   "function",
+   "method"
+  ],
+  "correct": 0,
+  "explanation": "The def statement creates and binds a function.",
+  "id": "python-028"
+ },
+ {
+  "level": "Easy",
+  "topic": "Arithmetic",
+  "prompt": "What does floor division return?",
+  "code": "print(9 // 5)",
+  "choices": [
+   "6",
+   "2",
+   "1",
+   "0"
+  ],
+  "correct": 2,
+  "explanation": "Floor division rounds toward negative infinity.",
+  "id": "python-029"
+ },
+ {
+  "level": "Easy",
+  "topic": "Remainder",
+  "prompt": "How many items are left?",
+  "code": "print(14 % 4)",
+  "choices": [
+   "1",
+   "5",
+   "2",
+   "0"
+  ],
+  "correct": 2,
+  "explanation": "Subtract the largest multiple of 4 not exceeding 14.",
+  "id": "python-030"
+ },
+ {
+  "level": "Easy",
+  "topic": "Powers",
+  "prompt": "Which operator is evaluated first?",
+  "code": "print(5 + 4 ** 2)",
+  "choices": [
+   "24",
+   "22",
+   "21",
+   "23"
+  ],
+  "correct": 2,
+  "explanation": "Exponentiation is evaluated before addition.",
+  "id": "python-031"
+ },
+ {
+  "level": "Easy",
+  "topic": "Indexing",
+  "prompt": "Read the element from the end.",
+  "code": "a = [9,5,14,4,6]\nprint(a[-(2+1)])",
+  "choices": [
+   "15",
+   "13",
+   "14",
+   "12"
+  ],
+  "correct": 2,
+  "explanation": "Index -1 is the last element. Count left from there.",
+  "id": "python-032"
+ },
+ {
+  "level": "Easy",
+  "topic": "Slicing",
+  "prompt": "Which characters remain?",
+  "code": "s = \"olivepeach\"\nprint(s[1:8:2])",
+  "choices": [
+   "apvl",
+   "lvpa",
+   "agoi",
+   "albr"
+  ],
+  "correct": 1,
+  "explanation": "Select positions 1, 3, 5 and 7. The stop position is excluded.",
+  "id": "python-033"
+ },
+ {
+  "level": "Easy",
+  "topic": "String methods",
+  "prompt": "What word does this produce?",
+  "code": "s = \"  olive  \"\nprint(s.strip().upper())",
+  "choices": [
+   "MAPLE",
+   "OLIVE",
+   "EVILO",
+   "BIRCH"
+  ],
+  "correct": 1,
+  "explanation": "strip removes spaces at the ends and upper converts letters to capitals.",
+  "id": "python-034"
+ },
+ {
+  "level": "Easy",
+  "topic": "Ranges",
+  "prompt": "Count the generated steps.",
+  "code": "print(len(range(1, 14, 4)))",
+  "choices": [
+   "5",
+   "7",
+   "4",
+   "2"
+  ],
+  "correct": 2,
+  "explanation": "Start at 1, advance by 4 and stop before 14.",
+  "id": "python-035"
+ },
+ {
+  "level": "Easy",
+  "topic": "Lists",
+  "prompt": "Read the new final item.",
+  "code": "v = [9,4]\nv.append(5)\nprint(v[-1])",
+  "choices": [
+   "7",
+   "6",
+   "8",
+   "5"
+  ],
+  "correct": 3,
+  "explanation": "append adds one object to the end.",
+  "id": "python-036"
+ },
+ {
+  "level": "Easy",
+  "topic": "Dictionaries",
+  "prompt": "What does the missing key return?",
+  "code": "d = {\"olive\": 9}\nprint(d.get(\"peach\", 5))",
+  "choices": [
+   "6",
+   "5",
+   "4",
+   "3"
+  ],
+  "correct": 1,
+  "explanation": "The requested word is missing, so get returns the specified fallback.",
+  "id": "python-037"
+ },
+ {
+  "level": "Easy",
+  "topic": "Conditions",
+  "prompt": "Which result is selected?",
+  "code": "n = 9\nprint(n * 2 if n % 2 else n // 2)",
+  "choices": [
+   "17",
+   "16",
+   "18",
+   "19"
+  ],
+  "correct": 2,
+  "explanation": "A nonzero remainder is truthy. Even numbers use the else expression.",
+  "id": "python-038"
+ },
+ {
+  "level": "Easy",
+  "topic": "Sequences",
+  "prompt": "How many characters are produced?",
+  "code": "s = \"olive\" * 4\nprint(len(s))",
+  "choices": [
+   "18",
+   "19",
+   "20",
+   "21"
+  ],
+  "correct": 2,
+  "explanation": "Each copy adds five characters.",
+  "id": "python-039"
+ },
+ {
+  "level": "Easy",
+  "topic": "Unpacking",
+  "prompt": "What value is in the first name?",
+  "code": "x,y = 9,5\nx,y = y,x\nprint(x)",
+  "choices": [
+   "3",
+   "5",
+   "8",
+   "4"
+  ],
+  "correct": 1,
+  "explanation": "Both right-hand values are evaluated before either name is reassigned.",
+  "id": "python-040"
+ },
+ {
+  "level": "Easy",
+  "topic": "Concepts",
+  "prompt": "What does input() return when it reads a line?",
+  "code": "",
+  "choices": [
+   "int",
+   "bytes",
+   "list",
+   "str"
+  ],
+  "correct": 3,
+  "explanation": "Input is read as text until explicitly converted.",
+  "id": "python-041"
+ },
+ {
+  "level": "Easy",
+  "topic": "Concepts",
+  "prompt": "Which built-in gives both positions and values during iteration?",
+  "code": "",
+  "choices": [
+   "filter",
+   "sorted",
+   "enumerate",
+   "len"
+  ],
+  "correct": 2,
+  "explanation": "enumerate yields an index and item for each step.",
+  "id": "python-042"
+ },
+ {
+  "level": "Easy",
+  "topic": "Arithmetic",
+  "prompt": "What does floor division return?",
+  "code": "print(14 // 3)",
+  "choices": [
+   "5",
+   "2",
+   "3",
+   "4"
+  ],
+  "correct": 3,
+  "explanation": "Floor division rounds toward negative infinity.",
+  "id": "python-043"
+ },
+ {
+  "level": "Easy",
+  "topic": "Remainder",
+  "prompt": "How many items are left?",
+  "code": "print(17 % 5)",
+  "choices": [
+   "2",
+   "0",
+   "3",
+   "5"
+  ],
+  "correct": 0,
+  "explanation": "Subtract the largest multiple of 5 not exceeding 17.",
+  "id": "python-044"
+ },
+ {
+  "level": "Easy",
+  "topic": "Powers",
+  "prompt": "Which operator is evaluated first?",
+  "code": "print(3 + 5 ** 2)",
+  "choices": [
+   "30",
+   "27",
+   "26",
+   "28"
+  ],
+  "correct": 3,
+  "explanation": "Exponentiation is evaluated before addition.",
+  "id": "python-045"
+ },
+ {
+  "level": "Easy",
+  "topic": "Indexing",
+  "prompt": "Read the element from the end.",
+  "code": "a = [14,3,17,5,7]\nprint(a[-(3+1)])",
+  "choices": [
+   "4",
+   "2",
+   "3",
+   "1"
+  ],
+  "correct": 2,
+  "explanation": "Index -1 is the last element. Count left from there.",
+  "id": "python-046"
+ },
+ {
+  "level": "Easy",
+  "topic": "Slicing",
+  "prompt": "Which characters remain?",
+  "code": "s = \"peachmaple\"\nprint(s[1:8:2])",
+  "choices": [
+   "lvpa",
+   "albr",
+   "ecmp",
+   "icmn"
+  ],
+  "correct": 2,
+  "explanation": "Select positions 1, 3, 5 and 7. The stop position is excluded.",
+  "id": "python-047"
+ },
+ {
+  "level": "Easy",
+  "topic": "String methods",
+  "prompt": "What word does this produce?",
+  "code": "s = \"  peach  \"\nprint(s.strip().upper())",
+  "choices": [
+   "HCAEP",
+   "BIRCH",
+   "MANGO",
+   "PEACH"
+  ],
+  "correct": 3,
+  "explanation": "strip removes spaces at the ends and upper converts letters to capitals.",
+  "id": "python-048"
+ },
+ {
+  "level": "Easy",
+  "topic": "Ranges",
+  "prompt": "Count the generated steps.",
+  "code": "print(len(range(1, 17, 5)))",
+  "choices": [
+   "4",
+   "2",
+   "3",
+   "5"
+  ],
+  "correct": 0,
+  "explanation": "Start at 1, advance by 5 and stop before 17.",
+  "id": "python-049"
+ },
+ {
+  "level": "Easy",
+  "topic": "Lists",
+  "prompt": "Read the new final item.",
+  "code": "v = [14,5]\nv.append(3)\nprint(v[-1])",
+  "choices": [
+   "6",
+   "3",
+   "5",
+   "4"
+  ],
+  "correct": 1,
+  "explanation": "append adds one object to the end.",
+  "id": "python-050"
+ },
+ {
+  "level": "Easy",
+  "topic": "Dictionaries",
+  "prompt": "What does the missing key return?",
+  "code": "d = {\"peach\": 14}\nprint(d.get(\"maple\", 3))",
+  "choices": [
+   "1",
+   "5",
+   "4",
+   "3"
+  ],
+  "correct": 3,
+  "explanation": "The requested word is missing, so get returns the specified fallback.",
+  "id": "python-051"
+ },
+ {
+  "level": "Easy",
+  "topic": "Conditions",
+  "prompt": "Which result is selected?",
+  "code": "n = 14\nprint(n * 2 if n % 2 else n // 2)",
+  "choices": [
+   "10",
+   "8",
+   "6",
+   "7"
+  ],
+  "correct": 3,
+  "explanation": "A nonzero remainder is truthy. Even numbers use the else expression.",
+  "id": "python-052"
+ },
+ {
+  "level": "Easy",
+  "topic": "Sequences",
+  "prompt": "How many characters are produced?",
+  "code": "s = \"peach\" * 5\nprint(len(s))",
+  "choices": [
+   "28",
+   "26",
+   "25",
+   "27"
+  ],
+  "correct": 2,
+  "explanation": "Each copy adds five characters.",
+  "id": "python-053"
+ },
+ {
+  "level": "Easy",
+  "topic": "Unpacking",
+  "prompt": "What value is in the first name?",
+  "code": "x,y = 14,3\nx,y = y,x\nprint(x)",
+  "choices": [
+   "5",
+   "1",
+   "3",
+   "2"
+  ],
+  "correct": 2,
+  "explanation": "Both right-hand values are evaluated before either name is reassigned.",
+  "id": "python-054"
+ },
+ {
+  "level": "Easy",
+  "topic": "Concepts",
+  "prompt": "Which syntax creates an empty set?",
+  "code": "",
+  "choices": [
+   "dict()",
+   "()",
+   "{}",
+   "set()"
+  ],
+  "correct": 3,
+  "explanation": "Empty braces create a dictionary.",
+  "id": "python-055"
+ },
+ {
+  "level": "Easy",
+  "topic": "Concepts",
+  "prompt": "Which operator checks object identity?",
+  "code": "",
+  "choices": [
+   "is",
+   "!=",
+   "==",
+   "in"
+  ],
+  "correct": 0,
+  "explanation": "Identity tests whether both names refer to the same object.",
+  "id": "python-056"
+ },
+ {
+  "level": "Easy",
+  "topic": "Arithmetic",
+  "prompt": "What does floor division return?",
+  "code": "print(17 // 6)",
+  "choices": [
+   "2",
+   "0",
+   "4",
+   "1"
+  ],
+  "correct": 0,
+  "explanation": "Floor division rounds toward negative infinity.",
+  "id": "python-057"
+ },
+ {
+  "level": "Easy",
+  "topic": "Remainder",
+  "prompt": "How many items are left?",
+  "code": "print(23 % 3)",
+  "choices": [
+   "3",
+   "2",
+   "5",
+   "1"
+  ],
+  "correct": 1,
+  "explanation": "Subtract the largest multiple of 3 not exceeding 23.",
+  "id": "python-058"
+ },
+ {
+  "level": "Easy",
+  "topic": "Powers",
+  "prompt": "Which operator is evaluated first?",
+  "code": "print(6 + 3 ** 2)",
+  "choices": [
+   "16",
+   "17",
+   "15",
+   "14"
+  ],
+  "correct": 2,
+  "explanation": "Exponentiation is evaluated before addition.",
+  "id": "python-059"
+ },
+ {
+  "level": "Easy",
+  "topic": "Indexing",
+  "prompt": "Read the element from the end.",
+  "code": "a = [17,6,23,3,8]\nprint(a[-(4+1)])",
+  "choices": [
+   "19",
+   "18",
+   "17",
+   "20"
+  ],
+  "correct": 2,
+  "explanation": "Index -1 is the last element. Count left from there.",
+  "id": "python-060"
+ },
+ {
+  "level": "Easy",
+  "topic": "Slicing",
+  "prompt": "Which characters remain?",
+  "code": "s = \"maplebirch\"\nprint(s[1:8:2])",
+  "choices": [
+   "icmn",
+   "lvpa",
+   "albr",
+   "rbla"
+  ],
+  "correct": 2,
+  "explanation": "Select positions 1, 3, 5 and 7. The stop position is excluded.",
+  "id": "python-061"
+ },
+ {
+  "level": "Easy",
+  "topic": "String methods",
+  "prompt": "What word does this produce?",
+  "code": "s = \"  maple  \"\nprint(s.strip().upper())",
+  "choices": [
+   "MANGO",
+   "ELPAM",
+   "MAPLE",
+   "PEACH"
+  ],
+  "correct": 2,
+  "explanation": "strip removes spaces at the ends and upper converts letters to capitals.",
+  "id": "python-062"
+ },
+ {
+  "level": "Easy",
+  "topic": "Ranges",
+  "prompt": "Count the generated steps.",
+  "code": "print(len(range(1, 23, 3)))",
+  "choices": [
+   "8",
+   "11",
+   "9",
+   "10"
+  ],
+  "correct": 0,
+  "explanation": "Start at 1, advance by 3 and stop before 23.",
+  "id": "python-063"
+ },
+ {
+  "level": "Easy",
+  "topic": "Lists",
+  "prompt": "Read the new final item.",
+  "code": "v = [17,3]\nv.append(6)\nprint(v[-1])",
+  "choices": [
+   "6",
+   "7",
+   "4",
+   "5"
+  ],
+  "correct": 0,
+  "explanation": "append adds one object to the end.",
+  "id": "python-064"
+ },
+ {
+  "level": "Easy",
+  "topic": "Dictionaries",
+  "prompt": "What does the missing key return?",
+  "code": "d = {\"maple\": 17}\nprint(d.get(\"birch\", 6))",
+  "choices": [
+   "9",
+   "6",
+   "5",
+   "7"
+  ],
+  "correct": 1,
+  "explanation": "The requested word is missing, so get returns the specified fallback.",
+  "id": "python-065"
+ },
+ {
+  "level": "Easy",
+  "topic": "Conditions",
+  "prompt": "Which result is selected?",
+  "code": "n = 17\nprint(n * 2 if n % 2 else n // 2)",
+  "choices": [
+   "33",
+   "32",
+   "34",
+   "36"
+  ],
+  "correct": 2,
+  "explanation": "A nonzero remainder is truthy. Even numbers use the else expression.",
+  "id": "python-066"
+ },
+ {
+  "level": "Easy",
+  "topic": "Sequences",
+  "prompt": "How many characters are produced?",
+  "code": "s = \"maple\" * 6\nprint(len(s))",
+  "choices": [
+   "30",
+   "28",
+   "32",
+   "29"
+  ],
+  "correct": 0,
+  "explanation": "Each copy adds five characters.",
+  "id": "python-067"
+ },
+ {
+  "level": "Easy",
+  "topic": "Unpacking",
+  "prompt": "What value is in the first name?",
+  "code": "x,y = 17,6\nx,y = y,x\nprint(x)",
+  "choices": [
+   "5",
+   "6",
+   "7",
+   "4"
+  ],
+  "correct": 1,
+  "explanation": "Both right-hand values are evaluated before either name is reassigned.",
+  "id": "python-068"
+ },
+ {
+  "level": "Easy",
+  "topic": "Concepts",
+  "prompt": "Which method adds a single element to the end of a list?",
+  "code": "",
+  "choices": [
+   "push_back",
+   "put",
+   "append",
+   "extend_all"
+  ],
+  "correct": 2,
+  "explanation": "append adds the supplied object as one element.",
+  "id": "python-069"
+ },
+ {
+  "level": "Easy",
+  "topic": "Concepts",
+  "prompt": "What is the type of the result of 7 / 2 in Python 3?",
+  "code": "",
+  "choices": [
+   "int",
+   "float",
+   "str",
+   "complex"
+  ],
+  "correct": 1,
+  "explanation": "True division of these integers produces 3.5.",
+  "id": "python-070"
+ },
+ {
+  "level": "Medium",
+  "topic": "List comprehensions",
+  "prompt": "Find the sum of the selected squares.",
+  "code": "print(sum(x*x for x in range(4) if x%2))",
+  "choices": [
+   "12",
+   "13",
+   "10",
+   "8"
+  ],
+  "correct": 2,
+  "explanation": "The odd values below 4 are squared and added.",
+  "id": "python-071"
+ },
+ {
+  "level": "Medium",
+  "topic": "Truth values",
+  "prompt": "Which operand does or return?",
+  "code": "a = []\nprint(a or 7 and 2)",
+  "choices": [
+   "0",
+   "4",
+   "3",
+   "2"
+  ],
+  "correct": 3,
+  "explanation": "An empty list is falsy. Both integers are truthy, so and returns the last operand.",
+  "id": "python-072"
+ },
+ {
+  "level": "Medium",
+  "topic": "Aliasing",
+  "prompt": "What does the original list contain now?",
+  "code": "x = [7,2]\ny = x\ny[0] += 3\nprint(x[0])",
+  "choices": [
+   "11",
+   "13",
+   "12",
+   "10"
+  ],
+  "correct": 3,
+  "explanation": "Both names refer to one mutable list.",
+  "id": "python-073"
+ },
+ {
+  "level": "Medium",
+  "topic": "Sets",
+  "prompt": "Count the distinct union members.",
+  "code": "x = {7,2,4}\ny = {3,9,2}\nprint(len(x | y))",
+  "choices": [
+   "7",
+   "3",
+   "4",
+   "5"
+  ],
+  "correct": 3,
+  "explanation": "Count each distinct value once, including any overlap.",
+  "id": "python-074"
+ },
+ {
+  "level": "Medium",
+  "topic": "Sorting",
+  "prompt": "Which number is selected?",
+  "code": "x = [7,2,3,4,9]\nprint(sorted(x, reverse=True)[2])",
+  "choices": [
+   "3",
+   "2",
+   "5",
+   "4"
+  ],
+  "correct": 3,
+  "explanation": "Position 2 is third in descending order, counting duplicates.",
+  "id": "python-075"
+ },
+ {
+  "level": "Medium",
+  "topic": "Formatting",
+  "prompt": "Predict the formatted identifier.",
+  "code": "n = 7\nprint(f\"ID-{n:04d}\")",
+  "choices": [
+   "ID-0014",
+   "ID-0017",
+   "ID-0007",
+   "7000-DI"
+  ],
+  "correct": 2,
+  "explanation": "Format the decimal number to a minimum width of four using leading zeros.",
+  "id": "python-076"
+ },
+ {
+  "level": "Medium",
+  "topic": "Functions",
+  "prompt": "How are omitted arguments filled?",
+  "code": "def f(a,b=2,c=3):\n    return a + b*c\nprint(f(7,c=4))",
+  "choices": [
+   "16",
+   "14",
+   "18",
+   "15"
+  ],
+  "correct": 3,
+  "explanation": "The keyword overrides c. The function uses the default b.",
+  "id": "python-077"
+ },
+ {
+  "level": "Medium",
+  "topic": "Extended unpacking",
+  "prompt": "What is the sum of the middle values?",
+  "code": "a,*middle,z = range(4)\nprint(sum(middle))",
+  "choices": [
+   "2",
+   "3",
+   "4",
+   "1"
+  ],
+  "correct": 1,
+  "explanation": "Exclude the first and last terms of the range and sum the rest.",
+  "id": "python-078"
+ },
+ {
+  "level": "Medium",
+  "topic": "Zip",
+  "prompt": "What is the sum of paired products?",
+  "code": "a = [7,2,3]\nb = [4,2]\nprint(sum(x*y for x,y in zip(a,b)))",
+  "choices": [
+   "30",
+   "35",
+   "34",
+   "32"
+  ],
+  "correct": 3,
+  "explanation": "zip stops at the shorter list, so there are only two products.",
+  "id": "python-079"
+ },
+ {
+  "level": "Medium",
+  "topic": "Loops",
+  "prompt": "What is the value at the break?",
+  "code": "x = 7\nwhile x > 0:\n    x -= 3\n    if x <= 2: break\nprint(x)",
+  "choices": [
+   "6",
+   "4",
+   "3",
+   "1"
+  ],
+  "correct": 3,
+  "explanation": "Subtract 3 until the remaining value is at most 2.",
+  "id": "python-080"
+ },
+ {
+  "level": "Medium",
+  "topic": "Division",
+  "prompt": "Predict the quotient for a negative dividend.",
+  "code": "print(-7 // 3)",
+  "choices": [
+   "0",
+   "-1",
+   "-3",
+   "-4"
+  ],
+  "correct": 2,
+  "explanation": "Round the quotient down, including when the dividend is negative.",
+  "id": "python-081"
+ },
+ {
+  "level": "Medium",
+  "topic": "Enumerate",
+  "prompt": "Sum the weighted values.",
+  "code": "a = [7,3,2]\nprint(sum(i*x for i,x in enumerate(a,2)))",
+  "choices": [
+   "30",
+   "34",
+   "32",
+   "31"
+  ],
+  "correct": 3,
+  "explanation": "The enumeration starts at 2, so the weights are 2, 3 and 4.",
+  "id": "python-082"
+ },
+ {
+  "level": "Medium",
+  "topic": "Concepts",
+  "prompt": "What does a function return when execution reaches the end without a return statement?",
+  "code": "",
+  "choices": [
+   "None",
+   "0",
+   "False",
+   "An empty tuple"
+  ],
+  "correct": 0,
+  "explanation": "Python supplies None implicitly.",
+  "id": "python-083"
+ },
+ {
+  "level": "Medium",
+  "topic": "List comprehensions",
+  "prompt": "Find the sum of the selected squares.",
+  "code": "print(sum(x*x for x in range(5) if x%2))",
+  "choices": [
+   "12",
+   "9",
+   "11",
+   "10"
+  ],
+  "correct": 3,
+  "explanation": "The odd values below 5 are squared and added.",
+  "id": "python-084"
+ },
+ {
+  "level": "Medium",
+  "topic": "Truth values",
+  "prompt": "Which operand does or return?",
+  "code": "a = []\nprint(a or 11 and 4)",
+  "choices": [
+   "7",
+   "6",
+   "2",
+   "4"
+  ],
+  "correct": 3,
+  "explanation": "An empty list is falsy. Both integers are truthy, so and returns the last operand.",
+  "id": "python-085"
+ },
+ {
+  "level": "Medium",
+  "topic": "Aliasing",
+  "prompt": "What does the original list contain now?",
+  "code": "x = [11,4]\ny = x\ny[0] += 2\nprint(x[0])",
+  "choices": [
+   "13",
+   "14",
+   "11",
+   "16"
+  ],
+  "correct": 0,
+  "explanation": "Both names refer to one mutable list.",
+  "id": "python-086"
+ },
+ {
+  "level": "Medium",
+  "topic": "Sets",
+  "prompt": "Count the distinct union members.",
+  "code": "x = {11,4,5}\ny = {2,15,4}\nprint(len(x | y))",
+  "choices": [
+   "4",
+   "6",
+   "5",
+   "8"
+  ],
+  "correct": 2,
+  "explanation": "Count each distinct value once, including any overlap.",
+  "id": "python-087"
+ },
+ {
+  "level": "Medium",
+  "topic": "Sorting",
+  "prompt": "Which number is selected?",
+  "code": "x = [11,4,2,5,15]\nprint(sorted(x, reverse=True)[2])",
+  "choices": [
+   "5",
+   "6",
+   "7",
+   "3"
+  ],
+  "correct": 0,
+  "explanation": "Position 2 is third in descending order, counting duplicates.",
+  "id": "python-088"
+ },
+ {
+  "level": "Medium",
+  "topic": "Formatting",
+  "prompt": "Predict the formatted identifier.",
+  "code": "n = 11\nprint(f\"ID-{n:04d}\")",
+  "choices": [
+   "ID-0014",
+   "ID-0017",
+   "ID-0011",
+   "1100-DI"
+  ],
+  "correct": 2,
+  "explanation": "Format the decimal number to a minimum width of four using leading zeros.",
+  "id": "python-089"
+ },
+ {
+  "level": "Medium",
+  "topic": "Functions",
+  "prompt": "How are omitted arguments filled?",
+  "code": "def f(a,b=4,c=2):\n    return a + b*c\nprint(f(11,c=5))",
+  "choices": [
+   "31",
+   "32",
+   "33",
+   "30"
+  ],
+  "correct": 0,
+  "explanation": "The keyword overrides c. The function uses the default b.",
+  "id": "python-090"
+ },
+ {
+  "level": "Medium",
+  "topic": "Extended unpacking",
+  "prompt": "What is the sum of the middle values?",
+  "code": "a,*middle,z = range(5)\nprint(sum(middle))",
+  "choices": [
+   "6",
+   "7",
+   "4",
+   "8"
+  ],
+  "correct": 0,
+  "explanation": "Exclude the first and last terms of the range and sum the rest.",
+  "id": "python-091"
+ },
+ {
+  "level": "Medium",
+  "topic": "Zip",
+  "prompt": "What is the sum of paired products?",
+  "code": "a = [11,4,2]\nb = [5,3]\nprint(sum(x*y for x,y in zip(a,b)))",
+  "choices": [
+   "70",
+   "67",
+   "66",
+   "69"
+  ],
+  "correct": 1,
+  "explanation": "zip stops at the shorter list, so there are only two products.",
+  "id": "python-092"
+ },
+ {
+  "level": "Medium",
+  "topic": "Loops",
+  "prompt": "What is the value at the break?",
+  "code": "x = 11\nwhile x > 0:\n    x -= 2\n    if x <= 4: break\nprint(x)",
+  "choices": [
+   "6",
+   "3",
+   "1",
+   "4"
+  ],
+  "correct": 1,
+  "explanation": "Subtract 2 until the remaining value is at most 4.",
+  "id": "python-093"
+ },
+ {
+  "level": "Medium",
+  "topic": "Division",
+  "prompt": "Predict the quotient for a negative dividend.",
+  "code": "print(-11 // 2)",
+  "choices": [
+   "-7",
+   "-6",
+   "-5",
+   "-8"
+  ],
+  "correct": 1,
+  "explanation": "Round the quotient down, including when the dividend is negative.",
+  "id": "python-094"
+ },
+ {
+  "level": "Medium",
+  "topic": "Enumerate",
+  "prompt": "Sum the weighted values.",
+  "code": "a = [11,2,4]\nprint(sum(i*x for i,x in enumerate(a,2)))",
+  "choices": [
+   "46",
+   "44",
+   "43",
+   "47"
+  ],
+  "correct": 1,
+  "explanation": "The enumeration starts at 2, so the weights are 2, 3 and 4.",
+  "id": "python-095"
+ },
+ {
+  "level": "Medium",
+  "topic": "Concepts",
+  "prompt": "Which exception occurs on a missing ordinary dictionary key with direct indexing?",
+  "code": "",
+  "choices": [
+   "IndexError",
+   "NameError",
+   "KeyError",
+   "ValueError"
+  ],
+  "correct": 2,
+  "explanation": "Dictionary lookup reports an absent key with KeyError.",
+  "id": "python-096"
+ },
+ {
+  "level": "Medium",
+  "topic": "List comprehensions",
+  "prompt": "Find the sum of the selected squares.",
+  "code": "print(sum(x*x for x in range(6) if x%2))",
+  "choices": [
+   "35",
+   "37",
+   "36",
+   "34"
+  ],
+  "correct": 0,
+  "explanation": "The odd values below 6 are squared and added.",
+  "id": "python-097"
+ },
+ {
+  "level": "Medium",
+  "topic": "Truth values",
+  "prompt": "Which operand does or return?",
+  "code": "a = []\nprint(a or 9 and 5)",
+  "choices": [
+   "5",
+   "7",
+   "8",
+   "6"
+  ],
+  "correct": 0,
+  "explanation": "An empty list is falsy. Both integers are truthy, so and returns the last operand.",
+  "id": "python-098"
+ },
+ {
+  "level": "Medium",
+  "topic": "Aliasing",
+  "prompt": "What does the original list contain now?",
+  "code": "x = [9,5]\ny = x\ny[0] += 4\nprint(x[0])",
+  "choices": [
+   "13",
+   "11",
+   "16",
+   "15"
+  ],
+  "correct": 0,
+  "explanation": "Both names refer to one mutable list.",
+  "id": "python-099"
+ },
+ {
+  "level": "Medium",
+  "topic": "Sets",
+  "prompt": "Count the distinct union members.",
+  "code": "x = {9,5,6}\ny = {4,14,5}\nprint(len(x | y))",
+  "choices": [
+   "6",
+   "5",
+   "4",
+   "7"
+  ],
+  "correct": 1,
+  "explanation": "Count each distinct value once, including any overlap.",
+  "id": "python-100"
+ },
+ {
+  "level": "Medium",
+  "topic": "Sorting",
+  "prompt": "Which number is selected?",
+  "code": "x = [9,5,4,6,14]\nprint(sorted(x, reverse=True)[2])",
+  "choices": [
+   "6",
+   "5",
+   "9",
+   "8"
+  ],
+  "correct": 0,
+  "explanation": "Position 2 is third in descending order, counting duplicates.",
+  "id": "python-101"
+ },
+ {
+  "level": "Medium",
+  "topic": "Formatting",
+  "prompt": "Predict the formatted identifier.",
+  "code": "n = 9\nprint(f\"ID-{n:04d}\")",
+  "choices": [
+   "ID-0011",
+   "ID-0007",
+   "ID-0017",
+   "ID-0009"
+  ],
+  "correct": 3,
+  "explanation": "Format the decimal number to a minimum width of four using leading zeros.",
+  "id": "python-102"
+ },
+ {
+  "level": "Medium",
+  "topic": "Functions",
+  "prompt": "How are omitted arguments filled?",
+  "code": "def f(a,b=5,c=4):\n    return a + b*c\nprint(f(9,c=6))",
+  "choices": [
+   "42",
+   "37",
+   "38",
+   "39"
+  ],
+  "correct": 3,
+  "explanation": "The keyword overrides c. The function uses the default b.",
+  "id": "python-103"
+ },
+ {
+  "level": "Medium",
+  "topic": "Extended unpacking",
+  "prompt": "What is the sum of the middle values?",
+  "code": "a,*middle,z = range(6)\nprint(sum(middle))",
+  "choices": [
+   "10",
+   "8",
+   "9",
+   "13"
+  ],
+  "correct": 0,
+  "explanation": "Exclude the first and last terms of the range and sum the rest.",
+  "id": "python-104"
+ },
+ {
+  "level": "Medium",
+  "topic": "Zip",
+  "prompt": "What is the sum of paired products?",
+  "code": "a = [9,5,4]\nb = [6,4]\nprint(sum(x*y for x,y in zip(a,b)))",
+  "choices": [
+   "72",
+   "74",
+   "77",
+   "73"
+  ],
+  "correct": 1,
+  "explanation": "zip stops at the shorter list, so there are only two products.",
+  "id": "python-105"
+ },
+ {
+  "level": "Medium",
+  "topic": "Loops",
+  "prompt": "What is the value at the break?",
+  "code": "x = 9\nwhile x > 0:\n    x -= 4\n    if x <= 5: break\nprint(x)",
+  "choices": [
+   "4",
+   "3",
+   "5",
+   "7"
+  ],
+  "correct": 2,
+  "explanation": "Subtract 4 until the remaining value is at most 5.",
+  "id": "python-106"
+ },
+ {
+  "level": "Medium",
+  "topic": "Division",
+  "prompt": "Predict the quotient for a negative dividend.",
+  "code": "print(-9 // 4)",
+  "choices": [
+   "0",
+   "-5",
+   "-3",
+   "-4"
+  ],
+  "correct": 2,
+  "explanation": "Round the quotient down, including when the dividend is negative.",
+  "id": "python-107"
+ },
+ {
+  "level": "Medium",
+  "topic": "Enumerate",
+  "prompt": "Sum the weighted values.",
+  "code": "a = [9,4,5]\nprint(sum(i*x for i,x in enumerate(a,2)))",
+  "choices": [
+   "52",
+   "49",
+   "53",
+   "50"
+  ],
+  "correct": 3,
+  "explanation": "The enumeration starts at 2, so the weights are 2, 3 and 4.",
+  "id": "python-108"
+ },
+ {
+  "level": "Medium",
+  "topic": "Concepts",
+  "prompt": "What protocol does a with statement use for setup and cleanup?",
+  "code": "",
+  "choices": [
+   "Iterator only",
+   "Ordering",
+   "Context manager",
+   "Hashing"
+  ],
+  "correct": 2,
+  "explanation": "The context manager implements entry and exit behavior.",
+  "id": "python-109"
+ },
+ {
+  "level": "Medium",
+  "topic": "List comprehensions",
+  "prompt": "Find the sum of the selected squares.",
+  "code": "print(sum(x*x for x in range(7) if x%2))",
+  "choices": [
+   "37",
+   "34",
+   "35",
+   "33"
+  ],
+  "correct": 2,
+  "explanation": "The odd values below 7 are squared and added.",
+  "id": "python-110"
+ },
+ {
+  "level": "Medium",
+  "topic": "Truth values",
+  "prompt": "Which operand does or return?",
+  "code": "a = []\nprint(a or 14 and 3)",
+  "choices": [
+   "3",
+   "2",
+   "1",
+   "4"
+  ],
+  "correct": 0,
+  "explanation": "An empty list is falsy. Both integers are truthy, so and returns the last operand.",
+  "id": "python-111"
+ },
+ {
+  "level": "Medium",
+  "topic": "Aliasing",
+  "prompt": "What does the original list contain now?",
+  "code": "x = [14,3]\ny = x\ny[0] += 5\nprint(x[0])",
+  "choices": [
+   "19",
+   "21",
+   "22",
+   "20"
+  ],
+  "correct": 0,
+  "explanation": "Both names refer to one mutable list.",
+  "id": "python-112"
+ },
+ {
+  "level": "Medium",
+  "topic": "Sets",
+  "prompt": "Count the distinct union members.",
+  "code": "x = {14,3,7}\ny = {5,17,3}\nprint(len(x | y))",
+  "choices": [
+   "4",
+   "8",
+   "5",
+   "3"
+  ],
+  "correct": 2,
+  "explanation": "Count each distinct value once, including any overlap.",
+  "id": "python-113"
+ },
+ {
+  "level": "Medium",
+  "topic": "Sorting",
+  "prompt": "Which number is selected?",
+  "code": "x = [14,3,5,7,17]\nprint(sorted(x, reverse=True)[2])",
+  "choices": [
+   "6",
+   "7",
+   "8",
+   "9"
+  ],
+  "correct": 1,
+  "explanation": "Position 2 is third in descending order, counting duplicates.",
+  "id": "python-114"
+ },
+ {
+  "level": "Medium",
+  "topic": "Formatting",
+  "prompt": "Predict the formatted identifier.",
+  "code": "n = 14\nprint(f\"ID-{n:04d}\")",
+  "choices": [
+   "ID-0009",
+   "ID-0007",
+   "ID-0014",
+   "ID-0017"
+  ],
+  "correct": 2,
+  "explanation": "Format the decimal number to a minimum width of four using leading zeros.",
+  "id": "python-115"
+ },
+ {
+  "level": "Medium",
+  "topic": "Functions",
+  "prompt": "How are omitted arguments filled?",
+  "code": "def f(a,b=3,c=5):\n    return a + b*c\nprint(f(14,c=7))",
+  "choices": [
+   "34",
+   "33",
+   "37",
+   "35"
+  ],
+  "correct": 3,
+  "explanation": "The keyword overrides c. The function uses the default b.",
+  "id": "python-116"
+ },
+ {
+  "level": "Medium",
+  "topic": "Extended unpacking",
+  "prompt": "What is the sum of the middle values?",
+  "code": "a,*middle,z = range(7)\nprint(sum(middle))",
+  "choices": [
+   "15",
+   "14",
+   "18",
+   "17"
+  ],
+  "correct": 0,
+  "explanation": "Exclude the first and last terms of the range and sum the rest.",
+  "id": "python-117"
+ },
+ {
+  "level": "Medium",
+  "topic": "Zip",
+  "prompt": "What is the sum of paired products?",
+  "code": "a = [14,3,5]\nb = [7,5]\nprint(sum(x*y for x,y in zip(a,b)))",
+  "choices": [
+   "116",
+   "114",
+   "112",
+   "113"
+  ],
+  "correct": 3,
+  "explanation": "zip stops at the shorter list, so there are only two products.",
+  "id": "python-118"
+ },
+ {
+  "level": "Medium",
+  "topic": "Loops",
+  "prompt": "What is the value at the break?",
+  "code": "x = 14\nwhile x > 0:\n    x -= 5\n    if x <= 3: break\nprint(x)",
+  "choices": [
+   "0",
+   "2",
+   "1",
+   "-1"
+  ],
+  "correct": 3,
+  "explanation": "Subtract 5 until the remaining value is at most 3.",
+  "id": "python-119"
+ },
+ {
+  "level": "Medium",
+  "topic": "Division",
+  "prompt": "Predict the quotient for a negative dividend.",
+  "code": "print(-14 // 5)",
+  "choices": [
+   "-1",
+   "-2",
+   "0",
+   "-3"
+  ],
+  "correct": 3,
+  "explanation": "Round the quotient down, including when the dividend is negative.",
+  "id": "python-120"
+ },
+ {
+  "level": "Medium",
+  "topic": "Enumerate",
+  "prompt": "Sum the weighted values.",
+  "code": "a = [14,5,3]\nprint(sum(i*x for i,x in enumerate(a,2)))",
+  "choices": [
+   "55",
+   "53",
+   "56",
+   "54"
+  ],
+  "correct": 0,
+  "explanation": "The enumeration starts at 2, so the weights are 2, 3 and 4.",
+  "id": "python-121"
+ },
+ {
+  "level": "Medium",
+  "topic": "Concepts",
+  "prompt": "Which expression creates a lazy iterator of squares?",
+  "code": "",
+  "choices": [
+   "sorted(data)",
+   "list(data)",
+   "map(lambda x: x*x, data)",
+   "tuple(data)"
+  ],
+  "correct": 2,
+  "explanation": "map computes each result as it is requested.",
+  "id": "python-122"
+ },
+ {
+  "level": "Medium",
+  "topic": "List comprehensions",
+  "prompt": "Find the sum of the selected squares.",
+  "code": "print(sum(x*x for x in range(8) if x%2))",
+  "choices": [
+   "83",
+   "87",
+   "84",
+   "82"
+  ],
+  "correct": 2,
+  "explanation": "The odd values below 8 are squared and added.",
+  "id": "python-123"
+ },
+ {
+  "level": "Medium",
+  "topic": "Truth values",
+  "prompt": "Which operand does or return?",
+  "code": "a = []\nprint(a or 17 and 6)",
+  "choices": [
+   "6",
+   "9",
+   "4",
+   "8"
+  ],
+  "correct": 0,
+  "explanation": "An empty list is falsy. Both integers are truthy, so and returns the last operand.",
+  "id": "python-124"
+ },
+ {
+  "level": "Medium",
+  "topic": "Aliasing",
+  "prompt": "What does the original list contain now?",
+  "code": "x = [17,6]\ny = x\ny[0] += 3\nprint(x[0])",
+  "choices": [
+   "23",
+   "20",
+   "21",
+   "18"
+  ],
+  "correct": 1,
+  "explanation": "Both names refer to one mutable list.",
+  "id": "python-125"
+ },
+ {
+  "level": "Medium",
+  "topic": "Sets",
+  "prompt": "Count the distinct union members.",
+  "code": "x = {17,6,8}\ny = {3,23,6}\nprint(len(x | y))",
+  "choices": [
+   "3",
+   "7",
+   "5",
+   "8"
+  ],
+  "correct": 2,
+  "explanation": "Count each distinct value once, including any overlap.",
+  "id": "python-126"
+ },
+ {
+  "level": "Medium",
+  "topic": "Sorting",
+  "prompt": "Which number is selected?",
+  "code": "x = [17,6,3,8,23]\nprint(sorted(x, reverse=True)[2])",
+  "choices": [
+   "8",
+   "11",
+   "7",
+   "6"
+  ],
+  "correct": 0,
+  "explanation": "Position 2 is third in descending order, counting duplicates.",
+  "id": "python-127"
+ },
+ {
+  "level": "Medium",
+  "topic": "Formatting",
+  "prompt": "Predict the formatted identifier.",
+  "code": "n = 17\nprint(f\"ID-{n:04d}\")",
+  "choices": [
+   "ID-0007",
+   "ID-0017",
+   "ID-0014",
+   "7100-DI"
+  ],
+  "correct": 1,
+  "explanation": "Format the decimal number to a minimum width of four using leading zeros.",
+  "id": "python-128"
+ },
+ {
+  "level": "Medium",
+  "topic": "Functions",
+  "prompt": "How are omitted arguments filled?",
+  "code": "def f(a,b=6,c=3):\n    return a + b*c\nprint(f(17,c=8))",
+  "choices": [
+   "66",
+   "65",
+   "63",
+   "68"
+  ],
+  "correct": 1,
+  "explanation": "The keyword overrides c. The function uses the default b.",
+  "id": "python-129"
+ },
+ {
+  "level": "Medium",
+  "topic": "Extended unpacking",
+  "prompt": "What is the sum of the middle values?",
+  "code": "a,*middle,z = range(8)\nprint(sum(middle))",
+  "choices": [
+   "24",
+   "19",
+   "21",
+   "22"
+  ],
+  "correct": 2,
+  "explanation": "Exclude the first and last terms of the range and sum the rest.",
+  "id": "python-130"
+ },
+ {
+  "level": "Medium",
+  "topic": "Zip",
+  "prompt": "What is the sum of paired products?",
+  "code": "a = [17,6,3]\nb = [8,6]\nprint(sum(x*y for x,y in zip(a,b)))",
+  "choices": [
+   "175",
+   "174",
+   "172",
+   "170"
+  ],
+  "correct": 2,
+  "explanation": "zip stops at the shorter list, so there are only two products.",
+  "id": "python-131"
+ },
+ {
+  "level": "Medium",
+  "topic": "Loops",
+  "prompt": "What is the value at the break?",
+  "code": "x = 17\nwhile x > 0:\n    x -= 3\n    if x <= 6: break\nprint(x)",
+  "choices": [
+   "3",
+   "5",
+   "8",
+   "7"
+  ],
+  "correct": 1,
+  "explanation": "Subtract 3 until the remaining value is at most 6.",
+  "id": "python-132"
+ },
+ {
+  "level": "Medium",
+  "topic": "Division",
+  "prompt": "Predict the quotient for a negative dividend.",
+  "code": "print(-17 // 3)",
+  "choices": [
+   "-8",
+   "-5",
+   "-7",
+   "-6"
+  ],
+  "correct": 3,
+  "explanation": "Round the quotient down, including when the dividend is negative.",
+  "id": "python-133"
+ },
+ {
+  "level": "Medium",
+  "topic": "Enumerate",
+  "prompt": "Sum the weighted values.",
+  "code": "a = [17,3,6]\nprint(sum(i*x for i,x in enumerate(a,2)))",
+  "choices": [
+   "70",
+   "65",
+   "67",
+   "69"
+  ],
+  "correct": 2,
+  "explanation": "The enumeration starts at 2, so the weights are 2, 3 and 4.",
+  "id": "python-134"
+ },
+ {
+  "level": "Medium",
+  "topic": "Concepts",
+  "prompt": "What does a shallow copy of a nested list share with the source?",
+  "code": "",
+  "choices": [
+   "The outer list object",
+   "Nested element objects",
+   "No elements ever",
+   "Only immutable elements"
+  ],
+  "correct": 1,
+  "explanation": "The new outer list holds the original element references.",
+  "id": "python-135"
+ },
+ {
+  "level": "Hard",
+  "topic": "Closures",
+  "prompt": "Which x is read when the functions run?",
+  "code": "fs = [lambda: x for x in range(4)]\nprint(sum(f() for f in fs))",
+  "choices": [
+   "10",
+   "12",
+   "11",
+   "14"
+  ],
+  "correct": 1,
+  "explanation": "The closures share the final loop variable. Multiply the last value by the number of functions.",
+  "id": "python-136"
+ },
+ {
+  "level": "Hard",
+  "topic": "Default arguments",
+  "prompt": "How much state persists across calls?",
+  "code": "def f(x, a=[]):\n    a.append(x)\n    return sum(a)\nf(7)\nprint(f(2))",
+  "choices": [
+   "9",
+   "10",
+   "7",
+   "8"
+  ],
+  "correct": 0,
+  "explanation": "The default list is allocated once for this function definition, so both calls contribute.",
+  "id": "python-137"
+ },
+ {
+  "level": "Hard",
+  "topic": "Matrix aliasing",
+  "prompt": "Trace the shared row references.",
+  "code": "a = [[0]*3]*4\na[1][1] = 3\nprint(sum(row[1] for row in a))",
+  "choices": [
+   "12",
+   "14",
+   "15",
+   "10"
+  ],
+  "correct": 0,
+  "explanation": "List repetition copies references to one row. Every row observes the update.",
+  "id": "python-138"
+ },
+ {
+  "level": "Hard",
+  "topic": "Iterators",
+  "prompt": "How much of the generator remains?",
+  "code": "g = (x*x for x in range(1,4))\nnext(g)\nnext(g)\nprint(sum(g))",
+  "choices": [
+   "7",
+   "10",
+   "12",
+   "9"
+  ],
+  "correct": 3,
+  "explanation": "The first two squares have already been consumed.",
+  "id": "python-139"
+ },
+ {
+  "level": "Hard",
+  "topic": "Slicing",
+  "prompt": "Trace the reverse traversal.",
+  "code": "s = \"birchmango\"\nprint(s[-2:0:-2])",
+  "choices": [
+   "vlon",
+   "gahr",
+   "laha",
+   "ciep"
+  ],
+  "correct": 1,
+  "explanation": "The step is negative. Pick positions 8, 6, 4 and 2.",
+  "id": "python-140"
+ },
+ {
+  "level": "Hard",
+  "topic": "Dictionary collisions",
+  "prompt": "What total survives key replacement?",
+  "code": "m = {i % 3:i for i in range(7)}\nprint(sum(m.values()))",
+  "choices": [
+   "14",
+   "17",
+   "18",
+   "15"
+  ],
+  "correct": 3,
+  "explanation": "For each remainder only the last corresponding integer survives.",
+  "id": "python-141"
+ },
+ {
+  "level": "Hard",
+  "topic": "Recursion",
+  "prompt": "Evaluate the recurrence.",
+  "code": "def f(n):\n    return 1 if n < 2 else n*f(n-2)\nprint(f(4))",
+  "choices": [
+   "7",
+   "8",
+   "9",
+   "10"
+  ],
+  "correct": 1,
+  "explanation": "Multiply every second positive number until the base case.",
+  "id": "python-142"
+ },
+ {
+  "level": "Hard",
+  "topic": "Nonlocal state",
+  "prompt": "What is returned by the second call?",
+  "code": "def factory():\n    x = 7\n    def inc():\n        nonlocal x\n        x += 3\n        return x\n    return inc\nf = factory()\nf()\nprint(f())",
+  "choices": [
+   "13",
+   "11",
+   "14",
+   "16"
+  ],
+  "correct": 0,
+  "explanation": "The enclosed x persists. Both calls add 3 to its initial value.",
+  "id": "python-143"
+ },
+ {
+  "level": "Hard",
+  "topic": "Exception flow",
+  "prompt": "What is the returned value?",
+  "code": "def f():\n    x = 7\n    try:\n        return x + 3\n    finally:\n        x += 4\nprint(f())",
+  "choices": [
+   "10",
+   "9",
+   "8",
+   "13"
+  ],
+  "correct": 0,
+  "explanation": "The return expression is already evaluated. Rebinding x in finally does not alter that number.",
+  "id": "python-144"
+ },
+ {
+  "level": "Hard",
+  "topic": "Bit operations",
+  "prompt": "Count set bits after XOR.",
+  "code": "print((9 ^ 3).bit_count())",
+  "choices": [
+   "2",
+   "1",
+   "5",
+   "3"
+  ],
+  "correct": 0,
+  "explanation": "XOR sets a bit where the input bits differ. Count those differing positions.",
+  "id": "python-145"
+ },
+ {
+  "level": "Hard",
+  "topic": "Nested comprehensions",
+  "prompt": "Count pairs satisfying the condition.",
+  "code": "print(sum(i < j for i in range(4) for j in range(2)))",
+  "choices": [
+   "3",
+   "1",
+   "6",
+   "2"
+  ],
+  "correct": 1,
+  "explanation": "True contributes one. For each j, there are j choices of i below it.",
+  "id": "python-146"
+ },
+ {
+  "level": "Hard",
+  "topic": "Stable sorting",
+  "prompt": "Determine the second item after a custom sort.",
+  "code": "a = [7,3,2,4,9]\nprint(sorted(a, key=lambda n:n % 3)[1])",
+  "choices": [
+   "11",
+   "12",
+   "9",
+   "7"
+  ],
+  "correct": 2,
+  "explanation": "Sort by remainder only. Ties retain their original order.",
+  "id": "python-147"
+ },
+ {
+  "level": "Hard",
+  "topic": "Concepts",
+  "prompt": "When are ordinary default argument expressions evaluated?",
+  "code": "",
+  "choices": [
+   "On every call",
+   "After the first call",
+   "At each return",
+   "At function definition"
+  ],
+  "correct": 3,
+  "explanation": "A mutable default can therefore persist across calls.",
+  "id": "python-148"
+ },
+ {
+  "level": "Hard",
+  "topic": "Closures",
+  "prompt": "Which x is read when the functions run?",
+  "code": "fs = [lambda: x for x in range(5)]\nprint(sum(f() for f in fs))",
+  "choices": [
+   "19",
+   "22",
+   "21",
+   "20"
+  ],
+  "correct": 3,
+  "explanation": "The closures share the final loop variable. Multiply the last value by the number of functions.",
+  "id": "python-149"
+ },
+ {
+  "level": "Hard",
+  "topic": "Default arguments",
+  "prompt": "How much state persists across calls?",
+  "code": "def f(x, a=[]):\n    a.append(x)\n    return sum(a)\nf(11)\nprint(f(4))",
+  "choices": [
+   "15",
+   "17",
+   "13",
+   "18"
+  ],
+  "correct": 0,
+  "explanation": "The default list is allocated once for this function definition, so both calls contribute.",
+  "id": "python-150"
+ },
+ {
+  "level": "Hard",
+  "topic": "Matrix aliasing",
+  "prompt": "Trace the shared row references.",
+  "code": "a = [[0]*3]*5\na[1][1] = 2\nprint(sum(row[1] for row in a))",
+  "choices": [
+   "8",
+   "12",
+   "9",
+   "10"
+  ],
+  "correct": 3,
+  "explanation": "List repetition copies references to one row. Every row observes the update.",
+  "id": "python-151"
+ },
+ {
+  "level": "Hard",
+  "topic": "Iterators",
+  "prompt": "How much of the generator remains?",
+  "code": "g = (x*x for x in range(1,5))\nnext(g)\nnext(g)\nprint(sum(g))",
+  "choices": [
+   "27",
+   "24",
+   "25",
+   "26"
+  ],
+  "correct": 2,
+  "explanation": "The first two squares have already been consumed.",
+  "id": "python-152"
+ },
+ {
+  "level": "Hard",
+  "topic": "Slicing",
+  "prompt": "Trace the reverse traversal.",
+  "code": "s = \"mangoolive\"\nprint(s[-2:0:-2])",
+  "choices": [
+   "laha",
+   "ceei",
+   "vlon",
+   "nolv"
+  ],
+  "correct": 2,
+  "explanation": "The step is negative. Pick positions 8, 6, 4 and 2.",
+  "id": "python-153"
+ },
+ {
+  "level": "Hard",
+  "topic": "Dictionary collisions",
+  "prompt": "What total survives key replacement?",
+  "code": "m = {i % 2:i for i in range(11)}\nprint(sum(m.values()))",
+  "choices": [
+   "17",
+   "21",
+   "19",
+   "20"
+  ],
+  "correct": 2,
+  "explanation": "For each remainder only the last corresponding integer survives.",
+  "id": "python-154"
+ },
+ {
+  "level": "Hard",
+  "topic": "Recursion",
+  "prompt": "Evaluate the recurrence.",
+  "code": "def f(n):\n    return 1 if n < 2 else n*f(n-2)\nprint(f(5))",
+  "choices": [
+   "18",
+   "13",
+   "15",
+   "14"
+  ],
+  "correct": 2,
+  "explanation": "Multiply every second positive number until the base case.",
+  "id": "python-155"
+ },
+ {
+  "level": "Hard",
+  "topic": "Nonlocal state",
+  "prompt": "What is returned by the second call?",
+  "code": "def factory():\n    x = 11\n    def inc():\n        nonlocal x\n        x += 2\n        return x\n    return inc\nf = factory()\nf()\nprint(f())",
+  "choices": [
+   "17",
+   "16",
+   "18",
+   "15"
+  ],
+  "correct": 3,
+  "explanation": "The enclosed x persists. Both calls add 2 to its initial value.",
+  "id": "python-156"
+ },
+ {
+  "level": "Hard",
+  "topic": "Exception flow",
+  "prompt": "What is the returned value?",
+  "code": "def f():\n    x = 11\n    try:\n        return x + 2\n    finally:\n        x += 5\nprint(f())",
+  "choices": [
+   "12",
+   "11",
+   "16",
+   "13"
+  ],
+  "correct": 3,
+  "explanation": "The return expression is already evaluated. Rebinding x in finally does not alter that number.",
+  "id": "python-157"
+ },
+ {
+  "level": "Hard",
+  "topic": "Bit operations",
+  "prompt": "Count set bits after XOR.",
+  "code": "print((15 ^ 2).bit_count())",
+  "choices": [
+   "3",
+   "6",
+   "4",
+   "5"
+  ],
+  "correct": 0,
+  "explanation": "XOR sets a bit where the input bits differ. Count those differing positions.",
+  "id": "python-158"
+ },
+ {
+  "level": "Hard",
+  "topic": "Nested comprehensions",
+  "prompt": "Count pairs satisfying the condition.",
+  "code": "print(sum(i < j for i in range(5) for j in range(3)))",
+  "choices": [
+   "5",
+   "6",
+   "3",
+   "1"
+  ],
+  "correct": 2,
+  "explanation": "True contributes one. For each j, there are j choices of i below it.",
+  "id": "python-159"
+ },
+ {
+  "level": "Hard",
+  "topic": "Stable sorting",
+  "prompt": "Determine the second item after a custom sort.",
+  "code": "a = [11,2,4,5,15]\nprint(sorted(a, key=lambda n:n % 2)[1])",
+  "choices": [
+   "5",
+   "4",
+   "2",
+   "6"
+  ],
+  "correct": 1,
+  "explanation": "Sort by remainder only. Ties retain their original order.",
+  "id": "python-160"
+ },
+ {
+  "level": "Hard",
+  "topic": "Concepts",
+  "prompt": "What is needed for an object to be a dictionary key?",
+  "code": "",
+  "choices": [
+   "It must be iterable",
+   "It must be hashable",
+   "It must be numeric",
+   "It must be ordered"
+  ],
+  "correct": 1,
+  "explanation": "A usable hash and consistent equality allow key lookup.",
+  "id": "python-161"
+ },
+ {
+  "level": "Hard",
+  "topic": "Closures",
+  "prompt": "Which x is read when the functions run?",
+  "code": "fs = [lambda: x for x in range(6)]\nprint(sum(f() for f in fs))",
+  "choices": [
+   "33",
+   "32",
+   "31",
+   "30"
+  ],
+  "correct": 3,
+  "explanation": "The closures share the final loop variable. Multiply the last value by the number of functions.",
+  "id": "python-162"
+ },
+ {
+  "level": "Hard",
+  "topic": "Default arguments",
+  "prompt": "How much state persists across calls?",
+  "code": "def f(x, a=[]):\n    a.append(x)\n    return sum(a)\nf(9)\nprint(f(5))",
+  "choices": [
+   "17",
+   "15",
+   "14",
+   "12"
+  ],
+  "correct": 2,
+  "explanation": "The default list is allocated once for this function definition, so both calls contribute.",
+  "id": "python-163"
+ },
+ {
+  "level": "Hard",
+  "topic": "Matrix aliasing",
+  "prompt": "Trace the shared row references.",
+  "code": "a = [[0]*3]*6\na[1][1] = 4\nprint(sum(row[1] for row in a))",
+  "choices": [
+   "27",
+   "25",
+   "24",
+   "23"
+  ],
+  "correct": 2,
+  "explanation": "List repetition copies references to one row. Every row observes the update.",
+  "id": "python-164"
+ },
+ {
+  "level": "Hard",
+  "topic": "Iterators",
+  "prompt": "How much of the generator remains?",
+  "code": "g = (x*x for x in range(1,6))\nnext(g)\nnext(g)\nprint(sum(g))",
+  "choices": [
+   "52",
+   "53",
+   "49",
+   "50"
+  ],
+  "correct": 3,
+  "explanation": "The first two squares have already been consumed.",
+  "id": "python-165"
+ },
+ {
+  "level": "Hard",
+  "topic": "Slicing",
+  "prompt": "Trace the reverse traversal.",
+  "code": "s = \"olivepeach\"\nprint(s[-2:0:-2])",
+  "choices": [
+   "ciep",
+   "laha",
+   "vlon",
+   "ceei"
+  ],
+  "correct": 3,
+  "explanation": "The step is negative. Pick positions 8, 6, 4 and 2.",
+  "id": "python-166"
+ },
+ {
+  "level": "Hard",
+  "topic": "Dictionary collisions",
+  "prompt": "What total survives key replacement?",
+  "code": "m = {i % 4:i for i in range(9)}\nprint(sum(m.values()))",
+  "choices": [
+   "29",
+   "26",
+   "25",
+   "28"
+  ],
+  "correct": 1,
+  "explanation": "For each remainder only the last corresponding integer survives.",
+  "id": "python-167"
+ },
+ {
+  "level": "Hard",
+  "topic": "Recursion",
+  "prompt": "Evaluate the recurrence.",
+  "code": "def f(n):\n    return 1 if n < 2 else n*f(n-2)\nprint(f(6))",
+  "choices": [
+   "49",
+   "48",
+   "47",
+   "50"
+  ],
+  "correct": 1,
+  "explanation": "Multiply every second positive number until the base case.",
+  "id": "python-168"
+ },
+ {
+  "level": "Hard",
+  "topic": "Nonlocal state",
+  "prompt": "What is returned by the second call?",
+  "code": "def factory():\n    x = 9\n    def inc():\n        nonlocal x\n        x += 4\n        return x\n    return inc\nf = factory()\nf()\nprint(f())",
+  "choices": [
+   "20",
+   "15",
+   "17",
+   "19"
+  ],
+  "correct": 2,
+  "explanation": "The enclosed x persists. Both calls add 4 to its initial value.",
+  "id": "python-169"
+ },
+ {
+  "level": "Hard",
+  "topic": "Exception flow",
+  "prompt": "What is the returned value?",
+  "code": "def f():\n    x = 9\n    try:\n        return x + 4\n    finally:\n        x += 6\nprint(f())",
+  "choices": [
+   "14",
+   "11",
+   "13",
+   "15"
+  ],
+  "correct": 2,
+  "explanation": "The return expression is already evaluated. Rebinding x in finally does not alter that number.",
+  "id": "python-170"
+ },
+ {
+  "level": "Hard",
+  "topic": "Bit operations",
+  "prompt": "Count set bits after XOR.",
+  "code": "print((14 ^ 4).bit_count())",
+  "choices": [
+   "2",
+   "5",
+   "4",
+   "0"
+  ],
+  "correct": 0,
+  "explanation": "XOR sets a bit where the input bits differ. Count those differing positions.",
+  "id": "python-171"
+ },
+ {
+  "level": "Hard",
+  "topic": "Nested comprehensions",
+  "prompt": "Count pairs satisfying the condition.",
+  "code": "print(sum(i < j for i in range(6) for j in range(4)))",
+  "choices": [
+   "9",
+   "6",
+   "4",
+   "5"
+  ],
+  "correct": 1,
+  "explanation": "True contributes one. For each j, there are j choices of i below it.",
+  "id": "python-172"
+ },
+ {
+  "level": "Hard",
+  "topic": "Stable sorting",
+  "prompt": "Determine the second item after a custom sort.",
+  "code": "a = [9,4,5,6,14]\nprint(sorted(a, key=lambda n:n % 4)[1])",
+  "choices": [
+   "8",
+   "11",
+   "12",
+   "9"
+  ],
+  "correct": 3,
+  "explanation": "Sort by remainder only. Ties retain their original order.",
+  "id": "python-173"
+ },
+ {
+  "level": "Hard",
+  "topic": "Concepts",
+  "prompt": "What does nonlocal bind in a nested function?",
+  "code": "",
+  "choices": [
+   "An existing enclosing function variable",
+   "A new module variable",
+   "Only a class attribute",
+   "A new local variable"
+  ],
+  "correct": 0,
+  "explanation": "The name must be bound in an enclosing non-global function scope.",
+  "id": "python-174"
+ },
+ {
+  "level": "Hard",
+  "topic": "Closures",
+  "prompt": "Which x is read when the functions run?",
+  "code": "fs = [lambda: x for x in range(7)]\nprint(sum(f() for f in fs))",
+  "choices": [
+   "44",
+   "41",
+   "45",
+   "42"
+  ],
+  "correct": 3,
+  "explanation": "The closures share the final loop variable. Multiply the last value by the number of functions.",
+  "id": "python-175"
+ },
+ {
+  "level": "Hard",
+  "topic": "Default arguments",
+  "prompt": "How much state persists across calls?",
+  "code": "def f(x, a=[]):\n    a.append(x)\n    return sum(a)\nf(14)\nprint(f(3))",
+  "choices": [
+   "18",
+   "17",
+   "20",
+   "15"
+  ],
+  "correct": 1,
+  "explanation": "The default list is allocated once for this function definition, so both calls contribute.",
+  "id": "python-176"
+ },
+ {
+  "level": "Hard",
+  "topic": "Matrix aliasing",
+  "prompt": "Trace the shared row references.",
+  "code": "a = [[0]*3]*7\na[1][1] = 5\nprint(sum(row[1] for row in a))",
+  "choices": [
+   "34",
+   "35",
+   "36",
+   "38"
+  ],
+  "correct": 1,
+  "explanation": "List repetition copies references to one row. Every row observes the update.",
+  "id": "python-177"
+ },
+ {
+  "level": "Hard",
+  "topic": "Iterators",
+  "prompt": "How much of the generator remains?",
+  "code": "g = (x*x for x in range(1,7))\nnext(g)\nnext(g)\nprint(sum(g))",
+  "choices": [
+   "86",
+   "89",
+   "87",
+   "84"
+  ],
+  "correct": 0,
+  "explanation": "The first two squares have already been consumed.",
+  "id": "python-178"
+ },
+ {
+  "level": "Hard",
+  "topic": "Slicing",
+  "prompt": "Trace the reverse traversal.",
+  "code": "s = \"peachmaple\"\nprint(s[-2:0:-2])",
+  "choices": [
+   "ceei",
+   "laha",
+   "ahal",
+   "vlon"
+  ],
+  "correct": 1,
+  "explanation": "The step is negative. Pick positions 8, 6, 4 and 2.",
+  "id": "python-179"
+ },
+ {
+  "level": "Hard",
+  "topic": "Dictionary collisions",
+  "prompt": "What total survives key replacement?",
+  "code": "m = {i % 5:i for i in range(14)}\nprint(sum(m.values()))",
+  "choices": [
+   "53",
+   "55",
+   "56",
+   "58"
+  ],
+  "correct": 1,
+  "explanation": "For each remainder only the last corresponding integer survives.",
+  "id": "python-180"
+ },
+ {
+  "level": "Hard",
+  "topic": "Recursion",
+  "prompt": "Evaluate the recurrence.",
+  "code": "def f(n):\n    return 1 if n < 2 else n*f(n-2)\nprint(f(7))",
+  "choices": [
+   "104",
+   "107",
+   "105",
+   "108"
+  ],
+  "correct": 2,
+  "explanation": "Multiply every second positive number until the base case.",
+  "id": "python-181"
+ },
+ {
+  "level": "Hard",
+  "topic": "Nonlocal state",
+  "prompt": "What is returned by the second call?",
+  "code": "def factory():\n    x = 14\n    def inc():\n        nonlocal x\n        x += 5\n        return x\n    return inc\nf = factory()\nf()\nprint(f())",
+  "choices": [
+   "24",
+   "27",
+   "26",
+   "22"
+  ],
+  "correct": 0,
+  "explanation": "The enclosed x persists. Both calls add 5 to its initial value.",
+  "id": "python-182"
+ },
+ {
+  "level": "Hard",
+  "topic": "Exception flow",
+  "prompt": "What is the returned value?",
+  "code": "def f():\n    x = 14\n    try:\n        return x + 5\n    finally:\n        x += 7\nprint(f())",
+  "choices": [
+   "20",
+   "19",
+   "17",
+   "18"
+  ],
+  "correct": 1,
+  "explanation": "The return expression is already evaluated. Rebinding x in finally does not alter that number.",
+  "id": "python-183"
+ },
+ {
+  "level": "Hard",
+  "topic": "Bit operations",
+  "prompt": "Count set bits after XOR.",
+  "code": "print((17 ^ 5).bit_count())",
+  "choices": [
+   "5",
+   "2",
+   "1",
+   "0"
+  ],
+  "correct": 1,
+  "explanation": "XOR sets a bit where the input bits differ. Count those differing positions.",
+  "id": "python-184"
+ },
+ {
+  "level": "Hard",
+  "topic": "Nested comprehensions",
+  "prompt": "Count pairs satisfying the condition.",
+  "code": "print(sum(i < j for i in range(7) for j in range(5)))",
+  "choices": [
+   "11",
+   "10",
+   "8",
+   "13"
+  ],
+  "correct": 1,
+  "explanation": "True contributes one. For each j, there are j choices of i below it.",
+  "id": "python-185"
+ },
+ {
+  "level": "Hard",
+  "topic": "Stable sorting",
+  "prompt": "Determine the second item after a custom sort.",
+  "code": "a = [14,5,3,7,17]\nprint(sorted(a, key=lambda n:n % 5)[1])",
+  "choices": [
+   "7",
+   "6",
+   "8",
+   "10"
+  ],
+  "correct": 0,
+  "explanation": "Sort by remainder only. Ties retain their original order.",
+  "id": "python-186"
+ },
+ {
+  "level": "Hard",
+  "topic": "Concepts",
+  "prompt": "Which method signals normal iterator exhaustion by raising StopIteration?",
+  "code": "",
+  "choices": [
+   "__len__",
+   "__repr__",
+   "__next__",
+   "__enter__"
+  ],
+  "correct": 2,
+  "explanation": "Iteration ends when the next operation raises StopIteration.",
+  "id": "python-187"
+ },
+ {
+  "level": "Hard",
+  "topic": "Closures",
+  "prompt": "Which x is read when the functions run?",
+  "code": "fs = [lambda: x for x in range(8)]\nprint(sum(f() for f in fs))",
+  "choices": [
+   "56",
+   "54",
+   "58",
+   "55"
+  ],
+  "correct": 0,
+  "explanation": "The closures share the final loop variable. Multiply the last value by the number of functions.",
+  "id": "python-188"
+ },
+ {
+  "level": "Hard",
+  "topic": "Default arguments",
+  "prompt": "How much state persists across calls?",
+  "code": "def f(x, a=[]):\n    a.append(x)\n    return sum(a)\nf(17)\nprint(f(6))",
+  "choices": [
+   "21",
+   "23",
+   "26",
+   "24"
+  ],
+  "correct": 1,
+  "explanation": "The default list is allocated once for this function definition, so both calls contribute.",
+  "id": "python-189"
+ },
+ {
+  "level": "Hard",
+  "topic": "Matrix aliasing",
+  "prompt": "Trace the shared row references.",
+  "code": "a = [[0]*3]*8\na[1][1] = 3\nprint(sum(row[1] for row in a))",
+  "choices": [
+   "25",
+   "27",
+   "24",
+   "22"
+  ],
+  "correct": 2,
+  "explanation": "List repetition copies references to one row. Every row observes the update.",
+  "id": "python-190"
+ },
+ {
+  "level": "Hard",
+  "topic": "Iterators",
+  "prompt": "How much of the generator remains?",
+  "code": "g = (x*x for x in range(1,8))\nnext(g)\nnext(g)\nprint(sum(g))",
+  "choices": [
+   "137",
+   "134",
+   "136",
+   "135"
+  ],
+  "correct": 3,
+  "explanation": "The first two squares have already been consumed.",
+  "id": "python-191"
+ },
+ {
+  "level": "Hard",
+  "topic": "Slicing",
+  "prompt": "Trace the reverse traversal.",
+  "code": "s = \"maplebirch\"\nprint(s[-2:0:-2])",
+  "choices": [
+   "gahr",
+   "vlon",
+   "peic",
+   "ciep"
+  ],
+  "correct": 3,
+  "explanation": "The step is negative. Pick positions 8, 6, 4 and 2.",
+  "id": "python-192"
+ },
+ {
+  "level": "Hard",
+  "topic": "Dictionary collisions",
+  "prompt": "What total survives key replacement?",
+  "code": "m = {i % 3:i for i in range(17)}\nprint(sum(m.values()))",
+  "choices": [
+   "48",
+   "46",
+   "45",
+   "43"
+  ],
+  "correct": 2,
+  "explanation": "For each remainder only the last corresponding integer survives.",
+  "id": "python-193"
+ },
+ {
+  "level": "Hard",
+  "topic": "Recursion",
+  "prompt": "Evaluate the recurrence.",
+  "code": "def f(n):\n    return 1 if n < 2 else n*f(n-2)\nprint(f(8))",
+  "choices": [
+   "387",
+   "382",
+   "385",
+   "384"
+  ],
+  "correct": 3,
+  "explanation": "Multiply every second positive number until the base case.",
+  "id": "python-194"
+ },
+ {
+  "level": "Hard",
+  "topic": "Nonlocal state",
+  "prompt": "What is returned by the second call?",
+  "code": "def factory():\n    x = 17\n    def inc():\n        nonlocal x\n        x += 3\n        return x\n    return inc\nf = factory()\nf()\nprint(f())",
+  "choices": [
+   "23",
+   "26",
+   "21",
+   "25"
+  ],
+  "correct": 0,
+  "explanation": "The enclosed x persists. Both calls add 3 to its initial value.",
+  "id": "python-195"
+ },
+ {
+  "level": "Hard",
+  "topic": "Exception flow",
+  "prompt": "What is the returned value?",
+  "code": "def f():\n    x = 17\n    try:\n        return x + 3\n    finally:\n        x += 8\nprint(f())",
+  "choices": [
+   "21",
+   "19",
+   "20",
+   "23"
+  ],
+  "correct": 2,
+  "explanation": "The return expression is already evaluated. Rebinding x in finally does not alter that number.",
+  "id": "python-196"
+ },
+ {
+  "level": "Hard",
+  "topic": "Bit operations",
+  "prompt": "Count set bits after XOR.",
+  "code": "print((23 ^ 3).bit_count())",
+  "choices": [
+   "4",
+   "3",
+   "0",
+   "2"
+  ],
+  "correct": 3,
+  "explanation": "XOR sets a bit where the input bits differ. Count those differing positions.",
+  "id": "python-197"
+ },
+ {
+  "level": "Hard",
+  "topic": "Nested comprehensions",
+  "prompt": "Count pairs satisfying the condition.",
+  "code": "print(sum(i < j for i in range(8) for j in range(6)))",
+  "choices": [
+   "18",
+   "16",
+   "15",
+   "13"
+  ],
+  "correct": 2,
+  "explanation": "True contributes one. For each j, there are j choices of i below it.",
+  "id": "python-198"
+ },
+ {
+  "level": "Hard",
+  "topic": "Stable sorting",
+  "prompt": "Determine the second item after a custom sort.",
+  "code": "a = [17,3,6,8,23]\nprint(sorted(a, key=lambda n:n % 3)[1])",
+  "choices": [
+   "9",
+   "6",
+   "7",
+   "4"
+  ],
+  "correct": 1,
+  "explanation": "Sort by remainder only. Ties retain their original order.",
+  "id": "python-199"
+ },
+ {
+  "level": "Hard",
+  "topic": "Concepts",
+  "prompt": "Which sort property keeps equal-key entries in their original relative order?",
+  "code": "",
+  "choices": [
+   "In-place mutation",
+   "Laziness",
+   "Hashability",
+   "Stability"
+  ],
+  "correct": 3,
+  "explanation": "The built-in list sort is stable.",
+  "id": "python-200"
+ }
+]

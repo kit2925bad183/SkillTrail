@@ -1,0 +1,274 @@
+main.tourHome {
+  width: 100%;
+  min-height: 100dvh;
+  margin: 0;
+  padding: 0 22px 28px;
+  display: block;
+  background: var(--back);
+  color: var(--ink);
+}
+.tourWrap {
+  width: min(1120px, 100%);
+  margin: auto;
+}
+.tourHome header,
+.tourHome header > div,
+.tourBanner span,
+.tourCaption,
+.tourCards a > div,
+.tourCards button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.tourHome header,
+.tourCaption,
+.tourCards a > div {
+  justify-content: space-between;
+}
+.tourHome header {
+  padding: 22px 0;
+  color: var(--ink);
+  font-weight: bold;
+}
+.tourHome header .kitBadge {
+  width: 36px;
+  height: 36px;
+}
+.tourHome header > div {
+  font-size: 15px;
+}
+.tourHome .brand {
+  color: var(--ink);
+}
+.tourBanner {
+  background:
+    linear-gradient(90deg, #092a41 0%, #092a41d9 35%, #052b4020 70%),
+    #092a41 url(/brand/goal-trail@2x.png) right center/auto 125% no-repeat;
+  padding: 32px 40px;
+  border-radius: 24px;
+  color: white;
+}
+.tourBanner span {
+  letter-spacing: 1.4px;
+  font-size: 12px;
+  font-weight: bold;
+  color: #87eed7;
+}
+.tourBanner h1 {
+  font-size: clamp(30px, 3.1vw, 46px);
+  letter-spacing: -1.5px;
+  margin: 13px 0 7px;
+  color: white;
+  line-height: 1.13;
+}
+.tourBanner p {
+  margin: 0;
+  max-width: min(55%, 490px);
+  font-size: 16px;
+  color: #e0eff5;
+}
+.tourCaption {
+  margin: 25px 0 16px;
+  flex-wrap: wrap;
+}
+.tourCaption h2 {
+  font-size: 23px;
+  letter-spacing: -0.6px;
+}
+.tourCaption span,
+.tourHome .tourNote {
+  font-size: 14px;
+  color: var(--mute);
+}
+.tourCards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 15px;
+}
+.tourCards > a,
+.tourCards article {
+  background: var(--paper);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 20px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  box-shadow: 0 4px 8px #092a4104;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s,
+    border-color 0.2s;
+  text-decoration: none;
+}
+.tourCards a:hover,
+.tourCards a:focus-visible {
+  border-color: var(--teal);
+  transform: translateY(-3px);
+  box-shadow: 0 9px 20px #163d5014;
+}
+.tourCards a > div {
+  color: var(--mute);
+}
+.tourCards a span {
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  width: 44px;
+  height: 44px;
+  background: #dcf6ef;
+  color: #047d68;
+}
+.tourCards a:nth-child(2) span,
+.tourCards a:nth-child(5) span {
+  background: #e6f2ff;
+  color: #1765b8;
+}
+.tourCards a:nth-child(3) span,
+.tourCards a:nth-child(7) span {
+  background: #fff1d5;
+  color: #a65409;
+}
+.tourCards a:nth-child(4) span {
+  background: #eeeaff;
+  color: #664aba;
+}
+.tourCards h3 {
+  margin: 15px 0 5px;
+  color: var(--ink);
+  font-size: 19px;
+  letter-spacing: -0.4px;
+}
+.tourCards p {
+  font-weight: 400;
+  font-size: 14px;
+  color: var(--mute);
+  line-height: 1.45;
+  margin: 0;
+}
+.tourCards article {
+  background: var(--soft);
+  box-shadow: none;
+  justify-content: space-between;
+  border: 1px solid transparent;
+}
+.tourCards article h3 {
+  font-size: 17px;
+  margin: 0 0 6px;
+}
+.tourCards article p {
+  color: var(--ink);
+}
+.tourCards button {
+  margin-top: 13px;
+  background: var(--paper);
+  align-self: flex-start;
+  color: var(--teal);
+  font-size: 14px;
+  font-weight: bold;
+  padding: 8px 12px;
+  border-radius: 10px;
+}
+.tourHome .tourNote {
+  text-align: center;
+  margin: 20px 0 0;
+}
+@media (max-width: 900px) {
+  .tourCards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tourBanner {
+    padding: 28px;
+    background-size:
+      cover,
+      auto 100%;
+  }
+  .tourBanner p {
+    max-width: 63%;
+  }
+}
+@media (max-width: 560px) {
+  main.tourHome {
+    padding: 0 15px 24px;
+  }
+  .tourHome header {
+    padding: 17px 0;
+  }
+  .tourHome .brand {
+    font-size: 23px;
+  }
+  .tourHome .brand img {
+    width: 35px;
+    height: 35px;
+    margin-right: 4px;
+  }
+  .tourHome header > div {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .tourHome header .kitBadge {
+    width: 28px;
+    height: 28px;
+  }
+  .tourBanner {
+    padding: 22px;
+    background-image:
+      linear-gradient(90deg, #092a41f5, #092a4185),
+      url(/brand/goal-trail@2x.png);
+    border-radius: 18px;
+  }
+  .tourBanner p {
+    max-width: 90%;
+    font-size: 14px;
+  }
+  .tourCaption {
+    margin: 19px 0 12px;
+    gap: 4px;
+  }
+  .tourCaption h2 {
+    font-size: 20px;
+  }
+  .tourCaption span {
+    font-size: 13px;
+  }
+  .tourCards {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .tourCards > a {
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    gap: 4px 13px;
+    padding: 15px;
+    position: relative;
+  }
+  .tourCards a > div {
+    grid-row: span 2;
+    align-self: start;
+  }
+  .tourCards a > div > svg {
+    position: absolute;
+    right: 14px;
+    top: 15px;
+  }
+  .tourCards a span {
+    flex: none;
+  }
+  .tourCards h3 {
+    margin: 0 20px 0 0;
+    font-size: 17px;
+  }
+  .tourCards article {
+    padding: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tourCards a:hover,
+  .tourCards a:focus-visible {
+    transform: none;
+  }
+  .tourCards > a {
+    transition: none;
+  }
+}

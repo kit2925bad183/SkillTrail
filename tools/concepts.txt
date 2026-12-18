@@ -1,0 +1,105 @@
+[java]
+Which type holds true or false?|boolean|bit|BooleanValue|bool|boolean is the primitive logical type in Java.
+Which keyword creates a subclass of a class?|extends|derives|implements|inherits|A class extends one superclass and may implement interfaces.
+Which member gives the number of elements in an array?|length|size()|length()|count|Arrays expose a final length field.
+Which keyword fixes a variable after assignment?|final|static|constant|locked|A final variable can be assigned only once.
+Which of these is a primitive type?|double|String|Integer|Object|double is a primitive floating-point type.
+Which operation compares two strings by content?|equals|==|identityHashCode|intern alone|String overrides equals to compare character sequences.
+Where does the JVM begin a conventional Java 17 application?|public static void main|public void start|private int run|void init|The conventional entry method is static and takes a String array.
+Which keyword refers to the current instance?|this|self|current|superclass|this refers to the object executing an instance method.
+Which package contains ArrayList?|java.util|java.io|java.lang|java.time|ArrayList is a collection in java.util.
+Which statement ends the nearest loop immediately?|break|continue|yield|skip|An unlabeled break exits the nearest enclosing loop or switch.
+What does overloading change?|Parameter list|Only the return type|Only the access modifier|Only the parameter names|Overload resolution depends on the argument types and count.
+Which collection keeps keys sorted by natural order by default?|TreeMap|HashMap|LinkedHashMap|IdentityHashMap|TreeMap orders keys using a comparator or natural order.
+Which resource interface is required by try-with-resources?|AutoCloseable|Runnable|Serializable|Iterable|The compiler arranges close calls for AutoCloseable resources.
+Which exception is checked?|IOException|NullPointerException|ArithmeticException|ClassCastException|IOException must be caught or declared when propagated.
+What protects a mutable field when two threads enter synchronized blocks on the same object?|A shared monitor|A separate copy per thread|A frozen heap|A class loader|Only one thread can hold the same monitor at a time.
+If two objects are equal according to equals, what must agree?|Their hash codes|Their memory addresses|Their class names in all designs|Their creation times|The hashCode contract requires equal objects to produce equal hash values.
+Which guarantee does volatile alone provide for a shared integer?|Visibility of writes|Atomic increments|Mutual exclusion|Fair scheduling|Increment is a read-modify-write sequence and needs additional synchronization.
+Which wildcard accepts a List of Integer as a read source for Numbers?|? extends Number|? super Number|? extends String|? super Object|An upper bound permits reading elements as the upper-bound type.
+What happens to most generic type parameters in compiled Java code?|They are erased to bounds|They always become String|They are all boxed at runtime|Each creates a separate JVM process|Erasure replaces type variables with their bounds or Object.
+Which operation turns a lazy Stream pipeline into a result?|collect|map|filter|peek|collect is a terminal operation that executes the pipeline.
+[python]
+Which collection is an immutable sequence?|tuple|set|list|dict|A tuple has fixed element references.
+Which operator raises a number to a power?|**|^|//|%%|Double asterisk is the exponentiation operator.
+What does input() return when it reads a line?|str|int|bytes|list|Input is read as text until explicitly converted.
+Which syntax creates an empty set?|set()|{}|dict()|()|Empty braces create a dictionary.
+Which method adds a single element to the end of a list?|append|extend_all|push_back|put|append adds the supplied object as one element.
+What ends a function and sends a value to its caller?|return|break|yield from only|send|return exits a regular function with its result.
+Which keyword introduces a function definition?|def|func|method|function|The def statement creates and binds a function.
+Which built-in gives both positions and values during iteration?|enumerate|sorted|len|filter|enumerate yields an index and item for each step.
+Which operator checks object identity?|is|==|in|!=|Identity tests whether both names refer to the same object.
+What is the type of the result of 7 / 2 in Python 3?|float|int|str|complex|True division of these integers produces 3.5.
+What does a function return when execution reaches the end without a return statement?|None|False|0|An empty tuple|Python supplies None implicitly.
+Which exception occurs on a missing ordinary dictionary key with direct indexing?|KeyError|IndexError|NameError|ValueError|Dictionary lookup reports an absent key with KeyError.
+What protocol does a with statement use for setup and cleanup?|Context manager|Iterator only|Hashing|Ordering|The context manager implements entry and exit behavior.
+Which expression creates a lazy iterator of squares?|map(lambda x: x*x, data)|list(data)|tuple(data)|sorted(data)|map computes each result as it is requested.
+What does a shallow copy of a nested list share with the source?|Nested element objects|The outer list object|No elements ever|Only immutable elements|The new outer list holds the original element references.
+When are ordinary default argument expressions evaluated?|At function definition|At each return|After the first call|On every call|A mutable default can therefore persist across calls.
+What is needed for an object to be a dictionary key?|It must be hashable|It must be numeric|It must be iterable|It must be ordered|A usable hash and consistent equality allow key lookup.
+What does nonlocal bind in a nested function?|An existing enclosing function variable|A new module variable|Only a class attribute|A new local variable|The name must be bound in an enclosing non-global function scope.
+Which method signals normal iterator exhaustion by raising StopIteration?|__next__|__len__|__repr__|__enter__|Iteration ends when the next operation raises StopIteration.
+Which sort property keeps equal-key entries in their original relative order?|Stability|In-place mutation|Hashability|Laziness|The built-in list sort is stable.
+[c]
+Which header declares printf?|stdio.h|stdlib.h|string.h|math.h|Standard input and output declarations are in stdio.h.
+Which operator takes the address of an object?|&|*|%|!|Unary ampersand produces the address of its operand.
+Which character ends a C string?|The null character|A space|A newline|The letter O|Strings end with a zero-valued character.
+What index does a C array start at?|0|1|-1|The array length|The first element is at offset zero.
+Which statement skips to the next iteration?|continue|break|return|goto end|continue transfers control to the loop continuation point.
+Which conversion prints a signed int in decimal?|%d|%s|%p|%f|The d conversion expects a signed decimal integer.
+What is sizeof(char) in C bytes?|1|2|4|8|The size of a char defines one C byte.
+Which operator reads a member through a structure pointer?|->|::|. alone|=>|The arrow dereferences the pointer and selects the member.
+Which function releases storage returned by malloc?|free|delete|release|clear|free returns a dynamically allocated block to the allocator.
+Which header declares strlen?|string.h|stdio.h|limits.h|assert.h|String operations such as strlen are declared in string.h.
+What does a file-scope static function have?|Internal linkage|External linkage|Automatic lifetime only|No definition|Its name is local to that translation unit.
+Which storage allocation function initializes its bytes to zero?|calloc|malloc|realloc in every case|free|calloc sets all allocated bytes to zero.
+Which function handles a potentially overlapping copy safely?|memmove|memcpy|strcpy|strcat|memmove behaves as though it uses a temporary buffer.
+What does int * const p declare?|A constant pointer to int|A pointer to constant int|An array of constant ints|A function pointer|The const qualifies the pointer itself.
+Which operator can skip evaluation of its right operand?|&&|&|+|*|Logical AND stops when its left operand is false.
+Which is the portable treatment of signed integer overflow in C17?|Undefined behavior|Guaranteed wraparound|Always zero|Guaranteed saturation|A result outside the signed type range has undefined behavior.
+What is the correct type for the difference of two pointers in one array?|ptrdiff_t|size_t only|double|unsigned char|The signed type ptrdiff_t is provided by stddef.h.
+For positive requested size, what happens to the original block when realloc fails?|It remains allocated|It is always freed|It becomes zeroed|Its address changes|Store the return in a temporary pointer to preserve the original on failure.
+What type does a float argument become when passed through a variadic parameter list?|double|long double|int|It stays float|Default argument promotions convert float to double.
+When is a non-VLA expression inside sizeof evaluated?|Never|At every call|Only in debug builds|Once after evaluation of main|A non-variable-length operand is not evaluated.
+[cpp]
+Which standard container is a resizable contiguous array for int?|vector<int>|list<int>|queue<int>|set<int>|A vector stores its ordinary elements contiguously.
+Which operator normally inserts a value into cout?|<<|>>|->|::|The stream insertion operator sends data to an output stream.
+Which keyword lets the compiler deduce a variable type from an initializer?|auto|infer|dynamic|typedef|auto asks the compiler to deduce the declared type.
+Which container is a last-in first-out adapter?|stack|queue|map|set|A stack exposes its most recently pushed item.
+Which keyword declares a namespace?|namespace|using|scope|package|A namespace groups names under a common qualifier.
+What is the default access in a class definition?|private|public|protected|internal|Members of a class default to private access.
+What is the default access in a struct definition?|public|protected|private|package|Members of a struct default to public access.
+Which literal denotes a null pointer in modern C++?|nullptr|nil|None|void|nullptr has its own type and converts to a null pointer.
+Which vector method removes the last element?|pop_back|remove_last|back|front|pop_back destroys the last element of a nonempty vector.
+Which header declares std::sort?|algorithm|numeric|memory|string|The standard sorting algorithms are in algorithm.
+Which method reserves vector capacity without changing size?|reserve|resize|assign|clear|reserve requests space for future elements.
+Which pointer type expresses exclusive ownership?|unique_ptr|shared_ptr|weak_ptr|void pointer|A unique_ptr can transfer ownership but cannot copy it.
+Why use a virtual destructor in a polymorphic base class?|Support deletion through a base pointer|Disable inheritance|Make all calls static|Prevent allocation|A virtual destructor allows the derived destructor to run during polymorphic deletion.
+Which operation on a map can insert a missing key?|Subscript access|find|count|contains|A missing key accessed by subscript creates a mapped value.
+Which object typically expresses a non-owning view of a string?|string_view|stringstream|string|vector<char>|A string_view refers to existing character storage whose lifetime must be sufficient.
+What does std::move itself perform?|A cast to an rvalue reference|An unconditional deep copy|Immediate destruction|Guaranteed buffer transfer|The receiving operation decides whether a move actually takes place.
+Which property is required of a comparison passed to std::sort?|Strict weak ordering|Reflexivity|Random tie breaking|Always returning true on equality|The ordering must be consistent and irreflexive.
+What happens to iterators when a vector reallocates its storage?|All are invalidated|Only end changes|Only the first changes|All remain valid|The old storage is replaced and references into it are invalid.
+What does a successful weak_ptr::lock return?|A shared_ptr|A unique_ptr|A reference_wrapper|A raw count|lock acquires shared ownership if the object still exists.
+When is a local static variable with dynamic initialization normally initialized?|First control passage through its declaration|At every function call|Only at destruction|At the second call|A block-scope static is initialized once on first use of its declaration.
+[dsa]
+Which data structure matches undo operations?|Stack|FIFO queue|Min heap|Hash set|The most recent edit is the first one undone.
+Which structure is used by a typical breadth-first traversal?|Queue|Stack|Sorted array|Bloom filter|A queue visits earlier discovered nodes first.
+Which search halves a sorted range each step?|Binary search|Linear search|DFS|Bubble sort|Compare the midpoint and discard one half of the search interval.
+What is the root index of a zero-based array heap?|0|1|-1|2|The root is stored at the first array element.
+How many edges does a tree with n vertices have?|n - 1|n|2n|n + 1|Each vertex except the root has one parent edge.
+What is the worst-case cost of reading an element by valid index from a Java array?|O(1)|O(log n)|O(n)|O(n²)|Indexing computes the location directly.
+Which Java collection enforces unique element membership?|HashSet|ArrayList|LinkedList|PriorityQueue|A set rejects equal duplicate elements.
+Which traversal gives sorted keys for a binary search tree with distinct keys?|Inorder|Preorder|Postorder|Level order|Visit the left subtree, current key and right subtree in that order.
+Which operation inspects a nonempty Java Queue without removing its head?|peek|poll|remove|offer|peek leaves the front element in the queue.
+Which sort repeatedly places the smallest remaining element at the front?|Selection sort|Merge sort|Heap construction|Linear search|Selection sort finds the remaining minimum during each pass.
+What is the worst-case time of standard merge sort?|O(n log n)|O(1)|O(n)|O(n²)|Each of the logarithmically many levels merges a total of n items.
+Which technique computes interval sums quickly after linear preprocessing of a static array?|Prefix sums|Selection sort|Depth-first search|Linear probing|Subtract the prefix before the interval from the prefix at its end.
+Which graph admits a topological ordering?|Directed acyclic graph|A directed cycle|Any complete directed graph|Any connected graph|A directed cycle would require a vertex to precede itself.
+Which Java collection maintains a sorted set of keys?|TreeSet|HashSet|ArrayDeque|ArrayList|TreeSet maintains its elements in sorted order.
+Which strategy stores previously computed recursive answers?|Memoization|Backtracking alone|Random pivoting|Linear probing|A cache avoids re-evaluating repeated subproblems.
+What restriction on edge weights is required for the usual Dijkstra correctness guarantee?|Nonnegative weights|Every weight must equal 1|Only negative weights|All weights must differ|Nonnegative edges prevent a later route from improving a finalized shortest distance.
+What is the amortized time per union-find operation with union by rank and path compression?|O(α(n))|O(n)|O(n log n)|O(n²)|The bound uses the inverse Ackermann function, which grows extremely slowly.
+Which condition identifies a bridge from u to a DFS tree child v in an undirected simple graph?|low(v) > tin(u)|low(v) = tin(u)|low(v) < tin(u)|tin(v) < tin(u)|The child subtree cannot reach u or an ancestor without the tree edge.
+Which invariant lets a monotone decreasing deque answer sliding-window maxima?|The front is the largest live candidate|The back is always largest|Values are all identical|Expired indices stay at the front|Remove expired indices and discard smaller dominated candidates from the back.
+What does the usual lower-bound tails array compute for a sequence with duplicates?|Length of a strictly increasing subsequence of maximum length|Length of the longest contiguous run|Sum of all increasing pairs|Number of valid subsequences|Replacing the first tail greater than or equal to the value prevents equal elements from extending the sequence.

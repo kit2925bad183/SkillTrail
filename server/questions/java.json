@@ -1,0 +1,3002 @@
+[
+ {
+  "level": "Easy",
+  "topic": "Integer arithmetic",
+  "prompt": "What quotient is printed?",
+  "code": "int x = 7, y = 2;\nSystem.out.println(x / y);",
+  "choices": [
+   "3",
+   "5",
+   "6",
+   "4"
+  ],
+  "correct": 0,
+  "explanation": "Both operands are integers. Java discards the fractional part.",
+  "id": "java-001"
+ },
+ {
+  "level": "Easy",
+  "topic": "Remainders",
+  "prompt": "How many items remain after making full groups?",
+  "code": "int items = 9;\nSystem.out.println(items % 3);",
+  "choices": [
+   "2",
+   "1",
+   "0",
+   "3"
+  ],
+  "correct": 2,
+  "explanation": "The remainder after division by 3 is the number of ungrouped items.",
+  "id": "java-002"
+ },
+ {
+  "level": "Easy",
+  "topic": "Precedence",
+  "prompt": "Evaluate the arithmetic expression.",
+  "code": "System.out.println(7 + 2 * 3);",
+  "choices": [
+   "12",
+   "13",
+   "11",
+   "14"
+  ],
+  "correct": 1,
+  "explanation": "Multiply 2 by 3 before adding 7.",
+  "id": "java-003"
+ },
+ {
+  "level": "Easy",
+  "topic": "Strings",
+  "prompt": "Which character is printed?",
+  "code": "String word = \"birch\";\nSystem.out.println(word.charAt(0));",
+  "choices": [
+   "a",
+   "e",
+   "b",
+   "i"
+  ],
+  "correct": 2,
+  "explanation": "Java indexes the first character at position 0.",
+  "id": "java-004"
+ },
+ {
+  "level": "Easy",
+  "topic": "String operations",
+  "prompt": "Which substring is produced?",
+  "code": "String s = \"birch-mango\";\nSystem.out.println(s.substring(0, 0 + 3));",
+  "choices": [
+   "ch-",
+   "rib",
+   "ive",
+   "bir"
+  ],
+  "correct": 3,
+  "explanation": "The end index is exclusive, so the result has three characters.",
+  "id": "java-005"
+ },
+ {
+  "level": "Easy",
+  "topic": "Arrays",
+  "prompt": "What value does the index select?",
+  "code": "int[] a = {7, 2, 3, 9, 4};\nSystem.out.println(a[1]);",
+  "choices": [
+   "0",
+   "1",
+   "3",
+   "2"
+  ],
+  "correct": 3,
+  "explanation": "The array is zero-indexed. Count 1 places from the first element.",
+  "id": "java-006"
+ },
+ {
+  "level": "Easy",
+  "topic": "Control flow",
+  "prompt": "Which branch supplies the result?",
+  "code": "int x = 7;\nSystem.out.println(x % 2 == 0 ? x / 2 : x + 2);",
+  "choices": [
+   "8",
+   "9",
+   "12",
+   "7"
+  ],
+  "correct": 1,
+  "explanation": "The condition selects division for even values and addition for odd values.",
+  "id": "java-007"
+ },
+ {
+  "level": "Easy",
+  "topic": "Loops",
+  "prompt": "What is the accumulated sum?",
+  "code": "int s = 0;\nfor (int i = 1; i <= 4; i++) s += i;\nSystem.out.println(s);",
+  "choices": [
+   "9",
+   "8",
+   "12",
+   "10"
+  ],
+  "correct": 3,
+  "explanation": "Add the integers from 1 through 4, including the final iteration.",
+  "id": "java-008"
+ },
+ {
+  "level": "Easy",
+  "topic": "Casting",
+  "prompt": "Which integer is printed after narrowing?",
+  "code": "double n = 7.75;\nSystem.out.println((int)n + 3);",
+  "choices": [
+   "13",
+   "8",
+   "11",
+   "10"
+  ],
+  "correct": 3,
+  "explanation": "Casting the positive double to int drops .75 before the addition.",
+  "id": "java-009"
+ },
+ {
+  "level": "Easy",
+  "topic": "Math",
+  "prompt": "Find the bounded value.",
+  "code": "int n = 7;\nSystem.out.println(Math.min(n + 3, 9));",
+  "choices": [
+   "10",
+   "8",
+   "9",
+   "12"
+  ],
+  "correct": 2,
+  "explanation": "min selects the smaller of the two evaluated arguments.",
+  "id": "java-010"
+ },
+ {
+  "level": "Easy",
+  "topic": "Concatenation",
+  "prompt": "What text is printed?",
+  "code": "System.out.println(2 + 3 + \":\" + 7);",
+  "choices": [
+   "9:9",
+   "7:5",
+   "6:11",
+   "5:7"
+  ],
+  "correct": 3,
+  "explanation": "Addition happens first. After the colon is encountered, + concatenates text.",
+  "id": "java-011"
+ },
+ {
+  "level": "Easy",
+  "topic": "StringBuilder",
+  "prompt": "What is the final text?",
+  "code": "StringBuilder s = new StringBuilder(\"birch\");\nSystem.out.println(s.reverse().append(2));",
+  "choices": [
+   "elpam6",
+   "evilo5",
+   "hcrib2",
+   "ognam4"
+  ],
+  "correct": 2,
+  "explanation": "Reverse the character order, then append the number.",
+  "id": "java-012"
+ },
+ {
+  "level": "Easy",
+  "topic": "Concepts",
+  "prompt": "Which type holds true or false?",
+  "code": "",
+  "choices": [
+   "boolean",
+   "bit",
+   "BooleanValue",
+   "bool"
+  ],
+  "correct": 0,
+  "explanation": "boolean is the primitive logical type in Java.",
+  "id": "java-013"
+ },
+ {
+  "level": "Easy",
+  "topic": "Concepts",
+  "prompt": "Which operation compares two strings by content?",
+  "code": "",
+  "choices": [
+   "==",
+   "identityHashCode",
+   "intern alone",
+   "equals"
+  ],
+  "correct": 3,
+  "explanation": "String overrides equals to compare character sequences.",
+  "id": "java-014"
+ },
+ {
+  "level": "Easy",
+  "topic": "Integer arithmetic",
+  "prompt": "What quotient is printed?",
+  "code": "int x = 11, y = 4;\nSystem.out.println(x / y);",
+  "choices": [
+   "2",
+   "4",
+   "3",
+   "5"
+  ],
+  "correct": 0,
+  "explanation": "Both operands are integers. Java discards the fractional part.",
+  "id": "java-015"
+ },
+ {
+  "level": "Easy",
+  "topic": "Remainders",
+  "prompt": "How many items remain after making full groups?",
+  "code": "int items = 15;\nSystem.out.println(items % 2);",
+  "choices": [
+   "6",
+   "0",
+   "4",
+   "1"
+  ],
+  "correct": 3,
+  "explanation": "The remainder after division by 2 is the number of ungrouped items.",
+  "id": "java-016"
+ },
+ {
+  "level": "Easy",
+  "topic": "Precedence",
+  "prompt": "Evaluate the arithmetic expression.",
+  "code": "System.out.println(11 + 4 * 2);",
+  "choices": [
+   "19",
+   "18",
+   "17",
+   "21"
+  ],
+  "correct": 0,
+  "explanation": "Multiply 4 by 2 before adding 11.",
+  "id": "java-017"
+ },
+ {
+  "level": "Easy",
+  "topic": "Strings",
+  "prompt": "Which character is printed?",
+  "code": "String word = \"mango\";\nSystem.out.println(word.charAt(1));",
+  "choices": [
+   "i",
+   "e",
+   "a",
+   "b"
+  ],
+  "correct": 2,
+  "explanation": "Java indexes the first character at position 0.",
+  "id": "java-018"
+ },
+ {
+  "level": "Easy",
+  "topic": "String operations",
+  "prompt": "Which substring is produced?",
+  "code": "String s = \"mango-olive\";\nSystem.out.println(s.substring(1, 1 + 3));",
+  "choices": [
+   "ang",
+   "ive",
+   "ch-",
+   "bir"
+  ],
+  "correct": 0,
+  "explanation": "The end index is exclusive, so the result has three characters.",
+  "id": "java-019"
+ },
+ {
+  "level": "Easy",
+  "topic": "Arrays",
+  "prompt": "What value does the index select?",
+  "code": "int[] a = {11, 4, 2, 15, 5};\nSystem.out.println(a[4]);",
+  "choices": [
+   "4",
+   "3",
+   "6",
+   "5"
+  ],
+  "correct": 3,
+  "explanation": "The array is zero-indexed. Count 4 places from the first element.",
+  "id": "java-020"
+ },
+ {
+  "level": "Easy",
+  "topic": "Control flow",
+  "prompt": "Which branch supplies the result?",
+  "code": "int x = 11;\nSystem.out.println(x % 2 == 0 ? x / 2 : x + 4);",
+  "choices": [
+   "15",
+   "17",
+   "16",
+   "14"
+  ],
+  "correct": 0,
+  "explanation": "The condition selects division for even values and addition for odd values.",
+  "id": "java-021"
+ },
+ {
+  "level": "Easy",
+  "topic": "Loops",
+  "prompt": "What is the accumulated sum?",
+  "code": "int s = 0;\nfor (int i = 1; i <= 5; i++) s += i;\nSystem.out.println(s);",
+  "choices": [
+   "15",
+   "14",
+   "17",
+   "16"
+  ],
+  "correct": 0,
+  "explanation": "Add the integers from 1 through 5, including the final iteration.",
+  "id": "java-022"
+ },
+ {
+  "level": "Easy",
+  "topic": "Casting",
+  "prompt": "Which integer is printed after narrowing?",
+  "code": "double n = 11.75;\nSystem.out.println((int)n + 2);",
+  "choices": [
+   "13",
+   "12",
+   "16",
+   "14"
+  ],
+  "correct": 0,
+  "explanation": "Casting the positive double to int drops .75 before the addition.",
+  "id": "java-023"
+ },
+ {
+  "level": "Easy",
+  "topic": "Math",
+  "prompt": "Find the bounded value.",
+  "code": "int n = 11;\nSystem.out.println(Math.min(n + 2, 15));",
+  "choices": [
+   "16",
+   "14",
+   "12",
+   "13"
+  ],
+  "correct": 3,
+  "explanation": "min selects the smaller of the two evaluated arguments.",
+  "id": "java-024"
+ },
+ {
+  "level": "Easy",
+  "topic": "Concatenation",
+  "prompt": "What text is printed?",
+  "code": "System.out.println(4 + 2 + \":\" + 11);",
+  "choices": [
+   "8:14",
+   "9:9",
+   "6:11",
+   "5:7"
+  ],
+  "correct": 2,
+  "explanation": "Addition happens first. After the colon is encountered, + concatenates text.",
+  "id": "java-025"
+ },
+ {
+  "level": "Easy",
+  "topic": "StringBuilder",
+  "prompt": "What is the final text?",
+  "code": "StringBuilder s = new StringBuilder(\"mango\");\nSystem.out.println(s.reverse().append(4));",
+  "choices": [
+   "hcaep3",
+   "4mango",
+   "evilo5",
+   "ognam4"
+  ],
+  "correct": 3,
+  "explanation": "Reverse the character order, then append the number.",
+  "id": "java-026"
+ },
+ {
+  "level": "Easy",
+  "topic": "Concepts",
+  "prompt": "Which keyword creates a subclass of a class?",
+  "code": "",
+  "choices": [
+   "implements",
+   "derives",
+   "extends",
+   "inherits"
+  ],
+  "correct": 2,
+  "explanation": "A class extends one superclass and may implement interfaces.",
+  "id": "java-027"
+ },
+ {
+  "level": "Easy",
+  "topic": "Concepts",
+  "prompt": "Where does the JVM begin a conventional Java 17 application?",
+  "code": "",
+  "choices": [
+   "private int run",
+   "public void start",
+   "void init",
+   "public static void main"
+  ],
+  "correct": 3,
+  "explanation": "The conventional entry method is static and takes a String array.",
+  "id": "java-028"
+ },
+ {
+  "level": "Easy",
+  "topic": "Integer arithmetic",
+  "prompt": "What quotient is printed?",
+  "code": "int x = 9, y = 5;\nSystem.out.println(x / y);",
+  "choices": [
+   "6",
+   "3",
+   "4",
+   "1"
+  ],
+  "correct": 3,
+  "explanation": "Both operands are integers. Java discards the fractional part.",
+  "id": "java-029"
+ },
+ {
+  "level": "Easy",
+  "topic": "Remainders",
+  "prompt": "How many items remain after making full groups?",
+  "code": "int items = 14;\nSystem.out.println(items % 4);",
+  "choices": [
+   "5",
+   "3",
+   "1",
+   "2"
+  ],
+  "correct": 3,
+  "explanation": "The remainder after division by 4 is the number of ungrouped items.",
+  "id": "java-030"
+ },
+ {
+  "level": "Easy",
+  "topic": "Precedence",
+  "prompt": "Evaluate the arithmetic expression.",
+  "code": "System.out.println(9 + 5 * 4);",
+  "choices": [
+   "29",
+   "31",
+   "27",
+   "32"
+  ],
+  "correct": 0,
+  "explanation": "Multiply 5 by 4 before adding 9.",
+  "id": "java-031"
+ },
+ {
+  "level": "Easy",
+  "topic": "Strings",
+  "prompt": "Which character is printed?",
+  "code": "String word = \"olive\";\nSystem.out.println(word.charAt(2));",
+  "choices": [
+   "I",
+   "b",
+   "i",
+   "c"
+  ],
+  "correct": 2,
+  "explanation": "Java indexes the first character at position 0.",
+  "id": "java-032"
+ },
+ {
+  "level": "Easy",
+  "topic": "String operations",
+  "prompt": "Which substring is produced?",
+  "code": "String s = \"olive-peach\";\nSystem.out.println(s.substring(2, 2 + 3));",
+  "choices": [
+   "evi",
+   "e-b",
+   "ang",
+   "ive"
+  ],
+  "correct": 3,
+  "explanation": "The end index is exclusive, so the result has three characters.",
+  "id": "java-033"
+ },
+ {
+  "level": "Easy",
+  "topic": "Arrays",
+  "prompt": "What value does the index select?",
+  "code": "int[] a = {9, 5, 4, 14, 6};\nSystem.out.println(a[2]);",
+  "choices": [
+   "4",
+   "5",
+   "2",
+   "7"
+  ],
+  "correct": 0,
+  "explanation": "The array is zero-indexed. Count 2 places from the first element.",
+  "id": "java-034"
+ },
+ {
+  "level": "Easy",
+  "topic": "Control flow",
+  "prompt": "Which branch supplies the result?",
+  "code": "int x = 9;\nSystem.out.println(x % 2 == 0 ? x / 2 : x + 5);",
+  "choices": [
+   "12",
+   "15",
+   "14",
+   "13"
+  ],
+  "correct": 2,
+  "explanation": "The condition selects division for even values and addition for odd values.",
+  "id": "java-035"
+ },
+ {
+  "level": "Easy",
+  "topic": "Loops",
+  "prompt": "What is the accumulated sum?",
+  "code": "int s = 0;\nfor (int i = 1; i <= 6; i++) s += i;\nSystem.out.println(s);",
+  "choices": [
+   "23",
+   "21",
+   "24",
+   "19"
+  ],
+  "correct": 1,
+  "explanation": "Add the integers from 1 through 6, including the final iteration.",
+  "id": "java-036"
+ },
+ {
+  "level": "Easy",
+  "topic": "Casting",
+  "prompt": "Which integer is printed after narrowing?",
+  "code": "double n = 9.75;\nSystem.out.println((int)n + 4);",
+  "choices": [
+   "12",
+   "16",
+   "11",
+   "13"
+  ],
+  "correct": 3,
+  "explanation": "Casting the positive double to int drops .75 before the addition.",
+  "id": "java-037"
+ },
+ {
+  "level": "Easy",
+  "topic": "Math",
+  "prompt": "Find the bounded value.",
+  "code": "int n = 9;\nSystem.out.println(Math.min(n + 4, 14));",
+  "choices": [
+   "15",
+   "11",
+   "13",
+   "14"
+  ],
+  "correct": 2,
+  "explanation": "min selects the smaller of the two evaluated arguments.",
+  "id": "java-038"
+ },
+ {
+  "level": "Easy",
+  "topic": "Concatenation",
+  "prompt": "What text is printed?",
+  "code": "System.out.println(5 + 4 + \":\" + 9);",
+  "choices": [
+   "8:14",
+   "6:11",
+   "9:9",
+   "9:17"
+  ],
+  "correct": 2,
+  "explanation": "Addition happens first. After the colon is encountered, + concatenates text.",
+  "id": "java-039"
+ },
+ {
+  "level": "Easy",
+  "topic": "StringBuilder",
+  "prompt": "What is the final text?",
+  "code": "StringBuilder s = new StringBuilder(\"olive\");\nSystem.out.println(s.reverse().append(5));",
+  "choices": [
+   "hcrib2",
+   "hcaep3",
+   "evilo5",
+   "elpam6"
+  ],
+  "correct": 2,
+  "explanation": "Reverse the character order, then append the number.",
+  "id": "java-040"
+ },
+ {
+  "level": "Easy",
+  "topic": "Concepts",
+  "prompt": "Which member gives the number of elements in an array?",
+  "code": "",
+  "choices": [
+   "length()",
+   "count",
+   "length",
+   "size()"
+  ],
+  "correct": 2,
+  "explanation": "Arrays expose a final length field.",
+  "id": "java-041"
+ },
+ {
+  "level": "Easy",
+  "topic": "Concepts",
+  "prompt": "Which keyword refers to the current instance?",
+  "code": "",
+  "choices": [
+   "self",
+   "superclass",
+   "current",
+   "this"
+  ],
+  "correct": 3,
+  "explanation": "this refers to the object executing an instance method.",
+  "id": "java-042"
+ },
+ {
+  "level": "Easy",
+  "topic": "Integer arithmetic",
+  "prompt": "What quotient is printed?",
+  "code": "int x = 14, y = 3;\nSystem.out.println(x / y);",
+  "choices": [
+   "7",
+   "5",
+   "4",
+   "6"
+  ],
+  "correct": 2,
+  "explanation": "Both operands are integers. Java discards the fractional part.",
+  "id": "java-043"
+ },
+ {
+  "level": "Easy",
+  "topic": "Remainders",
+  "prompt": "How many items remain after making full groups?",
+  "code": "int items = 17;\nSystem.out.println(items % 5);",
+  "choices": [
+   "1",
+   "0",
+   "2",
+   "3"
+  ],
+  "correct": 2,
+  "explanation": "The remainder after division by 5 is the number of ungrouped items.",
+  "id": "java-044"
+ },
+ {
+  "level": "Easy",
+  "topic": "Precedence",
+  "prompt": "Evaluate the arithmetic expression.",
+  "code": "System.out.println(14 + 3 * 5);",
+  "choices": [
+   "27",
+   "30",
+   "29",
+   "32"
+  ],
+  "correct": 2,
+  "explanation": "Multiply 3 by 5 before adding 14.",
+  "id": "java-045"
+ },
+ {
+  "level": "Easy",
+  "topic": "Strings",
+  "prompt": "Which character is printed?",
+  "code": "String word = \"peach\";\nSystem.out.println(word.charAt(3));",
+  "choices": [
+   "C",
+   "c",
+   "b",
+   "a"
+  ],
+  "correct": 1,
+  "explanation": "Java indexes the first character at position 0.",
+  "id": "java-046"
+ },
+ {
+  "level": "Easy",
+  "topic": "String operations",
+  "prompt": "Which substring is produced?",
+  "code": "String s = \"peach-maple\";\nSystem.out.println(s.substring(3, 3 + 3));",
+  "choices": [
+   "ch-",
+   "-hc",
+   "ang",
+   "ive"
+  ],
+  "correct": 0,
+  "explanation": "The end index is exclusive, so the result has three characters.",
+  "id": "java-047"
+ },
+ {
+  "level": "Easy",
+  "topic": "Arrays",
+  "prompt": "What value does the index select?",
+  "code": "int[] a = {14, 3, 5, 17, 7};\nSystem.out.println(a[0]);",
+  "choices": [
+   "15",
+   "14",
+   "16",
+   "12"
+  ],
+  "correct": 1,
+  "explanation": "The array is zero-indexed. Count 0 places from the first element.",
+  "id": "java-048"
+ },
+ {
+  "level": "Easy",
+  "topic": "Control flow",
+  "prompt": "Which branch supplies the result?",
+  "code": "int x = 14;\nSystem.out.println(x % 2 == 0 ? x / 2 : x + 3);",
+  "choices": [
+   "6",
+   "9",
+   "7",
+   "8"
+  ],
+  "correct": 2,
+  "explanation": "The condition selects division for even values and addition for odd values.",
+  "id": "java-049"
+ },
+ {
+  "level": "Easy",
+  "topic": "Loops",
+  "prompt": "What is the accumulated sum?",
+  "code": "int s = 0;\nfor (int i = 1; i <= 7; i++) s += i;\nSystem.out.println(s);",
+  "choices": [
+   "31",
+   "30",
+   "26",
+   "28"
+  ],
+  "correct": 3,
+  "explanation": "Add the integers from 1 through 7, including the final iteration.",
+  "id": "java-050"
+ },
+ {
+  "level": "Easy",
+  "topic": "Casting",
+  "prompt": "Which integer is printed after narrowing?",
+  "code": "double n = 14.75;\nSystem.out.println((int)n + 5);",
+  "choices": [
+   "19",
+   "22",
+   "20",
+   "17"
+  ],
+  "correct": 0,
+  "explanation": "Casting the positive double to int drops .75 before the addition.",
+  "id": "java-051"
+ },
+ {
+  "level": "Easy",
+  "topic": "Math",
+  "prompt": "Find the bounded value.",
+  "code": "int n = 14;\nSystem.out.println(Math.min(n + 5, 17));",
+  "choices": [
+   "17",
+   "20",
+   "15",
+   "19"
+  ],
+  "correct": 0,
+  "explanation": "min selects the smaller of the two evaluated arguments.",
+  "id": "java-052"
+ },
+ {
+  "level": "Easy",
+  "topic": "Concatenation",
+  "prompt": "What text is printed?",
+  "code": "System.out.println(3 + 5 + \":\" + 14);",
+  "choices": [
+   "9:17",
+   "41:8",
+   "5:7",
+   "8:14"
+  ],
+  "correct": 3,
+  "explanation": "Addition happens first. After the colon is encountered, + concatenates text.",
+  "id": "java-053"
+ },
+ {
+  "level": "Easy",
+  "topic": "StringBuilder",
+  "prompt": "What is the final text?",
+  "code": "StringBuilder s = new StringBuilder(\"peach\");\nSystem.out.println(s.reverse().append(3));",
+  "choices": [
+   "3peach",
+   "ognam4",
+   "hcaep3",
+   "elpam6"
+  ],
+  "correct": 2,
+  "explanation": "Reverse the character order, then append the number.",
+  "id": "java-054"
+ },
+ {
+  "level": "Easy",
+  "topic": "Concepts",
+  "prompt": "Which keyword fixes a variable after assignment?",
+  "code": "",
+  "choices": [
+   "static",
+   "constant",
+   "final",
+   "locked"
+  ],
+  "correct": 2,
+  "explanation": "A final variable can be assigned only once.",
+  "id": "java-055"
+ },
+ {
+  "level": "Easy",
+  "topic": "Concepts",
+  "prompt": "Which package contains ArrayList?",
+  "code": "",
+  "choices": [
+   "java.io",
+   "java.util",
+   "java.time",
+   "java.lang"
+  ],
+  "correct": 1,
+  "explanation": "ArrayList is a collection in java.util.",
+  "id": "java-056"
+ },
+ {
+  "level": "Easy",
+  "topic": "Integer arithmetic",
+  "prompt": "What quotient is printed?",
+  "code": "int x = 17, y = 6;\nSystem.out.println(x / y);",
+  "choices": [
+   "0",
+   "4",
+   "5",
+   "2"
+  ],
+  "correct": 3,
+  "explanation": "Both operands are integers. Java discards the fractional part.",
+  "id": "java-057"
+ },
+ {
+  "level": "Easy",
+  "topic": "Remainders",
+  "prompt": "How many items remain after making full groups?",
+  "code": "int items = 23;\nSystem.out.println(items % 3);",
+  "choices": [
+   "5",
+   "0",
+   "3",
+   "2"
+  ],
+  "correct": 3,
+  "explanation": "The remainder after division by 3 is the number of ungrouped items.",
+  "id": "java-058"
+ },
+ {
+  "level": "Easy",
+  "topic": "Precedence",
+  "prompt": "Evaluate the arithmetic expression.",
+  "code": "System.out.println(17 + 6 * 3);",
+  "choices": [
+   "35",
+   "36",
+   "33",
+   "34"
+  ],
+  "correct": 0,
+  "explanation": "Multiply 6 by 3 before adding 17.",
+  "id": "java-059"
+ },
+ {
+  "level": "Easy",
+  "topic": "Strings",
+  "prompt": "Which character is printed?",
+  "code": "String word = \"maple\";\nSystem.out.println(word.charAt(4));",
+  "choices": [
+   "i",
+   "b",
+   "c",
+   "e"
+  ],
+  "correct": 3,
+  "explanation": "Java indexes the first character at position 0.",
+  "id": "java-060"
+ },
+ {
+  "level": "Easy",
+  "topic": "String operations",
+  "prompt": "Which substring is produced?",
+  "code": "String s = \"maple-birch\";\nSystem.out.println(s.substring(4, 4 + 3));",
+  "choices": [
+   "ang",
+   "e-b",
+   "bir",
+   "ch-"
+  ],
+  "correct": 1,
+  "explanation": "The end index is exclusive, so the result has three characters.",
+  "id": "java-061"
+ },
+ {
+  "level": "Easy",
+  "topic": "Arrays",
+  "prompt": "What value does the index select?",
+  "code": "int[] a = {17, 6, 3, 23, 8};\nSystem.out.println(a[3]);",
+  "choices": [
+   "21",
+   "25",
+   "23",
+   "22"
+  ],
+  "correct": 2,
+  "explanation": "The array is zero-indexed. Count 3 places from the first element.",
+  "id": "java-062"
+ },
+ {
+  "level": "Easy",
+  "topic": "Control flow",
+  "prompt": "Which branch supplies the result?",
+  "code": "int x = 17;\nSystem.out.println(x % 2 == 0 ? x / 2 : x + 6);",
+  "choices": [
+   "23",
+   "26",
+   "24",
+   "21"
+  ],
+  "correct": 0,
+  "explanation": "The condition selects division for even values and addition for odd values.",
+  "id": "java-063"
+ },
+ {
+  "level": "Easy",
+  "topic": "Loops",
+  "prompt": "What is the accumulated sum?",
+  "code": "int s = 0;\nfor (int i = 1; i <= 8; i++) s += i;\nSystem.out.println(s);",
+  "choices": [
+   "36",
+   "38",
+   "34",
+   "39"
+  ],
+  "correct": 0,
+  "explanation": "Add the integers from 1 through 8, including the final iteration.",
+  "id": "java-064"
+ },
+ {
+  "level": "Easy",
+  "topic": "Casting",
+  "prompt": "Which integer is printed after narrowing?",
+  "code": "double n = 17.75;\nSystem.out.println((int)n + 3);",
+  "choices": [
+   "22",
+   "20",
+   "23",
+   "21"
+  ],
+  "correct": 1,
+  "explanation": "Casting the positive double to int drops .75 before the addition.",
+  "id": "java-065"
+ },
+ {
+  "level": "Easy",
+  "topic": "Math",
+  "prompt": "Find the bounded value.",
+  "code": "int n = 17;\nSystem.out.println(Math.min(n + 3, 23));",
+  "choices": [
+   "22",
+   "19",
+   "20",
+   "21"
+  ],
+  "correct": 2,
+  "explanation": "min selects the smaller of the two evaluated arguments.",
+  "id": "java-066"
+ },
+ {
+  "level": "Easy",
+  "topic": "Concatenation",
+  "prompt": "What text is printed?",
+  "code": "System.out.println(6 + 3 + \":\" + 17);",
+  "choices": [
+   "6:11",
+   "9:17",
+   "5:7",
+   "8:14"
+  ],
+  "correct": 1,
+  "explanation": "Addition happens first. After the colon is encountered, + concatenates text.",
+  "id": "java-067"
+ },
+ {
+  "level": "Easy",
+  "topic": "StringBuilder",
+  "prompt": "What is the final text?",
+  "code": "StringBuilder s = new StringBuilder(\"maple\");\nSystem.out.println(s.reverse().append(6));",
+  "choices": [
+   "hcrib2",
+   "hcaep3",
+   "elpam6",
+   "6maple"
+  ],
+  "correct": 2,
+  "explanation": "Reverse the character order, then append the number.",
+  "id": "java-068"
+ },
+ {
+  "level": "Easy",
+  "topic": "Concepts",
+  "prompt": "Which of these is a primitive type?",
+  "code": "",
+  "choices": [
+   "Object",
+   "Integer",
+   "double",
+   "String"
+  ],
+  "correct": 2,
+  "explanation": "double is a primitive floating-point type.",
+  "id": "java-069"
+ },
+ {
+  "level": "Easy",
+  "topic": "Concepts",
+  "prompt": "Which statement ends the nearest loop immediately?",
+  "code": "",
+  "choices": [
+   "continue",
+   "skip",
+   "break",
+   "yield"
+  ],
+  "correct": 2,
+  "explanation": "An unlabeled break exits the nearest enclosing loop or switch.",
+  "id": "java-070"
+ },
+ {
+  "level": "Medium",
+  "topic": "Array copies",
+  "prompt": "What does the original array contain at index 0?",
+  "code": "int[] a = {7, 2};\nint[] b = a.clone();\nb[0] += 3;\nSystem.out.println(a[0]);",
+  "choices": [
+   "6",
+   "8",
+   "5",
+   "7"
+  ],
+  "correct": 3,
+  "explanation": "Cloning this primitive array copies its values to a separate array.",
+  "id": "java-071"
+ },
+ {
+  "level": "Medium",
+  "topic": "References",
+  "prompt": "How does aliasing affect the first element?",
+  "code": "int[] a = {7, 2};\nint[] b = a;\nb[0] -= 3;\nSystem.out.println(a[0]);",
+  "choices": [
+   "4",
+   "2",
+   "7",
+   "5"
+  ],
+  "correct": 0,
+  "explanation": "Both variables refer to one array. The write through b changes a.",
+  "id": "java-072"
+ },
+ {
+  "level": "Medium",
+  "topic": "Loop control",
+  "prompt": "Which sum remains after skipping multiples?",
+  "code": "int sum = 0;\nfor (int k = 1; k <= 7; k++) {\n  if (k % 3 == 0) continue;\n  sum += k;\n}\nSystem.out.println(sum);",
+  "choices": [
+   "17",
+   "19",
+   "21",
+   "18"
+  ],
+  "correct": 1,
+  "explanation": "Skip each multiple of 3 and sum the remaining loop counters.",
+  "id": "java-073"
+ },
+ {
+  "level": "Medium",
+  "topic": "Postfix increment",
+  "prompt": "Evaluate the left-to-right expression.",
+  "code": "int i = 7;\nSystem.out.println(i++ + ++i);",
+  "choices": [
+   "16",
+   "15",
+   "17",
+   "18"
+  ],
+  "correct": 0,
+  "explanation": "The first operand uses 7. Its increment and the prefix increment both occur before reading the second value.",
+  "id": "java-074"
+ },
+ {
+  "level": "Medium",
+  "topic": "Bit operations",
+  "prompt": "What is the masked result?",
+  "code": "int n = 9;\nSystem.out.println((n << 1) & 15);",
+  "choices": [
+   "0",
+   "5",
+   "3",
+   "2"
+  ],
+  "correct": 3,
+  "explanation": "Left shift by one doubles this positive integer. The mask keeps the low four bits.",
+  "id": "java-075"
+ },
+ {
+  "level": "Medium",
+  "topic": "Collections",
+  "prompt": "Which element follows indexed removal?",
+  "code": "var xs = new ArrayList<>(List.of(7,2,3,9));\nxs.remove(1);\nSystem.out.println(xs.get(1));",
+  "choices": [
+   "4",
+   "1",
+   "2",
+   "3"
+  ],
+  "correct": 3,
+  "explanation": "The int argument removes the item at index 1, moving index 2 into its place.",
+  "id": "java-076"
+ },
+ {
+  "level": "Medium",
+  "topic": "HashMap",
+  "prompt": "What value is associated with the key?",
+  "code": "Map<String,Integer> m = new HashMap<>();\nm.put(\"birch\", 7);\nm.merge(\"birch\", 2, Integer::sum);\nSystem.out.println(m.get(\"birch\"));",
+  "choices": [
+   "9",
+   "11",
+   "7",
+   "10"
+  ],
+  "correct": 0,
+  "explanation": "The key exists, so merge adds the incoming value to its current value.",
+  "id": "java-077"
+ },
+ {
+  "level": "Medium",
+  "topic": "Exceptions",
+  "prompt": "What survives the finally block?",
+  "code": "int n = 7;\ntry { n += Integer.parseInt(\"birch\"); }\ncatch (NumberFormatException ex) { n -= 2; }\nfinally { n *= 3; }\nSystem.out.println(n);",
+  "choices": [
+   "16",
+   "18",
+   "14",
+   "15"
+  ],
+  "correct": 3,
+  "explanation": "The word is not an integer. The catch subtracts 2, and finally multiplies the result by 3.",
+  "id": "java-078"
+ },
+ {
+  "level": "Medium",
+  "topic": "Switch",
+  "prompt": "What value results from fall-through?",
+  "code": "int n = 7;\nswitch (n % 3) {\n case 0: n += 3;\n case 1: n += 2; break;\n default: n -= 1;\n}\nSystem.out.println(n);",
+  "choices": [
+   "8",
+   "11",
+   "9",
+   "7"
+  ],
+  "correct": 2,
+  "explanation": "Case 0 also runs case 1 because it has no break. The default only runs for remainder 2.",
+  "id": "java-079"
+ },
+ {
+  "level": "Medium",
+  "topic": "String comparison",
+  "prompt": "Which comparison succeeds?",
+  "code": "String a = new String(\"birch\");\nString b = new String(\"birch\");\nSystem.out.println((a == b ? 1 : 0) + (a.equals(b) ? 7 : 2));",
+  "choices": [
+   "5",
+   "9",
+   "7",
+   "6"
+  ],
+  "correct": 2,
+  "explanation": "The objects have distinct identities and equal contents.",
+  "id": "java-080"
+ },
+ {
+  "level": "Medium",
+  "topic": "Nested loops",
+  "prompt": "How many inner iterations run?",
+  "code": "int total = 0;\nfor (int i = 0; i < 4; i++)\n for (int j = i; j < 4; j++) total++;\nSystem.out.println(total);",
+  "choices": [
+   "13",
+   "8",
+   "10",
+   "11"
+  ],
+  "correct": 2,
+  "explanation": "The loop lengths decrease from 4 to 1. Sum these lengths.",
+  "id": "java-081"
+ },
+ {
+  "level": "Medium",
+  "topic": "Character codes",
+  "prompt": "How far does the character advance?",
+  "code": "char ch = (char)('A' + 2);\nSystem.out.println(ch + 3 - 'A');",
+  "choices": [
+   "3",
+   "5",
+   "7",
+   "8"
+  ],
+  "correct": 1,
+  "explanation": "Subtraction cancels the code of A, leaving the sum of the two offsets.",
+  "id": "java-082"
+ },
+ {
+  "level": "Medium",
+  "topic": "Concepts",
+  "prompt": "What does overloading change?",
+  "code": "",
+  "choices": [
+   "Parameter list",
+   "Only the parameter names",
+   "Only the access modifier",
+   "Only the return type"
+  ],
+  "correct": 0,
+  "explanation": "Overload resolution depends on the argument types and count.",
+  "id": "java-083"
+ },
+ {
+  "level": "Medium",
+  "topic": "Array copies",
+  "prompt": "What does the original array contain at index 0?",
+  "code": "int[] a = {11, 4};\nint[] b = a.clone();\nb[0] += 2;\nSystem.out.println(a[0]);",
+  "choices": [
+   "9",
+   "13",
+   "10",
+   "11"
+  ],
+  "correct": 3,
+  "explanation": "Cloning this primitive array copies its values to a separate array.",
+  "id": "java-084"
+ },
+ {
+  "level": "Medium",
+  "topic": "References",
+  "prompt": "How does aliasing affect the first element?",
+  "code": "int[] a = {11, 4};\nint[] b = a;\nb[0] -= 2;\nSystem.out.println(a[0]);",
+  "choices": [
+   "9",
+   "8",
+   "11",
+   "7"
+  ],
+  "correct": 0,
+  "explanation": "Both variables refer to one array. The write through b changes a.",
+  "id": "java-085"
+ },
+ {
+  "level": "Medium",
+  "topic": "Loop control",
+  "prompt": "Which sum remains after skipping multiples?",
+  "code": "int sum = 0;\nfor (int k = 1; k <= 11; k++) {\n  if (k % 2 == 0) continue;\n  sum += k;\n}\nSystem.out.println(sum);",
+  "choices": [
+   "36",
+   "34",
+   "37",
+   "38"
+  ],
+  "correct": 0,
+  "explanation": "Skip each multiple of 2 and sum the remaining loop counters.",
+  "id": "java-086"
+ },
+ {
+  "level": "Medium",
+  "topic": "Postfix increment",
+  "prompt": "Evaluate the left-to-right expression.",
+  "code": "int i = 11;\nSystem.out.println(i++ + ++i);",
+  "choices": [
+   "26",
+   "27",
+   "22",
+   "24"
+  ],
+  "correct": 3,
+  "explanation": "The first operand uses 11. Its increment and the prefix increment both occur before reading the second value.",
+  "id": "java-087"
+ },
+ {
+  "level": "Medium",
+  "topic": "Bit operations",
+  "prompt": "What is the masked result?",
+  "code": "int n = 15;\nSystem.out.println((n << 1) & 15);",
+  "choices": [
+   "14",
+   "16",
+   "17",
+   "13"
+  ],
+  "correct": 0,
+  "explanation": "Left shift by one doubles this positive integer. The mask keeps the low four bits.",
+  "id": "java-088"
+ },
+ {
+  "level": "Medium",
+  "topic": "Collections",
+  "prompt": "Which element follows indexed removal?",
+  "code": "var xs = new ArrayList<>(List.of(11,4,2,15));\nxs.remove(1);\nSystem.out.println(xs.get(1));",
+  "choices": [
+   "1",
+   "4",
+   "2",
+   "0"
+  ],
+  "correct": 2,
+  "explanation": "The int argument removes the item at index 1, moving index 2 into its place.",
+  "id": "java-089"
+ },
+ {
+  "level": "Medium",
+  "topic": "HashMap",
+  "prompt": "What value is associated with the key?",
+  "code": "Map<String,Integer> m = new HashMap<>();\nm.put(\"mango\", 11);\nm.merge(\"mango\", 4, Integer::sum);\nSystem.out.println(m.get(\"mango\"));",
+  "choices": [
+   "18",
+   "14",
+   "15",
+   "17"
+  ],
+  "correct": 2,
+  "explanation": "The key exists, so merge adds the incoming value to its current value.",
+  "id": "java-090"
+ },
+ {
+  "level": "Medium",
+  "topic": "Exceptions",
+  "prompt": "What survives the finally block?",
+  "code": "int n = 11;\ntry { n += Integer.parseInt(\"mango\"); }\ncatch (NumberFormatException ex) { n -= 4; }\nfinally { n *= 2; }\nSystem.out.println(n);",
+  "choices": [
+   "12",
+   "15",
+   "14",
+   "16"
+  ],
+  "correct": 2,
+  "explanation": "The word is not an integer. The catch subtracts 4, and finally multiplies the result by 2.",
+  "id": "java-091"
+ },
+ {
+  "level": "Medium",
+  "topic": "Switch",
+  "prompt": "What value results from fall-through?",
+  "code": "int n = 11;\nswitch (n % 3) {\n case 0: n += 2;\n case 1: n += 4; break;\n default: n -= 1;\n}\nSystem.out.println(n);",
+  "choices": [
+   "12",
+   "10",
+   "13",
+   "9"
+  ],
+  "correct": 1,
+  "explanation": "Case 0 also runs case 1 because it has no break. The default only runs for remainder 2.",
+  "id": "java-092"
+ },
+ {
+  "level": "Medium",
+  "topic": "String comparison",
+  "prompt": "Which comparison succeeds?",
+  "code": "String a = new String(\"mango\");\nString b = new String(\"mango\");\nSystem.out.println((a == b ? 1 : 0) + (a.equals(b) ? 11 : 4));",
+  "choices": [
+   "12",
+   "9",
+   "11",
+   "10"
+  ],
+  "correct": 2,
+  "explanation": "The objects have distinct identities and equal contents.",
+  "id": "java-093"
+ },
+ {
+  "level": "Medium",
+  "topic": "Nested loops",
+  "prompt": "How many inner iterations run?",
+  "code": "int total = 0;\nfor (int i = 0; i < 5; i++)\n for (int j = i; j < 5; j++) total++;\nSystem.out.println(total);",
+  "choices": [
+   "15",
+   "17",
+   "14",
+   "18"
+  ],
+  "correct": 0,
+  "explanation": "The loop lengths decrease from 5 to 1. Sum these lengths.",
+  "id": "java-094"
+ },
+ {
+  "level": "Medium",
+  "topic": "Character codes",
+  "prompt": "How far does the character advance?",
+  "code": "char ch = (char)('A' + 4);\nSystem.out.println(ch + 2 - 'A');",
+  "choices": [
+   "7",
+   "6",
+   "5",
+   "9"
+  ],
+  "correct": 1,
+  "explanation": "Subtraction cancels the code of A, leaving the sum of the two offsets.",
+  "id": "java-095"
+ },
+ {
+  "level": "Medium",
+  "topic": "Concepts",
+  "prompt": "Which collection keeps keys sorted by natural order by default?",
+  "code": "",
+  "choices": [
+   "HashMap",
+   "IdentityHashMap",
+   "LinkedHashMap",
+   "TreeMap"
+  ],
+  "correct": 3,
+  "explanation": "TreeMap orders keys using a comparator or natural order.",
+  "id": "java-096"
+ },
+ {
+  "level": "Medium",
+  "topic": "Array copies",
+  "prompt": "What does the original array contain at index 0?",
+  "code": "int[] a = {9, 5};\nint[] b = a.clone();\nb[0] += 4;\nSystem.out.println(a[0]);",
+  "choices": [
+   "11",
+   "10",
+   "9",
+   "12"
+  ],
+  "correct": 2,
+  "explanation": "Cloning this primitive array copies its values to a separate array.",
+  "id": "java-097"
+ },
+ {
+  "level": "Medium",
+  "topic": "References",
+  "prompt": "How does aliasing affect the first element?",
+  "code": "int[] a = {9, 5};\nint[] b = a;\nb[0] -= 4;\nSystem.out.println(a[0]);",
+  "choices": [
+   "3",
+   "6",
+   "7",
+   "5"
+  ],
+  "correct": 3,
+  "explanation": "Both variables refer to one array. The write through b changes a.",
+  "id": "java-098"
+ },
+ {
+  "level": "Medium",
+  "topic": "Loop control",
+  "prompt": "Which sum remains after skipping multiples?",
+  "code": "int sum = 0;\nfor (int k = 1; k <= 9; k++) {\n  if (k % 4 == 0) continue;\n  sum += k;\n}\nSystem.out.println(sum);",
+  "choices": [
+   "36",
+   "34",
+   "33",
+   "32"
+  ],
+  "correct": 2,
+  "explanation": "Skip each multiple of 4 and sum the remaining loop counters.",
+  "id": "java-099"
+ },
+ {
+  "level": "Medium",
+  "topic": "Postfix increment",
+  "prompt": "Evaluate the left-to-right expression.",
+  "code": "int i = 9;\nSystem.out.println(i++ + ++i);",
+  "choices": [
+   "21",
+   "20",
+   "22",
+   "18"
+  ],
+  "correct": 1,
+  "explanation": "The first operand uses 9. Its increment and the prefix increment both occur before reading the second value.",
+  "id": "java-100"
+ },
+ {
+  "level": "Medium",
+  "topic": "Bit operations",
+  "prompt": "What is the masked result?",
+  "code": "int n = 14;\nSystem.out.println((n << 1) & 15);",
+  "choices": [
+   "12",
+   "10",
+   "14",
+   "13"
+  ],
+  "correct": 0,
+  "explanation": "Left shift by one doubles this positive integer. The mask keeps the low four bits.",
+  "id": "java-101"
+ },
+ {
+  "level": "Medium",
+  "topic": "Collections",
+  "prompt": "Which element follows indexed removal?",
+  "code": "var xs = new ArrayList<>(List.of(9,5,4,14));\nxs.remove(1);\nSystem.out.println(xs.get(1));",
+  "choices": [
+   "7",
+   "6",
+   "4",
+   "2"
+  ],
+  "correct": 2,
+  "explanation": "The int argument removes the item at index 1, moving index 2 into its place.",
+  "id": "java-102"
+ },
+ {
+  "level": "Medium",
+  "topic": "HashMap",
+  "prompt": "What value is associated with the key?",
+  "code": "Map<String,Integer> m = new HashMap<>();\nm.put(\"olive\", 9);\nm.merge(\"olive\", 5, Integer::sum);\nSystem.out.println(m.get(\"olive\"));",
+  "choices": [
+   "17",
+   "14",
+   "13",
+   "16"
+  ],
+  "correct": 1,
+  "explanation": "The key exists, so merge adds the incoming value to its current value.",
+  "id": "java-103"
+ },
+ {
+  "level": "Medium",
+  "topic": "Exceptions",
+  "prompt": "What survives the finally block?",
+  "code": "int n = 9;\ntry { n += Integer.parseInt(\"olive\"); }\ncatch (NumberFormatException ex) { n -= 5; }\nfinally { n *= 4; }\nSystem.out.println(n);",
+  "choices": [
+   "16",
+   "15",
+   "18",
+   "17"
+  ],
+  "correct": 0,
+  "explanation": "The word is not an integer. The catch subtracts 5, and finally multiplies the result by 4.",
+  "id": "java-104"
+ },
+ {
+  "level": "Medium",
+  "topic": "Switch",
+  "prompt": "What value results from fall-through?",
+  "code": "int n = 9;\nswitch (n % 3) {\n case 0: n += 4;\n case 1: n += 5; break;\n default: n -= 1;\n}\nSystem.out.println(n);",
+  "choices": [
+   "16",
+   "19",
+   "20",
+   "18"
+  ],
+  "correct": 3,
+  "explanation": "Case 0 also runs case 1 because it has no break. The default only runs for remainder 2.",
+  "id": "java-105"
+ },
+ {
+  "level": "Medium",
+  "topic": "String comparison",
+  "prompt": "Which comparison succeeds?",
+  "code": "String a = new String(\"olive\");\nString b = new String(\"olive\");\nSystem.out.println((a == b ? 1 : 0) + (a.equals(b) ? 9 : 5));",
+  "choices": [
+   "8",
+   "7",
+   "11",
+   "9"
+  ],
+  "correct": 3,
+  "explanation": "The objects have distinct identities and equal contents.",
+  "id": "java-106"
+ },
+ {
+  "level": "Medium",
+  "topic": "Nested loops",
+  "prompt": "How many inner iterations run?",
+  "code": "int total = 0;\nfor (int i = 0; i < 6; i++)\n for (int j = i; j < 6; j++) total++;\nSystem.out.println(total);",
+  "choices": [
+   "23",
+   "21",
+   "24",
+   "19"
+  ],
+  "correct": 1,
+  "explanation": "The loop lengths decrease from 6 to 1. Sum these lengths.",
+  "id": "java-107"
+ },
+ {
+  "level": "Medium",
+  "topic": "Character codes",
+  "prompt": "How far does the character advance?",
+  "code": "char ch = (char)('A' + 5);\nSystem.out.println(ch + 4 - 'A');",
+  "choices": [
+   "9",
+   "12",
+   "11",
+   "7"
+  ],
+  "correct": 0,
+  "explanation": "Subtraction cancels the code of A, leaving the sum of the two offsets.",
+  "id": "java-108"
+ },
+ {
+  "level": "Medium",
+  "topic": "Concepts",
+  "prompt": "Which resource interface is required by try-with-resources?",
+  "code": "",
+  "choices": [
+   "AutoCloseable",
+   "Iterable",
+   "Serializable",
+   "Runnable"
+  ],
+  "correct": 0,
+  "explanation": "The compiler arranges close calls for AutoCloseable resources.",
+  "id": "java-109"
+ },
+ {
+  "level": "Medium",
+  "topic": "Array copies",
+  "prompt": "What does the original array contain at index 0?",
+  "code": "int[] a = {14, 3};\nint[] b = a.clone();\nb[0] += 5;\nSystem.out.println(a[0]);",
+  "choices": [
+   "12",
+   "15",
+   "16",
+   "14"
+  ],
+  "correct": 3,
+  "explanation": "Cloning this primitive array copies its values to a separate array.",
+  "id": "java-110"
+ },
+ {
+  "level": "Medium",
+  "topic": "References",
+  "prompt": "How does aliasing affect the first element?",
+  "code": "int[] a = {14, 3};\nint[] b = a;\nb[0] -= 5;\nSystem.out.println(a[0]);",
+  "choices": [
+   "9",
+   "7",
+   "12",
+   "10"
+  ],
+  "correct": 0,
+  "explanation": "Both variables refer to one array. The write through b changes a.",
+  "id": "java-111"
+ },
+ {
+  "level": "Medium",
+  "topic": "Loop control",
+  "prompt": "Which sum remains after skipping multiples?",
+  "code": "int sum = 0;\nfor (int k = 1; k <= 14; k++) {\n  if (k % 5 == 0) continue;\n  sum += k;\n}\nSystem.out.println(sum);",
+  "choices": [
+   "89",
+   "90",
+   "92",
+   "93"
+  ],
+  "correct": 1,
+  "explanation": "Skip each multiple of 5 and sum the remaining loop counters.",
+  "id": "java-112"
+ },
+ {
+  "level": "Medium",
+  "topic": "Postfix increment",
+  "prompt": "Evaluate the left-to-right expression.",
+  "code": "int i = 14;\nSystem.out.println(i++ + ++i);",
+  "choices": [
+   "32",
+   "28",
+   "30",
+   "31"
+  ],
+  "correct": 2,
+  "explanation": "The first operand uses 14. Its increment and the prefix increment both occur before reading the second value.",
+  "id": "java-113"
+ },
+ {
+  "level": "Medium",
+  "topic": "Bit operations",
+  "prompt": "What is the masked result?",
+  "code": "int n = 17;\nSystem.out.println((n << 1) & 15);",
+  "choices": [
+   "4",
+   "5",
+   "1",
+   "2"
+  ],
+  "correct": 3,
+  "explanation": "Left shift by one doubles this positive integer. The mask keeps the low four bits.",
+  "id": "java-114"
+ },
+ {
+  "level": "Medium",
+  "topic": "Collections",
+  "prompt": "Which element follows indexed removal?",
+  "code": "var xs = new ArrayList<>(List.of(14,3,5,17));\nxs.remove(1);\nSystem.out.println(xs.get(1));",
+  "choices": [
+   "8",
+   "3",
+   "6",
+   "5"
+  ],
+  "correct": 3,
+  "explanation": "The int argument removes the item at index 1, moving index 2 into its place.",
+  "id": "java-115"
+ },
+ {
+  "level": "Medium",
+  "topic": "HashMap",
+  "prompt": "What value is associated with the key?",
+  "code": "Map<String,Integer> m = new HashMap<>();\nm.put(\"peach\", 14);\nm.merge(\"peach\", 3, Integer::sum);\nSystem.out.println(m.get(\"peach\"));",
+  "choices": [
+   "18",
+   "19",
+   "17",
+   "16"
+  ],
+  "correct": 2,
+  "explanation": "The key exists, so merge adds the incoming value to its current value.",
+  "id": "java-116"
+ },
+ {
+  "level": "Medium",
+  "topic": "Exceptions",
+  "prompt": "What survives the finally block?",
+  "code": "int n = 14;\ntry { n += Integer.parseInt(\"peach\"); }\ncatch (NumberFormatException ex) { n -= 3; }\nfinally { n *= 5; }\nSystem.out.println(n);",
+  "choices": [
+   "55",
+   "57",
+   "54",
+   "58"
+  ],
+  "correct": 0,
+  "explanation": "The word is not an integer. The catch subtracts 3, and finally multiplies the result by 5.",
+  "id": "java-117"
+ },
+ {
+  "level": "Medium",
+  "topic": "Switch",
+  "prompt": "What value results from fall-through?",
+  "code": "int n = 14;\nswitch (n % 3) {\n case 0: n += 5;\n case 1: n += 3; break;\n default: n -= 1;\n}\nSystem.out.println(n);",
+  "choices": [
+   "12",
+   "16",
+   "15",
+   "13"
+  ],
+  "correct": 3,
+  "explanation": "Case 0 also runs case 1 because it has no break. The default only runs for remainder 2.",
+  "id": "java-118"
+ },
+ {
+  "level": "Medium",
+  "topic": "String comparison",
+  "prompt": "Which comparison succeeds?",
+  "code": "String a = new String(\"peach\");\nString b = new String(\"peach\");\nSystem.out.println((a == b ? 1 : 0) + (a.equals(b) ? 14 : 3));",
+  "choices": [
+   "16",
+   "17",
+   "13",
+   "14"
+  ],
+  "correct": 3,
+  "explanation": "The objects have distinct identities and equal contents.",
+  "id": "java-119"
+ },
+ {
+  "level": "Medium",
+  "topic": "Nested loops",
+  "prompt": "How many inner iterations run?",
+  "code": "int total = 0;\nfor (int i = 0; i < 7; i++)\n for (int j = i; j < 7; j++) total++;\nSystem.out.println(total);",
+  "choices": [
+   "26",
+   "31",
+   "27",
+   "28"
+  ],
+  "correct": 3,
+  "explanation": "The loop lengths decrease from 7 to 1. Sum these lengths.",
+  "id": "java-120"
+ },
+ {
+  "level": "Medium",
+  "topic": "Character codes",
+  "prompt": "How far does the character advance?",
+  "code": "char ch = (char)('A' + 3);\nSystem.out.println(ch + 5 - 'A');",
+  "choices": [
+   "10",
+   "7",
+   "8",
+   "6"
+  ],
+  "correct": 2,
+  "explanation": "Subtraction cancels the code of A, leaving the sum of the two offsets.",
+  "id": "java-121"
+ },
+ {
+  "level": "Medium",
+  "topic": "Concepts",
+  "prompt": "Which exception is checked?",
+  "code": "",
+  "choices": [
+   "IOException",
+   "NullPointerException",
+   "ClassCastException",
+   "ArithmeticException"
+  ],
+  "correct": 0,
+  "explanation": "IOException must be caught or declared when propagated.",
+  "id": "java-122"
+ },
+ {
+  "level": "Medium",
+  "topic": "Array copies",
+  "prompt": "What does the original array contain at index 0?",
+  "code": "int[] a = {17, 6};\nint[] b = a.clone();\nb[0] += 3;\nSystem.out.println(a[0]);",
+  "choices": [
+   "19",
+   "18",
+   "17",
+   "15"
+  ],
+  "correct": 2,
+  "explanation": "Cloning this primitive array copies its values to a separate array.",
+  "id": "java-123"
+ },
+ {
+  "level": "Medium",
+  "topic": "References",
+  "prompt": "How does aliasing affect the first element?",
+  "code": "int[] a = {17, 6};\nint[] b = a;\nb[0] -= 3;\nSystem.out.println(a[0]);",
+  "choices": [
+   "17",
+   "16",
+   "14",
+   "12"
+  ],
+  "correct": 2,
+  "explanation": "Both variables refer to one array. The write through b changes a.",
+  "id": "java-124"
+ },
+ {
+  "level": "Medium",
+  "topic": "Loop control",
+  "prompt": "Which sum remains after skipping multiples?",
+  "code": "int sum = 0;\nfor (int k = 1; k <= 17; k++) {\n  if (k % 3 == 0) continue;\n  sum += k;\n}\nSystem.out.println(sum);",
+  "choices": [
+   "111",
+   "107",
+   "110",
+   "108"
+  ],
+  "correct": 3,
+  "explanation": "Skip each multiple of 3 and sum the remaining loop counters.",
+  "id": "java-125"
+ },
+ {
+  "level": "Medium",
+  "topic": "Postfix increment",
+  "prompt": "Evaluate the left-to-right expression.",
+  "code": "int i = 17;\nSystem.out.println(i++ + ++i);",
+  "choices": [
+   "38",
+   "34",
+   "36",
+   "39"
+  ],
+  "correct": 2,
+  "explanation": "The first operand uses 17. Its increment and the prefix increment both occur before reading the second value.",
+  "id": "java-126"
+ },
+ {
+  "level": "Medium",
+  "topic": "Bit operations",
+  "prompt": "What is the masked result?",
+  "code": "int n = 23;\nSystem.out.println((n << 1) & 15);",
+  "choices": [
+   "14",
+   "12",
+   "15",
+   "16"
+  ],
+  "correct": 0,
+  "explanation": "Left shift by one doubles this positive integer. The mask keeps the low four bits.",
+  "id": "java-127"
+ },
+ {
+  "level": "Medium",
+  "topic": "Collections",
+  "prompt": "Which element follows indexed removal?",
+  "code": "var xs = new ArrayList<>(List.of(17,6,3,23));\nxs.remove(1);\nSystem.out.println(xs.get(1));",
+  "choices": [
+   "3",
+   "6",
+   "4",
+   "5"
+  ],
+  "correct": 0,
+  "explanation": "The int argument removes the item at index 1, moving index 2 into its place.",
+  "id": "java-128"
+ },
+ {
+  "level": "Medium",
+  "topic": "HashMap",
+  "prompt": "What value is associated with the key?",
+  "code": "Map<String,Integer> m = new HashMap<>();\nm.put(\"maple\", 17);\nm.merge(\"maple\", 6, Integer::sum);\nSystem.out.println(m.get(\"maple\"));",
+  "choices": [
+   "26",
+   "21",
+   "23",
+   "24"
+  ],
+  "correct": 2,
+  "explanation": "The key exists, so merge adds the incoming value to its current value.",
+  "id": "java-129"
+ },
+ {
+  "level": "Medium",
+  "topic": "Exceptions",
+  "prompt": "What survives the finally block?",
+  "code": "int n = 17;\ntry { n += Integer.parseInt(\"maple\"); }\ncatch (NumberFormatException ex) { n -= 6; }\nfinally { n *= 3; }\nSystem.out.println(n);",
+  "choices": [
+   "36",
+   "34",
+   "35",
+   "33"
+  ],
+  "correct": 3,
+  "explanation": "The word is not an integer. The catch subtracts 6, and finally multiplies the result by 3.",
+  "id": "java-130"
+ },
+ {
+  "level": "Medium",
+  "topic": "Switch",
+  "prompt": "What value results from fall-through?",
+  "code": "int n = 17;\nswitch (n % 3) {\n case 0: n += 3;\n case 1: n += 6; break;\n default: n -= 1;\n}\nSystem.out.println(n);",
+  "choices": [
+   "19",
+   "16",
+   "14",
+   "18"
+  ],
+  "correct": 1,
+  "explanation": "Case 0 also runs case 1 because it has no break. The default only runs for remainder 2.",
+  "id": "java-131"
+ },
+ {
+  "level": "Medium",
+  "topic": "String comparison",
+  "prompt": "Which comparison succeeds?",
+  "code": "String a = new String(\"maple\");\nString b = new String(\"maple\");\nSystem.out.println((a == b ? 1 : 0) + (a.equals(b) ? 17 : 6));",
+  "choices": [
+   "15",
+   "17",
+   "18",
+   "20"
+  ],
+  "correct": 1,
+  "explanation": "The objects have distinct identities and equal contents.",
+  "id": "java-132"
+ },
+ {
+  "level": "Medium",
+  "topic": "Nested loops",
+  "prompt": "How many inner iterations run?",
+  "code": "int total = 0;\nfor (int i = 0; i < 8; i++)\n for (int j = i; j < 8; j++) total++;\nSystem.out.println(total);",
+  "choices": [
+   "37",
+   "34",
+   "39",
+   "36"
+  ],
+  "correct": 3,
+  "explanation": "The loop lengths decrease from 8 to 1. Sum these lengths.",
+  "id": "java-133"
+ },
+ {
+  "level": "Medium",
+  "topic": "Character codes",
+  "prompt": "How far does the character advance?",
+  "code": "char ch = (char)('A' + 6);\nSystem.out.println(ch + 3 - 'A');",
+  "choices": [
+   "8",
+   "12",
+   "9",
+   "7"
+  ],
+  "correct": 2,
+  "explanation": "Subtraction cancels the code of A, leaving the sum of the two offsets.",
+  "id": "java-134"
+ },
+ {
+  "level": "Medium",
+  "topic": "Concepts",
+  "prompt": "What protects a mutable field when two threads enter synchronized blocks on the same object?",
+  "code": "",
+  "choices": [
+   "A frozen heap",
+   "A class loader",
+   "A shared monitor",
+   "A separate copy per thread"
+  ],
+  "correct": 2,
+  "explanation": "Only one thread can hold the same monitor at a time.",
+  "id": "java-135"
+ },
+ {
+  "level": "Hard",
+  "topic": "Streams",
+  "prompt": "Which total passes the pipeline?",
+  "code": "System.out.println(java.util.stream.IntStream.range(1,7)\n .filter(n -> n % 2 == 1)\n .map(n -> n * 3).sum());",
+  "choices": [
+   "30",
+   "26",
+   "28",
+   "27"
+  ],
+  "correct": 3,
+  "explanation": "range excludes 7. Keep the odd numbers, multiply each by 3, then sum.",
+  "id": "java-136"
+ },
+ {
+  "level": "Hard",
+  "topic": "Lambda capture",
+  "prompt": "Evaluate the composed functions.",
+  "code": "java.util.function.IntUnaryOperator f = x -> x + 2;\nvar g = f.andThen(x -> x * 3);\nSystem.out.println(g.applyAsInt(7));",
+  "choices": [
+   "28",
+   "27",
+   "29",
+   "26"
+  ],
+  "correct": 1,
+  "explanation": "andThen evaluates f first, so add 2 before multiplying by 3.",
+  "id": "java-137"
+ },
+ {
+  "level": "Hard",
+  "topic": "Virtual methods",
+  "prompt": "Which method runs on the base reference?",
+  "code": "class Base { int get(){return 7;} }\nclass Child extends Base { int get(){return super.get() + 2;} }\nBase b = new Child();\nSystem.out.println(b.get());",
+  "choices": [
+   "9",
+   "11",
+   "8",
+   "12"
+  ],
+  "correct": 0,
+  "explanation": "The runtime object is a Child. Its override adds 2 to the result of Base.get.",
+  "id": "java-138"
+ },
+ {
+  "level": "Hard",
+  "topic": "Overloads",
+  "prompt": "Which overload is chosen?",
+  "code": "class Box { int f(long n){ return 7; }\n int f(Integer n){ return 2; } }\nSystem.out.println(new Box().f(3));",
+  "choices": [
+   "6",
+   "10",
+   "5",
+   "7"
+  ],
+  "correct": 3,
+  "explanation": "For an int argument, widening to long is considered before boxing to Integer.",
+  "id": "java-139"
+ },
+ {
+  "level": "Hard",
+  "topic": "Signed shifts",
+  "prompt": "Which value is produced by the right shift?",
+  "code": "int n = -7;\nSystem.out.println(n >> 1);",
+  "choices": [
+   "-5",
+   "-1",
+   "-2",
+   "-4"
+  ],
+  "correct": 3,
+  "explanation": "Arithmetic right shift preserves the sign and rounds division by 2 toward negative infinity.",
+  "id": "java-140"
+ },
+ {
+  "level": "Hard",
+  "topic": "Two-dimensional arrays",
+  "prompt": "What sum do the jagged rows contribute?",
+  "code": "int[][] rows = {{7}, {2, 3}, {9, 4, 0}};\nint s = 0;\nfor (var row : rows) s += row[row.length-1];\nSystem.out.println(s);",
+  "choices": [
+   "10",
+   "9",
+   "11",
+   "12"
+  ],
+  "correct": 0,
+  "explanation": "Use the last element of each row, even though their lengths differ.",
+  "id": "java-141"
+ },
+ {
+  "level": "Hard",
+  "topic": "Array views",
+  "prompt": "What is printed after updating the list?",
+  "code": "Integer[] a = {7,2,3};\nvar l = Arrays.asList(a);\nl.set(0,l.get(1) * 4);\nSystem.out.println(a[0]);",
+  "choices": [
+   "6",
+   "10",
+   "8",
+   "7"
+  ],
+  "correct": 2,
+  "explanation": "Arrays.asList is backed by the supplied object array. set replaces its first element.",
+  "id": "java-142"
+ },
+ {
+  "level": "Hard",
+  "topic": "Recursion",
+  "prompt": "Trace the recursive calls.",
+  "code": "class Calc { int f(int n){\n return n < 2 ? n : n % 2 + f(n / 2);\n} }\nSystem.out.println(new Calc().f(9));",
+  "choices": [
+   "3",
+   "4",
+   "2",
+   "5"
+  ],
+  "correct": 2,
+  "explanation": "Each call counts the low bit then halves the argument, counting one bits.",
+  "id": "java-143"
+ },
+ {
+  "level": "Hard",
+  "topic": "Collectors",
+  "prompt": "How many distinct remainders occur?",
+  "code": "System.out.println(Arrays.stream(new int[]{7,2,9,3,4})\n .map(v -> v % 2).distinct().count());",
+  "choices": [
+   "5",
+   "2",
+   "3",
+   "4"
+  ],
+  "correct": 1,
+  "explanation": "Group the five values by their remainder modulo 2 and count the different groups.",
+  "id": "java-144"
+ },
+ {
+  "level": "Hard",
+  "topic": "Initialization order",
+  "prompt": "What is the final field value?",
+  "code": "class Counter { int n = 7;\n { n += 2; }\n Counter(){ n *= 3; } }\nSystem.out.println(new Counter().n);",
+  "choices": [
+   "29",
+   "30",
+   "27",
+   "28"
+  ],
+  "correct": 2,
+  "explanation": "The field and initializer block run in order before the constructor body.",
+  "id": "java-145"
+ },
+ {
+  "level": "Hard",
+  "topic": "Short circuit",
+  "prompt": "How many increments reach x?",
+  "code": "int x = 7;\nboolean ok = (x % 2 == 0 && ++x > 3) || x++ > 0;\nSystem.out.println(x);",
+  "choices": [
+   "9",
+   "10",
+   "7",
+   "8"
+  ],
+  "correct": 3,
+  "explanation": "When x is even, the prefix increment succeeds and skips the last test. Otherwise the postfix increment runs.",
+  "id": "java-146"
+ },
+ {
+  "level": "Hard",
+  "topic": "Priority queues",
+  "prompt": "What is the head after two removals?",
+  "code": "var q = new PriorityQueue<Integer>(Comparator.reverseOrder());\nq.addAll(List.of(2,7,4,9,3));\nq.poll(); q.poll();\nSystem.out.println(q.peek());",
+  "choices": [
+   "5",
+   "4",
+   "3",
+   "2"
+  ],
+  "correct": 1,
+  "explanation": "Reverse order makes the largest value the head. Remove the two largest and inspect the next.",
+  "id": "java-147"
+ },
+ {
+  "level": "Hard",
+  "topic": "Concepts",
+  "prompt": "If two objects are equal according to equals, what must agree?",
+  "code": "",
+  "choices": [
+   "Their hash codes",
+   "Their creation times",
+   "Their memory addresses",
+   "Their class names in all designs"
+  ],
+  "correct": 0,
+  "explanation": "The hashCode contract requires equal objects to produce equal hash values.",
+  "id": "java-148"
+ },
+ {
+  "level": "Hard",
+  "topic": "Streams",
+  "prompt": "Which total passes the pipeline?",
+  "code": "System.out.println(java.util.stream.IntStream.range(1,11)\n .filter(n -> n % 2 == 1)\n .map(n -> n * 2).sum());",
+  "choices": [
+   "50",
+   "51",
+   "48",
+   "49"
+  ],
+  "correct": 0,
+  "explanation": "range excludes 11. Keep the odd numbers, multiply each by 2, then sum.",
+  "id": "java-149"
+ },
+ {
+  "level": "Hard",
+  "topic": "Lambda capture",
+  "prompt": "Evaluate the composed functions.",
+  "code": "java.util.function.IntUnaryOperator f = x -> x + 4;\nvar g = f.andThen(x -> x * 2);\nSystem.out.println(g.applyAsInt(11));",
+  "choices": [
+   "33",
+   "29",
+   "31",
+   "30"
+  ],
+  "correct": 3,
+  "explanation": "andThen evaluates f first, so add 4 before multiplying by 2.",
+  "id": "java-150"
+ },
+ {
+  "level": "Hard",
+  "topic": "Virtual methods",
+  "prompt": "Which method runs on the base reference?",
+  "code": "class Base { int get(){return 11;} }\nclass Child extends Base { int get(){return super.get() + 4;} }\nBase b = new Child();\nSystem.out.println(b.get());",
+  "choices": [
+   "15",
+   "16",
+   "14",
+   "17"
+  ],
+  "correct": 0,
+  "explanation": "The runtime object is a Child. Its override adds 4 to the result of Base.get.",
+  "id": "java-151"
+ },
+ {
+  "level": "Hard",
+  "topic": "Overloads",
+  "prompt": "Which overload is chosen?",
+  "code": "class Box { int f(long n){ return 11; }\n int f(Integer n){ return 4; } }\nSystem.out.println(new Box().f(2));",
+  "choices": [
+   "14",
+   "11",
+   "9",
+   "13"
+  ],
+  "correct": 1,
+  "explanation": "For an int argument, widening to long is considered before boxing to Integer.",
+  "id": "java-152"
+ },
+ {
+  "level": "Hard",
+  "topic": "Signed shifts",
+  "prompt": "Which value is produced by the right shift?",
+  "code": "int n = -11;\nSystem.out.println(n >> 1);",
+  "choices": [
+   "-4",
+   "-6",
+   "-5",
+   "-7"
+  ],
+  "correct": 1,
+  "explanation": "Arithmetic right shift preserves the sign and rounds division by 2 toward negative infinity.",
+  "id": "java-153"
+ },
+ {
+  "level": "Hard",
+  "topic": "Two-dimensional arrays",
+  "prompt": "What sum do the jagged rows contribute?",
+  "code": "int[][] rows = {{11}, {4, 2}, {15, 5, 1}};\nint s = 0;\nfor (var row : rows) s += row[row.length-1];\nSystem.out.println(s);",
+  "choices": [
+   "13",
+   "14",
+   "17",
+   "15"
+  ],
+  "correct": 1,
+  "explanation": "Use the last element of each row, even though their lengths differ.",
+  "id": "java-154"
+ },
+ {
+  "level": "Hard",
+  "topic": "Array views",
+  "prompt": "What is printed after updating the list?",
+  "code": "Integer[] a = {11,4,2};\nvar l = Arrays.asList(a);\nl.set(0,l.get(1) * 5);\nSystem.out.println(a[0]);",
+  "choices": [
+   "23",
+   "21",
+   "20",
+   "22"
+  ],
+  "correct": 2,
+  "explanation": "Arrays.asList is backed by the supplied object array. set replaces its first element.",
+  "id": "java-155"
+ },
+ {
+  "level": "Hard",
+  "topic": "Recursion",
+  "prompt": "Trace the recursive calls.",
+  "code": "class Calc { int f(int n){\n return n < 2 ? n : n % 2 + f(n / 2);\n} }\nSystem.out.println(new Calc().f(15));",
+  "choices": [
+   "7",
+   "4",
+   "5",
+   "3"
+  ],
+  "correct": 1,
+  "explanation": "Each call counts the low bit then halves the argument, counting one bits.",
+  "id": "java-156"
+ },
+ {
+  "level": "Hard",
+  "topic": "Collectors",
+  "prompt": "How many distinct remainders occur?",
+  "code": "System.out.println(Arrays.stream(new int[]{11,4,15,2,5})\n .map(v -> v % 3).distinct().count());",
+  "choices": [
+   "5",
+   "3",
+   "6",
+   "1"
+  ],
+  "correct": 1,
+  "explanation": "Group the five values by their remainder modulo 3 and count the different groups.",
+  "id": "java-157"
+ },
+ {
+  "level": "Hard",
+  "topic": "Initialization order",
+  "prompt": "What is the final field value?",
+  "code": "class Counter { int n = 11;\n { n += 4; }\n Counter(){ n *= 2; } }\nSystem.out.println(new Counter().n);",
+  "choices": [
+   "29",
+   "30",
+   "28",
+   "33"
+  ],
+  "correct": 1,
+  "explanation": "The field and initializer block run in order before the constructor body.",
+  "id": "java-158"
+ },
+ {
+  "level": "Hard",
+  "topic": "Short circuit",
+  "prompt": "How many increments reach x?",
+  "code": "int x = 11;\nboolean ok = (x % 2 == 0 && ++x > 2) || x++ > 0;\nSystem.out.println(x);",
+  "choices": [
+   "12",
+   "11",
+   "10",
+   "13"
+  ],
+  "correct": 0,
+  "explanation": "When x is even, the prefix increment succeeds and skips the last test. Otherwise the postfix increment runs.",
+  "id": "java-159"
+ },
+ {
+  "level": "Hard",
+  "topic": "Priority queues",
+  "prompt": "What is the head after two removals?",
+  "code": "var q = new PriorityQueue<Integer>(Comparator.reverseOrder());\nq.addAll(List.of(4,11,5,15,2));\nq.poll(); q.poll();\nSystem.out.println(q.peek());",
+  "choices": [
+   "6",
+   "5",
+   "8",
+   "3"
+  ],
+  "correct": 1,
+  "explanation": "Reverse order makes the largest value the head. Remove the two largest and inspect the next.",
+  "id": "java-160"
+ },
+ {
+  "level": "Hard",
+  "topic": "Concepts",
+  "prompt": "Which guarantee does volatile alone provide for a shared integer?",
+  "code": "",
+  "choices": [
+   "Mutual exclusion",
+   "Atomic increments",
+   "Visibility of writes",
+   "Fair scheduling"
+  ],
+  "correct": 2,
+  "explanation": "Increment is a read-modify-write sequence and needs additional synchronization.",
+  "id": "java-161"
+ },
+ {
+  "level": "Hard",
+  "topic": "Streams",
+  "prompt": "Which total passes the pipeline?",
+  "code": "System.out.println(java.util.stream.IntStream.range(1,9)\n .filter(n -> n % 2 == 1)\n .map(n -> n * 4).sum());",
+  "choices": [
+   "62",
+   "64",
+   "66",
+   "67"
+  ],
+  "correct": 1,
+  "explanation": "range excludes 9. Keep the odd numbers, multiply each by 4, then sum.",
+  "id": "java-162"
+ },
+ {
+  "level": "Hard",
+  "topic": "Lambda capture",
+  "prompt": "Evaluate the composed functions.",
+  "code": "java.util.function.IntUnaryOperator f = x -> x + 5;\nvar g = f.andThen(x -> x * 4);\nSystem.out.println(g.applyAsInt(9));",
+  "choices": [
+   "57",
+   "56",
+   "55",
+   "58"
+  ],
+  "correct": 1,
+  "explanation": "andThen evaluates f first, so add 5 before multiplying by 4.",
+  "id": "java-163"
+ },
+ {
+  "level": "Hard",
+  "topic": "Virtual methods",
+  "prompt": "Which method runs on the base reference?",
+  "code": "class Base { int get(){return 9;} }\nclass Child extends Base { int get(){return super.get() + 5;} }\nBase b = new Child();\nSystem.out.println(b.get());",
+  "choices": [
+   "13",
+   "12",
+   "14",
+   "17"
+  ],
+  "correct": 2,
+  "explanation": "The runtime object is a Child. Its override adds 5 to the result of Base.get.",
+  "id": "java-164"
+ },
+ {
+  "level": "Hard",
+  "topic": "Overloads",
+  "prompt": "Which overload is chosen?",
+  "code": "class Box { int f(long n){ return 9; }\n int f(Integer n){ return 5; } }\nSystem.out.println(new Box().f(4));",
+  "choices": [
+   "10",
+   "8",
+   "9",
+   "12"
+  ],
+  "correct": 2,
+  "explanation": "For an int argument, widening to long is considered before boxing to Integer.",
+  "id": "java-165"
+ },
+ {
+  "level": "Hard",
+  "topic": "Signed shifts",
+  "prompt": "Which value is produced by the right shift?",
+  "code": "int n = -9;\nSystem.out.println(n >> 1);",
+  "choices": [
+   "-3",
+   "-6",
+   "-5",
+   "-4"
+  ],
+  "correct": 2,
+  "explanation": "Arithmetic right shift preserves the sign and rounds division by 2 toward negative infinity.",
+  "id": "java-166"
+ },
+ {
+  "level": "Hard",
+  "topic": "Two-dimensional arrays",
+  "prompt": "What sum do the jagged rows contribute?",
+  "code": "int[][] rows = {{9}, {5, 4}, {14, 6, 2}};\nint s = 0;\nfor (var row : rows) s += row[row.length-1];\nSystem.out.println(s);",
+  "choices": [
+   "15",
+   "18",
+   "17",
+   "14"
+  ],
+  "correct": 0,
+  "explanation": "Use the last element of each row, even though their lengths differ.",
+  "id": "java-167"
+ },
+ {
+  "level": "Hard",
+  "topic": "Array views",
+  "prompt": "What is printed after updating the list?",
+  "code": "Integer[] a = {9,5,4};\nvar l = Arrays.asList(a);\nl.set(0,l.get(1) * 6);\nSystem.out.println(a[0]);",
+  "choices": [
+   "32",
+   "30",
+   "33",
+   "28"
+  ],
+  "correct": 1,
+  "explanation": "Arrays.asList is backed by the supplied object array. set replaces its first element.",
+  "id": "java-168"
+ },
+ {
+  "level": "Hard",
+  "topic": "Recursion",
+  "prompt": "Trace the recursive calls.",
+  "code": "class Calc { int f(int n){\n return n < 2 ? n : n % 2 + f(n / 2);\n} }\nSystem.out.println(new Calc().f(14));",
+  "choices": [
+   "3",
+   "2",
+   "6",
+   "1"
+  ],
+  "correct": 0,
+  "explanation": "Each call counts the low bit then halves the argument, counting one bits.",
+  "id": "java-169"
+ },
+ {
+  "level": "Hard",
+  "topic": "Collectors",
+  "prompt": "How many distinct remainders occur?",
+  "code": "System.out.println(Arrays.stream(new int[]{9,5,14,4,6})\n .map(v -> v % 4).distinct().count());",
+  "choices": [
+   "3",
+   "5",
+   "2",
+   "6"
+  ],
+  "correct": 0,
+  "explanation": "Group the five values by their remainder modulo 4 and count the different groups.",
+  "id": "java-170"
+ },
+ {
+  "level": "Hard",
+  "topic": "Initialization order",
+  "prompt": "What is the final field value?",
+  "code": "class Counter { int n = 9;\n { n += 5; }\n Counter(){ n *= 4; } }\nSystem.out.println(new Counter().n);",
+  "choices": [
+   "58",
+   "56",
+   "59",
+   "55"
+  ],
+  "correct": 1,
+  "explanation": "The field and initializer block run in order before the constructor body.",
+  "id": "java-171"
+ },
+ {
+  "level": "Hard",
+  "topic": "Short circuit",
+  "prompt": "How many increments reach x?",
+  "code": "int x = 9;\nboolean ok = (x % 2 == 0 && ++x > 4) || x++ > 0;\nSystem.out.println(x);",
+  "choices": [
+   "12",
+   "10",
+   "9",
+   "11"
+  ],
+  "correct": 1,
+  "explanation": "When x is even, the prefix increment succeeds and skips the last test. Otherwise the postfix increment runs.",
+  "id": "java-172"
+ },
+ {
+  "level": "Hard",
+  "topic": "Priority queues",
+  "prompt": "What is the head after two removals?",
+  "code": "var q = new PriorityQueue<Integer>(Comparator.reverseOrder());\nq.addAll(List.of(5,9,6,14,4));\nq.poll(); q.poll();\nSystem.out.println(q.peek());",
+  "choices": [
+   "9",
+   "6",
+   "5",
+   "8"
+  ],
+  "correct": 1,
+  "explanation": "Reverse order makes the largest value the head. Remove the two largest and inspect the next.",
+  "id": "java-173"
+ },
+ {
+  "level": "Hard",
+  "topic": "Concepts",
+  "prompt": "Which wildcard accepts a List of Integer as a read source for Numbers?",
+  "code": "",
+  "choices": [
+   "? extends Number",
+   "? super Number",
+   "? extends String",
+   "? super Object"
+  ],
+  "correct": 0,
+  "explanation": "An upper bound permits reading elements as the upper-bound type.",
+  "id": "java-174"
+ },
+ {
+  "level": "Hard",
+  "topic": "Streams",
+  "prompt": "Which total passes the pipeline?",
+  "code": "System.out.println(java.util.stream.IntStream.range(1,14)\n .filter(n -> n % 2 == 1)\n .map(n -> n * 5).sum());",
+  "choices": [
+   "245",
+   "246",
+   "247",
+   "243"
+  ],
+  "correct": 0,
+  "explanation": "range excludes 14. Keep the odd numbers, multiply each by 5, then sum.",
+  "id": "java-175"
+ },
+ {
+  "level": "Hard",
+  "topic": "Lambda capture",
+  "prompt": "Evaluate the composed functions.",
+  "code": "java.util.function.IntUnaryOperator f = x -> x + 3;\nvar g = f.andThen(x -> x * 5);\nSystem.out.println(g.applyAsInt(14));",
+  "choices": [
+   "85",
+   "87",
+   "84",
+   "86"
+  ],
+  "correct": 0,
+  "explanation": "andThen evaluates f first, so add 3 before multiplying by 5.",
+  "id": "java-176"
+ },
+ {
+  "level": "Hard",
+  "topic": "Virtual methods",
+  "prompt": "Which method runs on the base reference?",
+  "code": "class Base { int get(){return 14;} }\nclass Child extends Base { int get(){return super.get() + 3;} }\nBase b = new Child();\nSystem.out.println(b.get());",
+  "choices": [
+   "19",
+   "16",
+   "18",
+   "17"
+  ],
+  "correct": 3,
+  "explanation": "The runtime object is a Child. Its override adds 3 to the result of Base.get.",
+  "id": "java-177"
+ },
+ {
+  "level": "Hard",
+  "topic": "Overloads",
+  "prompt": "Which overload is chosen?",
+  "code": "class Box { int f(long n){ return 14; }\n int f(Integer n){ return 3; } }\nSystem.out.println(new Box().f(5));",
+  "choices": [
+   "12",
+   "14",
+   "15",
+   "17"
+  ],
+  "correct": 1,
+  "explanation": "For an int argument, widening to long is considered before boxing to Integer.",
+  "id": "java-178"
+ },
+ {
+  "level": "Hard",
+  "topic": "Signed shifts",
+  "prompt": "Which value is produced by the right shift?",
+  "code": "int n = -14;\nSystem.out.println(n >> 1);",
+  "choices": [
+   "-6",
+   "-8",
+   "-7",
+   "-9"
+  ],
+  "correct": 2,
+  "explanation": "Arithmetic right shift preserves the sign and rounds division by 2 toward negative infinity.",
+  "id": "java-179"
+ },
+ {
+  "level": "Hard",
+  "topic": "Two-dimensional arrays",
+  "prompt": "What sum do the jagged rows contribute?",
+  "code": "int[][] rows = {{14}, {3, 5}, {17, 7, 3}};\nint s = 0;\nfor (var row : rows) s += row[row.length-1];\nSystem.out.println(s);",
+  "choices": [
+   "22",
+   "24",
+   "25",
+   "23"
+  ],
+  "correct": 0,
+  "explanation": "Use the last element of each row, even though their lengths differ.",
+  "id": "java-180"
+ },
+ {
+  "level": "Hard",
+  "topic": "Array views",
+  "prompt": "What is printed after updating the list?",
+  "code": "Integer[] a = {14,3,5};\nvar l = Arrays.asList(a);\nl.set(0,l.get(1) * 7);\nSystem.out.println(a[0]);",
+  "choices": [
+   "21",
+   "20",
+   "23",
+   "24"
+  ],
+  "correct": 0,
+  "explanation": "Arrays.asList is backed by the supplied object array. set replaces its first element.",
+  "id": "java-181"
+ },
+ {
+  "level": "Hard",
+  "topic": "Recursion",
+  "prompt": "Trace the recursive calls.",
+  "code": "class Calc { int f(int n){\n return n < 2 ? n : n % 2 + f(n / 2);\n} }\nSystem.out.println(new Calc().f(17));",
+  "choices": [
+   "2",
+   "0",
+   "5",
+   "4"
+  ],
+  "correct": 0,
+  "explanation": "Each call counts the low bit then halves the argument, counting one bits.",
+  "id": "java-182"
+ },
+ {
+  "level": "Hard",
+  "topic": "Collectors",
+  "prompt": "How many distinct remainders occur?",
+  "code": "System.out.println(Arrays.stream(new int[]{14,3,17,5,7})\n .map(v -> v % 5).distinct().count());",
+  "choices": [
+   "6",
+   "3",
+   "4",
+   "7"
+  ],
+  "correct": 2,
+  "explanation": "Group the five values by their remainder modulo 5 and count the different groups.",
+  "id": "java-183"
+ },
+ {
+  "level": "Hard",
+  "topic": "Initialization order",
+  "prompt": "What is the final field value?",
+  "code": "class Counter { int n = 14;\n { n += 3; }\n Counter(){ n *= 5; } }\nSystem.out.println(new Counter().n);",
+  "choices": [
+   "83",
+   "86",
+   "85",
+   "88"
+  ],
+  "correct": 2,
+  "explanation": "The field and initializer block run in order before the constructor body.",
+  "id": "java-184"
+ },
+ {
+  "level": "Hard",
+  "topic": "Short circuit",
+  "prompt": "How many increments reach x?",
+  "code": "int x = 14;\nboolean ok = (x % 2 == 0 && ++x > 5) || x++ > 0;\nSystem.out.println(x);",
+  "choices": [
+   "15",
+   "17",
+   "16",
+   "18"
+  ],
+  "correct": 0,
+  "explanation": "When x is even, the prefix increment succeeds and skips the last test. Otherwise the postfix increment runs.",
+  "id": "java-185"
+ },
+ {
+  "level": "Hard",
+  "topic": "Priority queues",
+  "prompt": "What is the head after two removals?",
+  "code": "var q = new PriorityQueue<Integer>(Comparator.reverseOrder());\nq.addAll(List.of(3,14,7,17,5));\nq.poll(); q.poll();\nSystem.out.println(q.peek());",
+  "choices": [
+   "6",
+   "7",
+   "8",
+   "5"
+  ],
+  "correct": 1,
+  "explanation": "Reverse order makes the largest value the head. Remove the two largest and inspect the next.",
+  "id": "java-186"
+ },
+ {
+  "level": "Hard",
+  "topic": "Concepts",
+  "prompt": "What happens to most generic type parameters in compiled Java code?",
+  "code": "",
+  "choices": [
+   "They are erased to bounds",
+   "They always become String",
+   "They are all boxed at runtime",
+   "Each creates a separate JVM process"
+  ],
+  "correct": 0,
+  "explanation": "Erasure replaces type variables with their bounds or Object.",
+  "id": "java-187"
+ },
+ {
+  "level": "Hard",
+  "topic": "Streams",
+  "prompt": "Which total passes the pipeline?",
+  "code": "System.out.println(java.util.stream.IntStream.range(1,17)\n .filter(n -> n % 2 == 1)\n .map(n -> n * 3).sum());",
+  "choices": [
+   "194",
+   "195",
+   "192",
+   "191"
+  ],
+  "correct": 2,
+  "explanation": "range excludes 17. Keep the odd numbers, multiply each by 3, then sum.",
+  "id": "java-188"
+ },
+ {
+  "level": "Hard",
+  "topic": "Lambda capture",
+  "prompt": "Evaluate the composed functions.",
+  "code": "java.util.function.IntUnaryOperator f = x -> x + 6;\nvar g = f.andThen(x -> x * 3);\nSystem.out.println(g.applyAsInt(17));",
+  "choices": [
+   "71",
+   "72",
+   "70",
+   "69"
+  ],
+  "correct": 3,
+  "explanation": "andThen evaluates f first, so add 6 before multiplying by 3.",
+  "id": "java-189"
+ },
+ {
+  "level": "Hard",
+  "topic": "Virtual methods",
+  "prompt": "Which method runs on the base reference?",
+  "code": "class Base { int get(){return 17;} }\nclass Child extends Base { int get(){return super.get() + 6;} }\nBase b = new Child();\nSystem.out.println(b.get());",
+  "choices": [
+   "22",
+   "24",
+   "21",
+   "23"
+  ],
+  "correct": 3,
+  "explanation": "The runtime object is a Child. Its override adds 6 to the result of Base.get.",
+  "id": "java-190"
+ },
+ {
+  "level": "Hard",
+  "topic": "Overloads",
+  "prompt": "Which overload is chosen?",
+  "code": "class Box { int f(long n){ return 17; }\n int f(Integer n){ return 6; } }\nSystem.out.println(new Box().f(3));",
+  "choices": [
+   "19",
+   "18",
+   "17",
+   "16"
+  ],
+  "correct": 2,
+  "explanation": "For an int argument, widening to long is considered before boxing to Integer.",
+  "id": "java-191"
+ },
+ {
+  "level": "Hard",
+  "topic": "Signed shifts",
+  "prompt": "Which value is produced by the right shift?",
+  "code": "int n = -17;\nSystem.out.println(n >> 1);",
+  "choices": [
+   "-9",
+   "-6",
+   "-7",
+   "-11"
+  ],
+  "correct": 0,
+  "explanation": "Arithmetic right shift preserves the sign and rounds division by 2 toward negative infinity.",
+  "id": "java-192"
+ },
+ {
+  "level": "Hard",
+  "topic": "Two-dimensional arrays",
+  "prompt": "What sum do the jagged rows contribute?",
+  "code": "int[][] rows = {{17}, {6, 3}, {23, 8, 4}};\nint s = 0;\nfor (var row : rows) s += row[row.length-1];\nSystem.out.println(s);",
+  "choices": [
+   "24",
+   "27",
+   "22",
+   "26"
+  ],
+  "correct": 0,
+  "explanation": "Use the last element of each row, even though their lengths differ.",
+  "id": "java-193"
+ },
+ {
+  "level": "Hard",
+  "topic": "Array views",
+  "prompt": "What is printed after updating the list?",
+  "code": "Integer[] a = {17,6,3};\nvar l = Arrays.asList(a);\nl.set(0,l.get(1) * 8);\nSystem.out.println(a[0]);",
+  "choices": [
+   "46",
+   "49",
+   "47",
+   "48"
+  ],
+  "correct": 3,
+  "explanation": "Arrays.asList is backed by the supplied object array. set replaces its first element.",
+  "id": "java-194"
+ },
+ {
+  "level": "Hard",
+  "topic": "Recursion",
+  "prompt": "Trace the recursive calls.",
+  "code": "class Calc { int f(int n){\n return n < 2 ? n : n % 2 + f(n / 2);\n} }\nSystem.out.println(new Calc().f(23));",
+  "choices": [
+   "5",
+   "4",
+   "6",
+   "3"
+  ],
+  "correct": 1,
+  "explanation": "Each call counts the low bit then halves the argument, counting one bits.",
+  "id": "java-195"
+ },
+ {
+  "level": "Hard",
+  "topic": "Collectors",
+  "prompt": "How many distinct remainders occur?",
+  "code": "System.out.println(Arrays.stream(new int[]{17,6,23,3,8})\n .map(v -> v % 6).distinct().count());",
+  "choices": [
+   "2",
+   "4",
+   "6",
+   "7"
+  ],
+  "correct": 1,
+  "explanation": "Group the five values by their remainder modulo 6 and count the different groups.",
+  "id": "java-196"
+ },
+ {
+  "level": "Hard",
+  "topic": "Initialization order",
+  "prompt": "What is the final field value?",
+  "code": "class Counter { int n = 17;\n { n += 6; }\n Counter(){ n *= 3; } }\nSystem.out.println(new Counter().n);",
+  "choices": [
+   "70",
+   "72",
+   "67",
+   "69"
+  ],
+  "correct": 3,
+  "explanation": "The field and initializer block run in order before the constructor body.",
+  "id": "java-197"
+ },
+ {
+  "level": "Hard",
+  "topic": "Short circuit",
+  "prompt": "How many increments reach x?",
+  "code": "int x = 17;\nboolean ok = (x % 2 == 0 && ++x > 3) || x++ > 0;\nSystem.out.println(x);",
+  "choices": [
+   "18",
+   "21",
+   "20",
+   "16"
+  ],
+  "correct": 0,
+  "explanation": "When x is even, the prefix increment succeeds and skips the last test. Otherwise the postfix increment runs.",
+  "id": "java-198"
+ },
+ {
+  "level": "Hard",
+  "topic": "Priority queues",
+  "prompt": "What is the head after two removals?",
+  "code": "var q = new PriorityQueue<Integer>(Comparator.reverseOrder());\nq.addAll(List.of(6,17,8,23,3));\nq.poll(); q.poll();\nSystem.out.println(q.peek());",
+  "choices": [
+   "6",
+   "11",
+   "8",
+   "10"
+  ],
+  "correct": 2,
+  "explanation": "Reverse order makes the largest value the head. Remove the two largest and inspect the next.",
+  "id": "java-199"
+ },
+ {
+  "level": "Hard",
+  "topic": "Concepts",
+  "prompt": "Which operation turns a lazy Stream pipeline into a result?",
+  "code": "",
+  "choices": [
+   "filter",
+   "collect",
+   "map",
+   "peek"
+  ],
+  "correct": 1,
+  "explanation": "collect is a terminal operation that executes the pipeline.",
+  "id": "java-200"
+ }
+]
