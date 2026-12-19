@@ -140,6 +140,7 @@ function scope(state, s) {
 
   return { d, m };
 }
+import { kitDay, publicSources, saveActivity } from "./server/streaks.mjs";
 import { snapshot } from "./server/snapshots.mjs";
 async function handle(req, res, b, refreshed) {
   const now = Date.now();
@@ -427,7 +428,7 @@ async function handle(req, res, b, refreshed) {
         x.member === m.id &&
         x.id === b.id &&
         x.kind === "Account" &&
-        ["Codeforces", "GitHub"].includes(x.name),
+        publicSources.includes(x.name),
     );
     assert(a && !s.demo, "Use a personal account for live sync.");
     if (!refreshed) {
@@ -436,6 +437,14 @@ async function handle(req, res, b, refreshed) {
         !lastSync.get(throttleKey) || now - lastSync.get(throttleKey) > 30000,
         "Wait 30 seconds between refreshes.",
       );
+      if (a.name === "AtCoder" || a.name === "Codeforces") {
+        const sourceKey = "provider/" + a.name;
+        assert(
+          !lastSync.get(sourceKey) || now - lastSync.get(sourceKey) > 2100,
+          "That platform is busy. Try again in a few seconds.",
+        );
+        lastSync.set(sourceKey, now);
+      }
       lastSync.set(throttleKey, now);
       return { handle: a.detail, name: a.name, member: m.id };
     }
@@ -445,7 +454,7 @@ async function handle(req, res, b, refreshed) {
         refreshed.name === a.name,
       "The account changed during refresh. Try again.",
     );
-    a.sync = refreshed.activity;
+    saveActivity(a, refreshed.activity);
   } else if (op === "file") {
     const userView = view(d, m);
     assert(
@@ -619,6 +628,12 @@ const mime = {
   ".csv": "text/csv",
 };
 async function runApi(req, res, data) {
+  if (
+    data.op === "load" &&
+    data.streakDay !== undefined &&
+    data.streakDay !== kitDay()
+  )
+    delete data.rev;
   if (["load", "config"].includes(data.op) || (!auth && data.op === "login"))
     return handle(req, res, data);
   let refreshed;
@@ -638,6 +653,7 @@ async function runApi(req, res, data) {
     [
       "sync",
       "lesson",
+      "practiceDay",
       "platformOpen",
       "study",
       "quizAnswer",

@@ -1,3 +1,4 @@
+import { Streaks } from "./streaks";
 import { useState } from "react";
 import {
   ArrowRight,
@@ -584,8 +585,9 @@ export function Hub() {
         <Tracking />
       ) : (
         <>
+          {isStudent(d.me) && <Streaks />}
           <Platforms />
-          <Info />
+          {!isStudent(d.me) && <Info />}
         </>
       )}
     </>

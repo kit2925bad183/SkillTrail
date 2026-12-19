@@ -1,4 +1,4 @@
-SKILLTRAIL 3.4.1  |  Supabase database and email setup
+SKILLTRAIL 3.5.0  |  Supabase database and email setup
 
 Create a private .env.local with NEXT_PUBLIC_SUPABASE_URL and
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY for your project.

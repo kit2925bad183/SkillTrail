@@ -1,4 +1,4 @@
-SKILLTRAIL 3.4.1  |  HOSTING KIT ON VERCEL
+SKILLTRAIL 3.5.0  |  HOSTING KIT ON VERCEL
 
 This source package is ready for a deployment trial. No site, cloud table,
 sender account or live users were created as part of packaging.

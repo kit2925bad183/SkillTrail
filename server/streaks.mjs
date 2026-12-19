@@ -1,0 +1,116 @@
+// Calendar day indices use the KIT time zone (UTC+05:30), independent of the
+// server timezone and device clock. Keep only distinct dates in campus storage.
+import { names } from "./platforms.mjs";
+export const publicSources = ["Codeforces", "GitHub", "AtCoder"];
+export const dayMs = 86400000;
+export const istOffset = 19800000;
+export const kitDay = (time = Date.now()) =>
+  Math.floor((time + istOffset) / dayMs);
+export const historyDays = 14;
+
+export function normalDays(days, today = kitDay()) {
+  return [
+    ...new Set(
+      days.filter((n) => Number.isSafeInteger(n) && n > 0 && n <= today),
+    ),
+  ].sort((a, b) => a - b);
+}
+
+export function summarize(days, today = kitDay()) {
+  const sorted = normalDays(days, today);
+  let previous = 0,
+    run = 0,
+    best = 0;
+  for (const day of sorted) {
+    run = day === previous + 1 ? run + 1 : 1;
+    if (run > best) best = run;
+    previous = day;
+  }
+  const last = sorted.at(-1);
+  return {
+    current: last >= today - 1 ? run : 0,
+    best,
+    total: sorted.length,
+    last: last ?? null,
+    recent: sorted.filter((day) => day > today - historyDays),
+  };
+}
+
+function campusDays(campus, member) {
+  if (member.practiceDays) return member.practiceDays;
+  // Migrate available timestamps only. Previous rounds did not keep a day log.
+  const log = campus.learning?.[member.id];
+  const times = [
+    ...Object.values(member.lessons || {}),
+    ...Object.values(log?.answers || {}).map((x) => x.time),
+    ...(log?.history || []).map((x) => x.at),
+  ];
+  return normalDays(
+    times.filter((t) => Number.isFinite(t) && t > 0).map((t) => kitDay(t)),
+  );
+}
+export function recordPractice(campus, member, at) {
+  const today = kitDay(at);
+  member.practiceDays = normalDays(
+    [...campusDays(campus, member), today],
+    today,
+  );
+}
+export function learnerStreaks(campus, member, items, at = Date.now()) {
+  const today = kitDay(at);
+  const linked = items.filter(
+    (i) =>
+      i.kind === "Account" && i.member === member.id && names.includes(i.name),
+  );
+  return {
+    today,
+    rows: [
+      {
+        id: "kit",
+        name: "SkillTrail",
+        source: "campus",
+        ...summarize(campusDays(campus, member), today),
+      },
+      ...linked.map((i) => ({
+        id: i.id,
+        name: i.name,
+        source: publicSources.includes(i.name) ? "public" : "manual",
+        ...summarize(i.practiceDays || [], today),
+        refreshed: i.sync?.tracked ? i.sync.at : null,
+      })),
+    ],
+  };
+}
+// Check-ins set an explicit desired state so a retried write can't flip a day.
+export function setCheckIn(item, body, at) {
+  const today = kitDay(at);
+  if (
+    !item ||
+    item.kind !== "Account" ||
+    !names.includes(item.name) ||
+    publicSources.includes(item.name) ||
+    item.name !== body.name ||
+    item.detail !== body.handle ||
+    typeof body.active !== "boolean" ||
+    !Number.isSafeInteger(body.day) ||
+    body.day > today ||
+    body.day <= today - historyDays
+  )
+    return false;
+  const set = new Set(item.practiceDays || []);
+  if (body.active) set.add(body.day);
+  else set.delete(body.day);
+  item.practiceDays = normalDays([...set], today);
+  return true;
+}
+// Public APIs return a limited rolling history. Retain dates already observed
+// without saving submission content, event bodies, source code, or repositories.
+export function saveActivity(item, snapshot) {
+  const { days, ...metrics } = snapshot;
+  const today = kitDay(metrics.at);
+  item.practiceDays = normalDays(
+    [...(item.practiceDays || []), ...days],
+    today,
+  );
+  item.sync = { ...metrics, tracked: true };
+}

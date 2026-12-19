@@ -1,4 +1,4 @@
-SKILLTRAIL 3.4.1  |  KIT COIMBATORE
+SKILLTRAIL 3.5.0  |  KIT COIMBATORE
 KALAIGNARKARUNANIDHI INSTITUTE OF TECHNOLOGY - CBE
 
 For a GitHub deployment, read DEPLOY.md before first setup.
@@ -120,7 +120,10 @@ Class reps have class totals and class standings only.
 Course library offers eight courses with 24 interactive examples.
 Choose Common courses to learn or Class assignments to see real class work.
 The teacher report in Platform Hub shows links, recorded clicks and lesson totals.
-Use Refresh for GitHub public repository counts or Codeforces recent solves.
+Practice streaks count active dates in India time. Select a platform in
+Platform Hub for the 14-day calendar. Refresh public activity on GitHub,
+Codeforces or AtCoder. Log your own days for CodeChef, LeetCode and
+other platforms. These self-reported dates do not change rankings.
 Each browser profile shares a login across tabs. Use separate profiles for
 different users. Sign out on shared devices. SQLite sessions last eight hours
 at most and can resume after restarting in the same data folder.

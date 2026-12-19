@@ -98,6 +98,10 @@ npm run check:site -- https://YOUR-DOMAIN
 
 Use a small test class before inviting real students. Confirm account activation, reload, sign-out, password recovery, role restrictions, quiz progress, attendance and notification delivery. Exercise concurrent changes before expanding college-wide. The current campus store uses a revision check on a shared record.
 
+## Verify practice streaks
+
+Use an invited test student. Open **Platform Hub**, link a CodeChef or LeetCode username, log today's practice, then reload and undo it. Check that **Overview** updates in the same account. For the [public activity feeds](README.md#practice-streaks), test **Refresh** with a known public handle and compare dates in India time. No additional database table, scheduled job or provider token is needed for streaks. Sample activity stays in the isolated preview.
+
 ## Contest reminders
 
 A deployed site needs one scheduled request per minute to process 30-minute alerts. Send an authenticated GET request to `https://YOUR-DOMAIN/api` with an `Authorization` header containing `Bearer ` followed by the private `CRON_SECRET`. Store this header in a trusted scheduler's secret settings. Do not put it in the URL.

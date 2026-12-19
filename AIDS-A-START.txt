@@ -1,4 +1,4 @@
-SKILLTRAIL 3.4.1    KIT COIMBATORE
+SKILLTRAIL 3.5.0    KIT COIMBATORE
 AIDS department   /   AIDS-A   /   62 students
 
 Choose one destination for real student records. Local and hosted accounts

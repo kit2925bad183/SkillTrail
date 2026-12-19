@@ -1,4 +1,4 @@
-# SkillTrail 3.4.1 · KIT Coimbatore
+# SkillTrail 3.5.0 · KIT Coimbatore
 
 **[Deploy from GitHub and open the seven sign-in pages](DEPLOY.md)**
 
@@ -42,11 +42,29 @@ An administrator can delete other accounts in this college. Invitations expire a
 
 New classes require a different teacher for each position. A department is established by the administrator or by assigning its name to an HoD. Faculty invitations can be selected during setup. Activate both before use. If a teacher is removed, assign a replacement through Classes. Prior installations with only one teacher need to fill their second position.
 
+## Practice streaks
+
+Students and class representatives can open **Overview → Practice streaks → View all** or **Platform Hub**. Save a public username in the platform directory. The dashboard shows up to four leading streaks. Select a platform in the hub for its current streak, personal best and 14-day calendar. Green marks show active dates. The rightmost day is today in India.
+
+| Activity | What counts | How to update |
+| --- | --- | --- |
+| SkillTrail | Answer a quiz or Study lab question, or complete a course exercise | Recorded as you learn |
+| Codeforces | A day with an accepted submission among the latest 1,000 public submissions | Use **Refresh** |
+| GitHub | A day with a public push in the account's recent events | Use **Refresh**. Private activity and other contribution types are excluded. |
+| AtCoder | A day with an accepted submission from the AtCoder Problems community feed | Use **Refresh**. This sends the public handle to AtCoder Problems. |
+| CodeChef, LeetCode and the other linked sites | Practice dates entered by the learner, labelled self-reported | Select **Log today** or tap a date in the last 14 days. Tap a selected date again to undo. |
+
+A day counts once per platform. A streak ending yesterday stays active until midnight India time. Missing a full day resets the current count and keeps the best recorded run. Quiz studio also has a separate counter for consecutive correct answers. Neither opening a profile nor registering an account counts as a practice day. Daily streaks are personal, carry no ranking points and do not verify contest attendance.
+
+Public activity is fetched on demand using the saved handle. SkillTrail keeps the dates it has observed, even when a later refresh covers fewer days. The GitHub feed covers up to 300 events over the past 30 days and may lag. AtCoder Problems returns up to 500 submissions for the last 30 calendar days requested. A platform's native streak or contribution graph can differ due to time zones, incomplete feeds or different scoring rules. Refresh periodically to keep the history current. A failed refresh keeps the previous snapshot. Changing the saved platform or username resets its history. Removing an account link deletes its streak.
+
+See [Codeforces user.status](https://codeforces.com/apiHelp/methods#user.status), [GitHub public events](https://docs.github.com/en/rest/activity/events#list-public-events-for-a-user) and [AtCoder Problems API](https://github.com/kenkoooo/AtCoderProblems/blob/main/doc/api.md). No external account passwords are required.
+
 ## Learning and results
 
 Platform Hub includes links to 14 external platforms with locally stored icons. The green check records a self-declared registration. Codeforces can refresh up to 1,000 public submissions per request. External account ownership and competitive results are not inferred from a profile link.
 
-Teachers and administrators can also link their own accounts. Teachers see students in their assigned classes, HoDs see their departments, and college staff see the college. CSV exports contain student identifiers. Store them privately. Opens count clicks from the learner on a linked platform tile in SkillTrail. They cannot establish activity or attendance on another site. GitHub provides a public repository count via manual refresh. Rate limits or an unavailable service leave prior data intact.
+Teachers and administrators can also link their own accounts. Teachers see students in their assigned classes, HoDs see their departments, and college staff see the college. CSV exports contain student identifiers. Store them privately. Opens count clicks from the learner on a linked platform tile in SkillTrail. They cannot establish activity or attendance on another site. GitHub refresh also returns a public repository count. Rate limits or an unavailable service leave prior data intact.
 
 Course library includes 24 examples with explanations and short exercises across C, C++, Python, Java, DSA in Java, SQL, JavaScript and HTML/CSS. Common courses are available to everyone. Each student’s check results belong to their account. These practice exercises carry no ranking points. Class assignments show only work assigned to the current class. The standalone preview uses a fictional Java assignment.
 

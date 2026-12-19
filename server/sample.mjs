@@ -1,3 +1,4 @@
+import { kitDay } from "./streaks.mjs";
 import { practice } from "./studio.mjs";
 import { consent } from "./whatsapp.mjs";
 import { id, key, demo, tick } from "./campus.mjs";
@@ -43,6 +44,35 @@ export function sampleCampus(tour = false) {
     // Include all students in the original completed classroom example.
     for (const e of d.events) delete e.frozen;
   }
+  // Streak examples exist only on this fictional campus.
+  const first = d.members[0],
+    today = kitDay(now);
+  const days = (offsets) => offsets.map((n) => today - n);
+  first.practiceDays = days([7, 6, 5, 4, 3, 2, 1, 0]);
+  d.items.find(
+    (i) => i.member === first.id && i.name === "CodeChef",
+  ).practiceDays = days([10, 9, 8, 7, 6, 3, 2, 1]);
+  d.items.push(
+    {
+      id: id(),
+      kind: "Account",
+      name: "Codeforces",
+      member: first.id,
+      detail: "sample_learner",
+      at: now,
+      practiceDays: days([10, 7, 5, 4, 3, 2, 1, 0]),
+      sync: { at: now, solved: 18, window: 23, tracked: true },
+    },
+    {
+      id: id(),
+      kind: "Account",
+      name: "LeetCode",
+      member: first.id,
+      detail: "sample_learner",
+      at: now,
+      practiceDays: days([9, 8, 7, 3, 1, 0]),
+    },
+  );
   // Show example progress only in the isolated, non-delivering preview.
   const pupils = d.members.filter((m) =>
     ["Student", "Class Rep"].includes(m.role),

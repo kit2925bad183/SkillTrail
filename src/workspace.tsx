@@ -1021,22 +1021,25 @@ export function Info() {
                   Open ↗
                 </a>
               )}
-              {!d.demo && ["Codeforces", "GitHub"].includes(i.name) && (
-                <button
-                  className="text"
-                  onClick={() => act("sync", { id: i.id }, "Snapshot updated")}
-                >
-                  <RefreshCw />
-                  Refresh
-                </button>
-              )}
+              {!d.demo &&
+                ["Codeforces", "GitHub", "AtCoder"].includes(i.name) && (
+                  <button
+                    className="text"
+                    onClick={() =>
+                      act("sync", { id: i.id }, "Snapshot updated")
+                    }
+                  >
+                    <RefreshCw />
+                    Refresh
+                  </button>
+                )}
             </div>
           );
         })}
       <small>
         Codeforces supports a manual refresh of up to 1,000 recent public
-        submissions. GitHub shows the public repository count. Opens count link
-        clicks only. Other sites provide links.
+        submissions. GitHub shows public repositories. AtCoder uses the AtCoder
+        Problems feed. Opens count link clicks only. Other sites provide links.
       </small>
     </Card>
   );

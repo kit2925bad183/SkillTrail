@@ -1,3 +1,4 @@
+import { Streaks } from "./streaks";
 import { RoleAction } from "./learning";
 import { useState } from "react";
 import {
@@ -544,6 +545,7 @@ export function StudentHub() {
         </button>
       </div>
       <Metrics />
+      <Streaks compact />
       <div className="hubGrid">
         <Card
           title="Upcoming events"

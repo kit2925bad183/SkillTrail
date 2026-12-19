@@ -32,19 +32,23 @@ function client(role = "Student") {
 test("Single KIT setup, account isolation, private role links, session revocation and restart", async (t) => {
   let proc;
   async function start() {
-    proc = spawn(process.execPath, ["server.mjs"], {
-      env: {
-        ...process.env,
-        PORT: String(port),
-        SKILLTRAIL_DB: "local",
-        OWNER_EMAIL: defaultOwnerEmail,
-        SKILLTRAIL_DATA: path,
-        SUPABASE_URL: "",
-        PUBLIC_ORIGIN: "",
-        DISABLE_DEMO: "no",
+    proc = spawn(
+      process.execPath,
+      ["--import", "./tests/mock-feeds.mjs", "server.mjs"],
+      {
+        env: {
+          ...process.env,
+          PORT: String(port),
+          SKILLTRAIL_DB: "local",
+          OWNER_EMAIL: defaultOwnerEmail,
+          SKILLTRAIL_DATA: path,
+          SUPABASE_URL: "",
+          PUBLIC_ORIGIN: "",
+          DISABLE_DEMO: "no",
+        },
+        stdio: ["ignore", "pipe", "inherit"],
       },
-      stdio: ["ignore", "pipe", "inherit"],
-    });
+    );
     const [chunk] = await once(proc.stdout, "data");
     return String(chunk).match(/owner=([\w-]+)/)[1];
   }
@@ -220,7 +224,44 @@ test("Single KIT setup, account isolation, private role links, session revocatio
         name: "GitHub",
         detail: "learner" + i,
       });
-      assert.equal((await send("load")).data.me.name, name);
+      const created = await send("item", {
+        kind: "Account",
+        name: "LeetCode",
+        detail: "student" + i,
+      });
+      const item = created.data.items.find((x) => x.name === "LeetCode");
+      const github = created.data.items.find((x) => x.name === "GitHub");
+      const synced = await send("sync", { id: github.id });
+      assert.equal(
+        synced.data.streaks.rows.find((x) => x.id === github.id).current,
+        i + 1,
+      );
+      assert.equal(
+        synced.data.items.find((x) => x.id === github.id).sync.repositories,
+        2,
+      );
+      const day = created.data.streaks.today;
+      const check = {
+        id: item.id,
+        name: item.name,
+        handle: item.detail,
+        day,
+        active: true,
+      };
+      await send("practiceDay", check);
+      if (i % 2) await send("practiceDay", { ...check, day: day - 1 });
+      const loaded = (await send("load")).data;
+      assert.equal(loaded.me.name, name);
+      assert.equal(
+        loaded.streaks.rows.find((x) => x.id === item.id).current,
+        1 + (i % 2),
+      );
+      const rollover = await send("load", {
+        actor: loaded.me.id,
+        rev: loaded.rev,
+        streakDay: day - 1,
+      });
+      assert.equal(rollover.data.streaks.today, day);
     }),
   );
   const report = (await teacher("load")).data.platformReport;
@@ -379,6 +420,14 @@ test("Single KIT setup, account isolation, private role links, session revocatio
     group.map(async ({ send, name }, i) => {
       const restored = (await send("load")).data;
       assert.equal(restored.me.name, name);
+      assert.equal(
+        restored.streaks.rows.find((x) => x.name === "GitHub").current,
+        i + 1,
+      );
+      assert.equal(
+        restored.streaks.rows.find((x) => x.name === "LeetCode").current,
+        1 + (i % 2),
+      );
       assert.equal(
         restored.items.find((x) => x.kind === "Account").detail,
         "learner" + i,

@@ -1,0 +1,367 @@
+.miniStreaks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr));
+  gap: 12px;
+}
+.miniStreak,
+.connectStreak {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px;
+  text-align: left;
+  font-size: 15px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper);
+  transition:
+    box-shadow 0.2s,
+    border-color 0.2s;
+}
+.connectStreak {
+  color: var(--teal);
+  background: var(--soft);
+  font-weight: 700;
+  flex-direction: row;
+  align-items: center;
+  border: 1px dashed var(--jade);
+}
+.connectStreak svg {
+  vertical-align: middle;
+}
+.streakLine {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.miniStreak .plogo {
+  width: 30px;
+  height: 30px;
+  padding: 4px;
+}
+.miniStreak .plogo img {
+  max-height: 22px;
+  max-width: 22px;
+}
+.miniStreak:hover,
+.connectStreak:hover {
+  border-color: var(--jade);
+  box-shadow: 0 4px 14px #0b3b4720;
+}
+.streakFire {
+  color: #e37125;
+  fill: #ffc760;
+  flex-shrink: 0;
+}
+.streakPreview small,
+.streakPanel small,
+.streakDetail p,
+.streakBlurb {
+  display: block;
+  font-weight: 400;
+  color: var(--mute);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.streakPreview .weekCaption,
+.streakPanel .weekCaption {
+  margin-top: 14px;
+}
+.streakLine b {
+  font-size: 20px;
+}
+.activityWeek {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  align-items: center;
+}
+.activityWeek i {
+  border-radius: 4px;
+  height: 10px;
+  background: var(--line);
+}
+.activityWeek .isActive {
+  background: var(--jade);
+}
+.activityWeek i:last-child {
+  outline: 1px solid var(--teal);
+  outline-offset: 1px;
+}
+.streakZone {
+  font-size: 12px;
+  border-radius: 8px;
+  color: var(--teal);
+  background: var(--soft);
+  padding: 4px 9px;
+  font-weight: bold;
+}
+.streakBlurb {
+  font-size: 14px;
+  margin-bottom: 15px;
+}
+.streakRow {
+  border-top: 1px solid var(--line);
+  scroll-margin-top: 100px;
+}
+.streakHead {
+  display: grid;
+  grid-template-columns: 1fr 132px;
+  align-items: center;
+  padding: 15px 0;
+  gap: 14px;
+}
+.streakToggle {
+  display: grid;
+  align-items: center;
+  grid-template-columns:
+    minmax(178px, 1.25fr) minmax(96px, 0.7fr) minmax(120px, 1fr)
+    24px;
+  gap: 16px;
+  text-align: left;
+  white-space: normal;
+}
+.streakToggle:hover strong,
+.expanded .streakToggle strong {
+  color: var(--teal);
+}
+.streakToggle small {
+  margin-top: 3px;
+}
+.streakCounts b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.streakTrend {
+  max-width: 185px;
+  width: 100%;
+}
+.streakTrend small {
+  margin-top: 9px;
+}
+.streakActions {
+  display: grid;
+  justify-items: end;
+  text-align: right;
+  gap: 4px;
+}
+.streakActions .linebtn {
+  font-size: 14px;
+  min-height: 36px;
+  padding: 8px 12px;
+}
+.streakActions .logged {
+  background: var(--soft);
+  color: var(--teal);
+}
+.expanded .streakChevron {
+  transform: rotate(180deg);
+}
+.streakDetail {
+  background: var(--back);
+  padding: 16px;
+  border-radius: 16px;
+  margin: 2px 0 16px;
+}
+.streakCalendar {
+  display: grid;
+  gap: 5px;
+  grid-template-columns: repeat(14, 1fr);
+  margin: 13px 0;
+}
+.streakCalendar > button,
+.streakCalendar > span {
+  display: grid;
+  gap: 3px;
+  justify-items: center;
+  place-content: center;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  min-height: 82px;
+  background: var(--paper);
+  padding: 3px;
+}
+.streakCalendar > button:hover {
+  border-color: var(--jade);
+}
+.streakCalendar > button[aria-pressed="true"],
+.streakCalendar > span.done {
+  background: var(--soft);
+  color: var(--teal);
+  border-color: color-mix(in srgb, var(--jade) 50%, var(--line));
+}
+.streakCalendar > button:last-child,
+.streakCalendar > span:last-child {
+  border-color: var(--teal);
+}
+.streakCalendar > * > span {
+  font-size: 11px;
+}
+.streakCalendar i {
+  height: 16px;
+  display: grid;
+  place-items: center;
+  line-height: 1;
+  font-style: normal;
+}
+.streakMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  color: var(--mute);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.streakMeta a {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+@media (max-width: 1120px) {
+  .streakCalendar {
+    grid-template-columns: repeat(7, 1fr);
+  }
+  .streakToggle {
+    grid-template-columns: 1fr 100px 20px;
+    gap: 8px;
+  }
+  .streakTrend {
+    grid-column: 1/3;
+    display: flex;
+    gap: 10px;
+    max-width: none;
+    align-items: center;
+  }
+  .streakTrend small {
+    margin: 0;
+  }
+  .streakTrend .activityWeek {
+    width: 110px;
+  }
+  .streakChevron {
+    grid-column: 3;
+    grid-row: 1;
+  }
+}
+@media (max-width: 660px) {
+  .streakHead {
+    grid-template-columns: 1fr;
+    gap: 11px;
+  }
+  .streakActions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    justify-content: flex-start;
+    text-align: left;
+  }
+  .streakToggle {
+    grid-template-columns: 1fr 85px 16px;
+    font-size: 14px;
+    gap: 9px 5px;
+  }
+  .streakToggle .plogo {
+    width: 27px;
+    height: 27px;
+    padding: 3px;
+  }
+  .streakToggle .plogo img {
+    width: 19px;
+    height: 19px;
+  }
+  .streakToggle small,
+  .streakActions small {
+    font-size: 12px;
+  }
+  .streakLine {
+    gap: 6px;
+  }
+  .streakLine strong {
+    overflow-wrap: anywhere;
+  }
+  .streakDetail {
+    padding: 10px;
+  }
+  .streakCalendar {
+    gap: 3px;
+  }
+  .streakCalendar > * > span {
+    font-size: 10px;
+  }
+  .streakDetail .between {
+    flex-wrap: wrap;
+  }
+  .miniStreaks {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .miniStreak,
+  .connectStreak {
+    padding: 11px;
+    font-size: 13px;
+  }
+  .miniStreak .streakLine b {
+    font-size: 16px;
+  }
+  .miniStreak .plogo {
+    width: 24px;
+    height: 24px;
+  }
+  .miniStreak .plogo img {
+    width: 16px;
+    height: 16px;
+  }
+  .miniStreak small,
+  .connectStreak small {
+    font-size: 12px;
+  }
+  .connectStreak {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .streakZone {
+    padding: 4px 6px;
+  }
+  .streakPreview header,
+  .streakPanel header {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 370px) {
+  .streakToggle .plogo {
+    display: none;
+  }
+  .streakPanel .streakToggle {
+    grid-template-columns: 1fr 75px 15px;
+  }
+  .streakCalendar > * > span {
+    font-size: 9px;
+  }
+  .miniStreak .streakLine:first-child {
+    flex-wrap: wrap;
+  }
+  .miniStreak {
+    padding: 9px;
+  }
+}
+
+.streakActions .linebtn {
+  white-space: nowrap;
+}
+.miniStreak .streakLine:first-child {
+  flex: 1;
+  align-items: flex-start;
+}
+.miniStreak .streakLine:first-child strong {
+  padding-top: 4px;
+}
+.miniStreak {
+  justify-content: flex-start;
+}

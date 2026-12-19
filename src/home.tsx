@@ -1,3 +1,4 @@
+import { Streaks } from "./streaks";
 import { RoleAction } from "./learning";
 import { StudentHub, Metrics } from "./kit";
 import { StudioLink } from "./studio";
@@ -468,6 +469,7 @@ export function Home() {
         ]}
       />
       <Metrics />
+      {cr && <Streaks compact />}
       <StudioLink />
       {ad && (!d.classes.length || !total) && (
         <Card title="Set up your first class" cls="onboard">

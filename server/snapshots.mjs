@@ -1,51 +1,123 @@
 import { Validation } from "./campus.mjs";
-export async function snapshot(name, handle, request = fetch) {
+import {
+  dayMs,
+  istOffset,
+  kitDay,
+  normalDays,
+  publicSources,
+} from "./streaks.mjs";
+export async function snapshot(name, handle, request = fetch, at = Date.now()) {
   if (
     !/^[\w.-]{1,64}$/.test(handle) ||
     /^\.{1,2}$/.test(handle) ||
-    !["Codeforces", "GitHub"].includes(name)
+    !publicSources.includes(name)
   )
     throw new Validation("Check the platform and username.");
   const options = {
-    signal: AbortSignal.timeout(6500),
+    signal: AbortSignal.timeout(9000),
     redirect: "error",
     headers: { "User-Agent": "SkillTrail-KIT", Accept: "application/json" },
   };
+  async function get(url) {
+    const res = await request(url, options);
+    if (!res.ok) throw Error();
+    return res.json();
+  }
+  const today = kitDay(at);
+  function dates(values) {
+    return normalDays(
+      values
+        .filter((t) => Number.isFinite(t) && t > 0 && t <= at)
+        .map((t) => kitDay(t)),
+      today,
+    );
+  }
   try {
     if (name === "GitHub") {
-      const response = await request(
-        "https://api.github.com/users/" + encodeURIComponent(handle),
-        options,
-      );
-      if (!response.ok) throw Error();
-      const info = await response.json();
+      const base = "https://api.github.com/users/" + encodeURIComponent(handle);
+      const info = await get(base);
       if (
         info.login?.toLowerCase() !== handle.toLowerCase() ||
         !Number.isSafeInteger(info.public_repos) ||
         info.public_repos < 0
       )
         throw Error();
-      return { at: Date.now(), repositories: info.public_repos };
+      const pushes = [];
+      let events = 0;
+      for (let page = 1; page <= 3; page++) {
+        const rows = await get(
+          base + "/events/public?per_page=100&page=" + page,
+        );
+        if (!Array.isArray(rows)) throw Error();
+        events += rows.length;
+        for (const event of rows) {
+          if (
+            event.type !== "PushEvent" ||
+            event.public !== true ||
+            event.actor?.login?.toLowerCase() !== handle.toLowerCase()
+          )
+            continue;
+          const time = Date.parse(event.created_at);
+          if (!Number.isFinite(time)) throw Error();
+          if (time >= at - 30 * dayMs && time <= at) pushes.push(time);
+        }
+        if (rows.length < 100) break;
+      }
+      return {
+        at,
+        repositories: info.public_repos,
+        pushes: pushes.length,
+        window: events,
+        days: dates(pushes),
+      };
     }
-    const response = await request(
+    if (name === "AtCoder") {
+      const start = ((today - 29) * dayMs - istOffset) / 1000;
+      const rows = await get(
+        "https://kenkoooo.com/atcoder/atcoder-api/v3/user/submissions?" +
+          new URLSearchParams({ user: handle, from_second: String(start) }),
+      );
+      if (!Array.isArray(rows)) throw Error();
+      const accepted = rows.filter(
+        (r) =>
+          r.result === "AC" &&
+          r.user_id === handle &&
+          Number.isSafeInteger(r.epoch_second) &&
+          r.epoch_second >= start &&
+          r.epoch_second * 1000 <= at,
+      );
+      if (
+        rows.some(
+          (x) => x.user_id !== handle || !Number.isSafeInteger(x.epoch_second),
+        )
+      )
+        throw Error();
+      return {
+        at,
+        window: rows.length,
+        limited: rows.length >= 500,
+        solved: new Set(accepted.map((x) => x.problem_id)).size,
+        days: dates(accepted.map((x) => x.epoch_second * 1000)),
+      };
+    }
+    const { status, result } = await get(
       "https://codeforces.com/api/user.status?" +
         new URLSearchParams({ handle, from: "1", count: "1000" }),
-      options,
     );
-    const { status, result } = await response.json();
-    if (!response.ok || status !== "OK" || !Array.isArray(result))
+    if (status !== "OK" || !Array.isArray(result)) throw Error();
+    const accepted = result.filter((x) => x.verdict === "OK");
+    if (accepted.some((x) => !Number.isSafeInteger(x.creationTimeSeconds)))
       throw Error();
     return {
-      at: Date.now(),
+      at,
       window: result.length,
       solved: new Set(
-        result
-          .filter((x) => x.verdict === "OK")
-          .map(
-            (x) =>
-              (x.problem.contestId ?? x.problem.name) + "-" + x.problem.index,
-          ),
+        accepted.map(
+          (x) =>
+            (x.problem.contestId ?? x.problem.name) + "-" + x.problem.index,
+        ),
       ).size,
+      days: dates(accepted.map((x) => x.creationTimeSeconds * 1000)),
     };
   } catch {
     throw new Validation(

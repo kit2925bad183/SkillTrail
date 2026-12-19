@@ -1,3 +1,4 @@
+import { learnerStreaks, recordPractice, setCheckIn } from "./streaks.mjs";
 import { destination } from "./platforms.mjs";
 import { catalog } from "./library.mjs";
 import { consent } from "./whatsapp.mjs";
@@ -466,7 +467,14 @@ function population(d, m) {
 }
 export function view(d, m) {
   assert(m?.active, "Your access has changed. Sign in again.");
-  const { account, inviteHash, starterHash, subscription, ...mine } = m;
+  const {
+    account,
+    inviteHash,
+    starterHash,
+    subscription,
+    practiceDays,
+    ...mine
+  } = m;
   const students = d.members.filter(
     (x) => student(x) && x.active && inClass(d, m, x),
   );
@@ -545,6 +553,9 @@ export function view(d, m) {
               sync,
             })),
         })),
+    streaks: student(m)
+      ? learnerStreaks(d, m, itemIndex.get(m.id) || [])
+      : undefined,
     study: studyView(d, m),
     studio: studioView(d, m, classes),
     label: collegeName,
@@ -577,13 +588,15 @@ export function view(d, m) {
             }))
           : [],
     directory: student(m) ? students.map(({ name, id }) => ({ name, id })) : [],
-    items: d.items.filter(
-      (i) =>
-        i.member === m.id ||
-        (teacher(m) &&
-          studentIds.has(i.member) &&
-          ["Project", "Account", "Achievement"].includes(i.kind)),
-    ),
+    items: d.items
+      .filter(
+        (i) =>
+          i.member === m.id ||
+          (teacher(m) &&
+            studentIds.has(i.member) &&
+            ["Project", "Account", "Achievement"].includes(i.kind)),
+      )
+      .map(({ practiceDays, ...item }) => item),
     inbox: d.inbox
       .filter(
         (i) =>
@@ -670,7 +683,11 @@ export function act(d, m, b) {
   const who = member(d, b.id),
     e = d.events.find((x) => x.id === b.id);
   let result = {};
-  if (op.startsWith("quiz")) return practice(d, m, b);
+  if (op.startsWith("quiz")) {
+    const r = practice(d, m, b);
+    if (learner && op === "quizAnswer") recordPractice(d, m, now);
+    return r;
+  }
   switch (op) {
     case "class": {
       assert(canCreateClass(m, text(b.department, 75), d));
@@ -844,6 +861,17 @@ export function act(d, m, b) {
         "Try the exercise again.",
       );
       (m.lessons ??= {})[b.id] ??= now;
+      recordPractice(d, m, now);
+      break;
+    }
+    case "practiceDay": {
+      const item = d.items.find(
+        (i) => i.member === m.id && i.id === b.id && i.kind === "Account",
+      );
+      assert(
+        learner && setCheckIn(item, b, now),
+        "Choose a recent day on your own linked check-in platform.",
+      );
       break;
     }
     case "platformOpen": {
@@ -860,6 +888,7 @@ export function act(d, m, b) {
     }
     case "study":
       study(d, m, b);
+      if (learner) recordPractice(d, m, now);
       return {};
     case "profile":
       Object.assign(m, {
@@ -949,6 +978,7 @@ export function act(d, m, b) {
       }
       if (!obj) d.items.push((obj = { id: id(), kind, member: m.id, at: now }));
       if (kind === "Account" && (obj.detail !== detail || obj.name !== name)) {
+        delete obj.practiceDays;
         delete obj.opens;
         delete obj.lastOpened;
         delete obj.sync;

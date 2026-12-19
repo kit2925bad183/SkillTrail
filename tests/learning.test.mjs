@@ -131,6 +131,11 @@ test("Student connection reports respect staff scopes and exclude student contac
 });
 test("Public snapshot adapters use restricted hosts, de-duplicate solves, and reject errors", async () => {
   const info = await snapshot("GitHub", "Sample", async (url, opts) => {
+    if (
+      url ===
+      "https://api.github.com/users/Sample/events/public?per_page=100&page=1"
+    )
+      return Response.json([]);
     assert.equal(url, "https://api.github.com/users/Sample");
     assert.equal(opts.redirect, "error");
     return Response.json({
@@ -141,7 +146,11 @@ test("Public snapshot adapters use restricted hosts, de-duplicate solves, and re
   });
   assert.equal(info.repositories, 7);
   assert(!info.email);
-  const a = { problem: { contestId: 1, index: "A" }, verdict: "OK" };
+  const a = {
+    problem: { contestId: 1, index: "A" },
+    verdict: "OK",
+    creationTimeSeconds: 1700000000,
+  };
   const cf = await snapshot("Codeforces", "example", async (url) => {
     assert.equal(new URL(url).host, "codeforces.com");
     return Response.json({

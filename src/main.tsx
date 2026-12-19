@@ -203,7 +203,11 @@ function App() {
       if (document.hidden || saving.current) return;
       let n = ++serial.current;
       try {
-        const v = await api("load", { rev: d.rev, actor: d.me.id });
+        const v = await api("load", {
+          rev: d.rev,
+          actor: d.me.id,
+          streakDay: d.streaks?.today,
+        });
         if (v.unchanged) {
           if (n === serial.current) E("");
           return;
@@ -224,7 +228,7 @@ function App() {
       }
     }, 12000);
     return () => clearInterval(poll);
-  }, [d?.me.id, d?.rev]);
+  }, [d?.me.id, d?.rev, d?.streaks?.today]);
   if (!ready || (!d && !cfg.role && !cfg.tour && error))
     return (
       <main className="bootStatus" role="status">
