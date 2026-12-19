@@ -11,7 +11,7 @@ Use this guide for the KIT site. You need access to the GitHub repository, your 
 1. In the [Supabase dashboard](https://supabase.com/dashboard), open the project dedicated to SkillTrail. Keep the existing project and its original encryption key if the campus already has live records. Local Windows records do not move to Supabase automatically.
 2. In **SQL Editor**, create a query. Review [db/supabase.sql](db/supabase.sql) and run it in the intended project. It creates the protected records table and restricts access. Check any existing table with this name before running the script.
 3. In **Authentication**, enable email authentication and email confirmation. Disable public sign-ups. SkillTrail uses invitations.
-4. In the email templates for **Invite user**, **Magic link** and **Reset password**, include the following line. The app expects a code that the user can type.
+4. In the email templates for **Invite user**, **Magic link** and **Reset password**, replace the confirmation button or link with the following line. The app expects a code that the user can type.
 
    ```html
    <p>Your SkillTrail verification code is <strong>{{ .Token }}</strong>.</p>

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowLeft,
   Mail,
@@ -120,8 +120,17 @@ export function Access({
     [msg, say] = useState(""),
     [error, warn] = useState(""),
     [wait, load] = useState(false),
+    [seconds, setSeconds] = useState(0),
     [mail, setMail] = useState(""),
     [initial, begin] = useState<Obj>({});
+  useEffect(() => {
+    if (!seconds) return;
+    const timer = window.setTimeout(
+      () => setSeconds((v) => Math.max(0, v - 1)),
+      1000,
+    );
+    return () => window.clearTimeout(timer);
+  }, [seconds]);
   const learner = ["Student", "Class Rep"].includes(cfg.role);
   const signin = mode === "Sign in",
     setup = mode === "Set up a college",
@@ -142,6 +151,9 @@ export function Access({
   const needsEmail = !!cfg.auth && !signin;
   const op = signin ? "login" : setup ? "setup" : join ? "join" : "reset";
   async function sendCode(form: HTMLFormElement) {
+    if (wait || seconds) return;
+    const email = form.elements.namedItem("email");
+    if (email instanceof HTMLInputElement && !email.reportValidity()) return;
     const fields = Object.fromEntries(new FormData(form));
     say("");
     warn("");
@@ -156,8 +168,16 @@ export function Access({
         invite: fields.invite,
         setupKey: cfg.setupKey,
       });
+      setSeconds(60);
+      const code = form.elements.namedItem("pin");
+      if (code instanceof HTMLInputElement) {
+        code.value = "";
+        code.focus();
+      }
       say(
-        "Check your college inbox for the verification code. Check spam if it doesn’t arrive.",
+        reset
+          ? "If the account exists, check your inbox and spam for the latest recovery code."
+          : "Request accepted. Enter the newest numeric code from your inbox or spam within 10 minutes. Leave this page open.",
       );
     } catch (e: any) {
       warn(e.message);
@@ -330,11 +350,17 @@ export function Access({
                 <button
                   type="button"
                   className="linebtn"
-                  disabled={wait}
+                  disabled={wait || seconds > 0}
                   onClick={(e) => sendCode(e.currentTarget.form!)}
                 >
                   <Mail size={17} />
-                  {wait ? "Sending…" : "Send email code"}
+                  {wait
+                    ? "Requesting…"
+                    : seconds
+                      ? "Request again in " + seconds + "s"
+                      : msg
+                        ? "Resend email code"
+                        : "Send email code"}
                 </button>
               )}
               {msg && (
@@ -346,6 +372,15 @@ export function Access({
                 <div className="alert" role="alert">
                   {error}
                 </div>
+              )}
+              {setup && cfg.auth && (
+                <details className="codeHelp">
+                  <summary>Already opened an invitation?</summary>A link can
+                  verify your email without completing college setup. Request a
+                  fresh code here. If the email only has a button, add{" "}
+                  <code>{"{{ .Token }}"}</code> to the Invite user and Magic
+                  Link templates in Supabase before trying again.
+                </details>
               )}
               {(reset || emailOn) && (
                 <Field
@@ -359,6 +394,13 @@ export function Access({
                       : "Saved recovery key"
                   }
                   name="pin"
+                  inputMode={cfg.auth ? "numeric" : undefined}
+                  pattern={cfg.auth ? "[0-9]{4,10}" : undefined}
+                  title={
+                    cfg.auth
+                      ? "Enter the numeric code from your latest email"
+                      : undefined
+                  }
                   optional={join && !cfg.auth && !initial.collect}
                   autoComplete="one-time-code"
                 />

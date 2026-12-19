@@ -253,3 +253,107 @@ test("Connection helper writes private settings only after a successful table ch
   );
   assert.equal(readFileSync(dest, "utf8"), settings);
 });
+
+test("An administrator with a verified Supabase identity can finish setup using a new code", async (t) => {
+  const email = "pending-admin@example.invalid";
+  const state = { campuses: [], accounts: [] };
+  const setupKey = "test-only-owner";
+  const auth = { url: "https://mock.supabase.co", key: "sb_publishable_test" };
+  const req = { headers: { cookie: "" } };
+  const res = {
+    getHeader: () => res.headers,
+    setHeader: (n, v) => (res.headers = v),
+  };
+  const run = (fields) =>
+    identify({
+      state,
+      ownerKey: setupKey,
+      auth,
+      req,
+      res,
+      sessions: new Map(),
+      b: { setupKey, email, ...fields },
+    });
+  const { mockSupabase } = await import("./mock-supabase.mjs");
+  const mock = mockSupabase(email);
+  const calls = [];
+  const oldEmail = process.env.OWNER_EMAIL;
+  process.env.OWNER_EMAIL = email;
+  t.after(() => {
+    if (oldEmail === undefined) delete process.env.OWNER_EMAIL;
+    else process.env.OWNER_EMAIL = oldEmail;
+  });
+  process.env.SUPABASE_SECRET_KEY = "sb_secret_offline_only";
+  t.mock.method(globalThis, "fetch", async (url, init = {}) => {
+    const path = new URL(url).pathname.split("/").pop();
+    calls.push(path);
+    if (path === "invite")
+      return Response.json(
+        { error_code: "email_exists", msg: "Already registered" },
+        { status: 422 },
+      );
+    if (path === "otp") {
+      assert.equal(JSON.parse(init.body).create_user, false);
+      return Response.json({});
+    }
+    if (path === "verify") assert.equal(JSON.parse(init.body).type, "email");
+    return mock(url, init);
+  });
+  await assert.rejects(
+    run({ op: "emailCode", flow: "setup", setupKey: "incorrect" }),
+  );
+  assert.equal(calls.length, 0);
+  assert.deepEqual(await run({ op: "emailCode", flow: "setup" }), {
+    sent: true,
+  });
+  assert.deepEqual(calls, ["invite", "otp"]);
+  assert.equal(state.campuses.length, 0);
+  await assert.rejects(run({ op: "emailCode", flow: "setup" }), /minute/);
+  assert.equal(calls.length, 2);
+  await run({
+    op: "setup",
+    name: "Campus Administrator",
+    password: "Offline example only",
+    pin: "123456",
+  });
+  assert.equal(state.campuses.length, 1);
+  assert.equal(state.owner, state.accounts[0].id);
+  await assert.rejects(
+    run({ op: "emailCode", flow: "setup" }),
+    /already set up/,
+  );
+});
+
+test("Restricted senders, invalid invitations and rate limits never silently fall back to login", async (t) => {
+  process.env.SUPABASE_SECRET_KEY = "sb_secret_offline_only";
+  const auth = { url: "https://mock.supabase.co", key: "sb_publishable_test" };
+  let reply,
+    calls = 0;
+  t.mock.method(globalThis, "fetch", async (url) => {
+    calls++;
+    assert.equal(new URL(url).pathname, "/auth/v1/invite");
+    return reply;
+  });
+  for (const [code, status, message] of [
+    ["email_address_not_authorized", 422, /custom SMTP/],
+    ["validation_failed", 422, /could not send/],
+    ["over_email_send_rate_limit", 429, /Too many email requests/],
+  ]) {
+    const { attempt, pending } = fixture(code + "@school.invalid");
+    reply = Response.json(
+      { error_code: code, msg: "private-provider-message" },
+      { status },
+    );
+    const before = calls;
+    await assert.rejects(
+      attempt(
+        { op: "emailCode", flow: "join", invite: pending.code },
+        { auth, req: { headers: {} }, res: { getHeader() {}, setHeader() {} } },
+      ),
+      (e) =>
+        message.test(e.message) &&
+        !e.message.includes("private-provider-message"),
+    );
+    assert.equal(calls, before + 1);
+  }
+});

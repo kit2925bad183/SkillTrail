@@ -731,3 +731,16 @@ img.plogo {
     background-size: cover;
   }
 }
+
+.login .codeHelp {
+  font-size: 0.875rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.login .codeHelp summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+.login .codeHelp[open] summary {
+  margin-bottom: 0.4rem;
+}

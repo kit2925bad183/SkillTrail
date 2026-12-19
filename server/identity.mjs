@@ -60,6 +60,35 @@ function findInvite(state, address, raw, role) {
   }
   return {};
 }
+// A pending SkillTrail member might already have verified an earlier
+// Supabase invitation. Only an explicit duplicate can use the existing-user
+// path. Other validation failures (including mail restrictions) must surface.
+function alreadyRegistered(error) {
+  return (
+    ["email_exists", "user_already_exists"].includes(error?.code) ||
+    (!error?.code &&
+      error?.status === 422 &&
+      /^A user with this email address has already been registered[.]?$/i.test(
+        error.message || "",
+      ))
+  );
+}
+
+function emailFailure(error) {
+  if (
+    error.status === 429 ||
+    ["over_email_send_rate_limit", "over_request_rate_limit"].includes(
+      error.code,
+    )
+  )
+    return "Too many email requests. Check the newest message first. If no code arrives, wait for the sending limit to reset before trying again.";
+  if (error.code === "email_address_not_authorized")
+    return "Supabase cannot send to this address with the current email settings. The administrator must configure a custom SMTP sender in Supabase Auth.";
+  if (error.code === "otp_disabled" || error.code === "email_provider_disabled")
+    return "Email verification is disabled. Ask the administrator to enable email sign-in in Supabase Auth.";
+  return "Supabase could not send a code. Ask the administrator to check Supabase Auth logs and the email sender.";
+}
+
 async function challenge(
   local,
   client,
@@ -118,13 +147,7 @@ async function challenge(
       let result;
       if (type === "invite") {
         result = await ssr.sendInvite(config.url, address);
-        if (
-          ["email_exists", "user_already_exists"].includes(
-            result.error?.code,
-          ) ||
-          result.error?.status === 422
-        )
-          type = "email";
+        if (alreadyRegistered(result.error)) type = "email";
       }
       if (type === "email")
         result = await client.auth.signInWithOtp({
@@ -133,10 +156,7 @@ async function challenge(
         });
       if (type === "recovery")
         result = await client.auth.resetPasswordForEmail(address);
-      assert(
-        !result.error,
-        "Supabase could not send a code. Check the server key, templates, limits and SMTP.",
-      );
+      if (result.error) assert(false, emailFailure(result.error));
       const row = {
         type,
         tries: 0,
@@ -163,7 +183,7 @@ async function challenge(
   const pending = db ? saved?.value : codes.get(identifier);
   assert(
     pending && pending.until > Date.now() && ++pending.tries <= 5,
-    "Request a new email code on this server first.",
+    "Use Send email code to request a fresh code. Enter it here within 10 minutes.",
   );
   if (db) await db.save(codeKey, pending, saved.revision);
   const { data, error } = await client.auth.verifyOtp({
@@ -173,7 +193,7 @@ async function challenge(
   });
   assert(
     !error && data?.user?.email === address && data.user.email_confirmed_at,
-    "The email code was invalid or expired.",
+    "The code is invalid, expired or already used. Enter the latest numeric code or request a fresh one.",
   );
   codes.delete(identifier);
   return data.user;
