@@ -169,6 +169,17 @@ export function Platforms({ mini = false }: { mini?: boolean }) {
     </Card>
   );
 }
+import { portalPath } from "../server/links.mjs";
+const descriptions: Record<string, string> = {
+  Student: "Learn, join events, link profiles and check personal progress.",
+  "Class Rep": "View class participation, announcements and your own learning.",
+  Teacher: "Manage assigned classes, enrol students and review submissions.",
+  HoD: "Manage teachers, classes and reports in your department.",
+  Dean: "Review the college and invite department heads and teachers.",
+  Principal: "Review college reports and invite deans and department heads.",
+  Administrator:
+    "Manage college access and records. Only the original owner sees this directory.",
+};
 export function RoleLinks() {
   const { d, note } = useApp();
   if (d.tour)
@@ -200,57 +211,92 @@ export function RoleLinks() {
     <>
       <Title
         title="Sign-in links"
-        sub="Share each link only with its assigned group. Sign-in still requires the matching role."
+        sub="Only the original administrator can see this directory."
       />
-      <div className="grid">
+      <section className="libBanner roleGuide">
+        <div>
+          <span className="libKicker">KIT Coimbatore · Private directory</span>
+          <h2>One link for each role</h2>
+          <p>
+            Create the account in People first. Share only its role link. Send
+            each invitation code privately and give any temporary password
+            separately.
+          </p>
+        </div>
+      </section>
+      <div className="portalGrid">
         {roles.map((role, i) => {
-          const url =
-            location.origin +
-            (role === "Student"
-              ? "/student.platform"
-              : "/s/" + d.roleLinks[role]);
+          const url = location.origin + portalPath(role, d.roleLinks);
+          const student = ["Student", "Class Rep"].includes(role);
+          const message = [
+            "KIT SkillTrail · " + role + " sign-in",
+            url,
+            student
+              ? "If you received a register number and temporary password, sign in with those first. Otherwise choose Activate account."
+              : "For a new account, select Activate account and use your assigned email.",
+            "Use your private invitation and follow the verification steps. For future visits, open this link and sign in with your personal password. Never share your verification code.",
+          ].join("\n");
+          async function copy(value: string, what: string) {
+            try {
+              await navigator.clipboard.writeText(value);
+              note(role + " " + what + " copied");
+            } catch {
+              note("Select the link and copy it manually.");
+            }
+          }
           return (
-            <Card key={role}>
-              <div className="stack">
-                <div className="row">
-                  <Avatar i={i} name={role} />
-                  <h2>{role}</h2>
-                </div>
-                <input
-                  aria-label={role + " sign-in link"}
-                  value={url}
-                  readOnly
-                  onFocus={(e) => e.target.select()}
-                />
-                <div className="between">
-                  <a
-                    className="text"
-                    target="_blank"
-                    rel="noreferrer"
-                    href={url}
-                  >
-                    Open page <ExternalLink size={15} />
-                  </a>
-                  <button
-                    className="linebtn"
-                    onClick={async () => {
-                      try {
-                        await navigator.clipboard.writeText(url);
-                        note(role + " link copied");
-                      } catch {
-                        note("Select the link to copy it manually.");
-                      }
-                    }}
-                  >
-                    <Copy size={16} />
-                    Copy link
-                  </button>
-                </div>
+            <Card key={role} cls="portalCard">
+              <div data-role={role} className="portalHead">
+                <Avatar i={i} name={role} />
+                <h2>{role}</h2>
+                <a
+                  href={url}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={"Open " + role + " portal"}
+                >
+                  Open <ExternalLink size={14} />
+                </a>
+              </div>
+              <p>{descriptions[role]}</p>
+              <input
+                readOnly
+                aria-label={role + " sign-in link"}
+                value={url}
+                onFocus={(e) => e.target.select()}
+              />
+              <div className="between">
+                <button
+                  className="linebtn"
+                  aria-label={"Copy " + role + " link"}
+                  onClick={() => copy(url, "link")}
+                >
+                  <Copy size={15} />
+                  Copy link
+                </button>
+                <button
+                  className="text"
+                  aria-label={"Copy " + role + " instructions"}
+                  onClick={() => copy(message, "instructions")}
+                >
+                  Copy instructions
+                </button>
               </div>
             </Card>
           );
         })}
       </div>
+      <Card title="Before sharing">
+        <p>
+          Save the administrator link for future sign-ins. Keep the owner setup
+          address private. The links above identify the portal, and each user
+          must sign in with a matching account.
+        </p>
+        <p>
+          To test as someone else, use a separate browser profile. Tabs in the
+          same browser profile share a session.
+        </p>
+      </Card>
     </>
   );
 }

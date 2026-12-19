@@ -67,6 +67,7 @@ function App() {
   const [cfg, setCfg] = useState<Obj>({ setupKey: secret, invite }),
     [d, set] = useState<Model | null>(null),
     [ready, loaded] = useState(false),
+    [attempt, retry] = useState(0),
     [step, enter] = useState(!!invite),
     [page, P] = useState("Overview"),
     [id, I] = useState(""),
@@ -110,7 +111,7 @@ function App() {
       history.replaceState({}, "", "/s/" + r.data.roleLinks.Administrator);
     enter(true);
     setCfg((c) => ({ ...c, invite: "", setup: false }));
-    go("Overview");
+    go(initialHash === "Inbox" ? "Inbox" : "Overview");
     if (r.recovery) open("Save your recovery key", { key: r.recovery });
   }
   async function exit(expired = false) {
@@ -156,8 +157,12 @@ function App() {
     }
   }
   useEffect(() => {
+    let active = true;
+    E("");
+    loaded(false);
     api("config", { setupKey: secret })
       .then(async (cfg) => {
+        if (!active) return;
         setCfg((c) => ({ ...c, ...cfg }));
         if (cfg.signedIn && cfg.role === "Administrator" && secret) {
           const r = await api("load", { setupKey: secret });
@@ -182,9 +187,16 @@ function App() {
           }
         }
       })
-      .catch((e) => E(e.message))
-      .finally(() => loaded(true));
-  }, []);
+      .catch((e) => {
+        if (active) E(e.message);
+      })
+      .finally(() => {
+        if (active) loaded(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [attempt]);
   useEffect(() => {
     if (!d) return;
     const poll = setInterval(async () => {
@@ -219,7 +231,7 @@ function App() {
         <img alt="" width={48} src="/brand/trail.svg" />
         <strong>{error || "Checking your session…"}</strong>
         {error && (
-          <button className="primary" onClick={() => location.reload()}>
+          <button className="primary" onClick={() => retry((v) => v + 1)}>
             Try again
           </button>
         )}

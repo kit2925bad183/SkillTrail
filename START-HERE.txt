@@ -1,5 +1,8 @@
-SKILLTRAIL 3.4.0  |  KIT COIMBATORE
+SKILLTRAIL 3.4.1  |  KIT COIMBATORE
 KALAIGNARKARUNANIDHI INSTITUTE OF TECHNOLOGY - CBE
+
+For a GitHub deployment, read DEPLOY.md before first setup.
+For local use from source, install Node 24 and run npm ci and npm run build.
 
 For the private 62-student class, also read AIDS-A-START.txt.
 

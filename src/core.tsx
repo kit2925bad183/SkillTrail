@@ -359,7 +359,7 @@ export async function api(op: string, v: Obj = {}): Promise<Obj> {
       op,
       tourPath: location.pathname,
       portal: location.pathname.startsWith("/s/")
-        ? location.pathname.slice(3)
+        ? location.pathname.slice(3).replace(/\/$/, "")
         : "",
     }),
   });

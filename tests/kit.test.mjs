@@ -172,7 +172,14 @@ test("30-minute alert goes once to enrolled learners and both teachers. Opt-out,
     notices.find((n) => n.member === mentor.id).body,
     /remind your students/i,
   );
+  const directory = portals(d);
   const jobs = claim(d, now + 1500);
+  assert.equal(jobs.find((x) => x.m === s).inbox, "/student.platform#Inbox");
+  assert.equal(
+    jobs.find((x) => x.m === teacher).inbox,
+    "/s/" + directory.Teacher + "#Inbox",
+  );
+  assert(!jobs.some((x) => x.inbox.includes(directory.Administrator)));
   assert.deepEqual(
     jobs.filter((x) => x.m.id === s.id).map((x) => x.j.channel),
     ["email", "sms"],

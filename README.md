@@ -1,4 +1,8 @@
-# SkillTrail 3.4.0 · KIT Coimbatore
+# SkillTrail 3.4.1 · KIT Coimbatore
+
+**[Deploy from GitHub and open the seven sign-in pages](DEPLOY.md)**
+
+Open the production homepage for students. The original owner can copy each private role link from **Sign-in links** after [first administrator setup](DEPLOY.md#first-administrator-sign-in). The [role table](DEPLOY.md#share-the-seven-role-links) explains who receives each address.
 
 ## Run the source
 
@@ -12,7 +16,7 @@ The isolated tour runs on http://127.0.0.1:4179/ with fictional learners. Stop i
 
 ## Deploy with GitHub and Vercel
 
-Import the root into Vercel. Use Vite, Node 24, npm ci, npm run build, and dist. Follow VERCEL-SETUP.txt before the first live sign-in. Set OWNER_EMAIL to the administrator address and GMAIL_ADDRESS to the desired sender. Configure Supabase Auth independently. Use separate staging and live databases. A route at /api handles all authenticated operations. The role directory belongs to the original administrator only.
+Import the root into Vercel. Use Vite, Node 24, npm ci, npm run build, and dist. Follow [the deployment guide](DEPLOY.md) before the first live sign-in. Set OWNER_EMAIL to the administrator address and GMAIL_ADDRESS to the desired sender. Configure Supabase Auth independently. Use separate staging and live databases. A route at /api handles all authenticated operations. The role directory belongs to the original administrator only.
 
 The repository contains no production credentials, owner email, private class file or real student records. Keep those files and any exports outside this checkout. The Windows portable edition is distributed separately.
 

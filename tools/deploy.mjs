@@ -11,10 +11,8 @@ const requirements = [
   "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
   "SUPABASE_SECRET_KEY",
   "DATA_ENCRYPTION_KEY",
-  "PUBLIC_ORIGIN",
   "SKILLTRAIL_SETUP_KEY",
   "CRON_SECRET",
-  "DISABLE_DEMO",
 ];
 export function missingSettings(raw) {
   const keys = new Set(raw.split(/[^A-Za-z0-9_]+/));

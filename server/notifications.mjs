@@ -1,4 +1,5 @@
 import { member, quiet } from "./campus.mjs";
+import { portalPath } from "./links.mjs";
 import { scopes } from "./kit.mjs";
 const env = process.env;
 export function channels() {
@@ -56,13 +57,17 @@ export function claim(d, t = Date.now()) {
     j.attempt++;
     j.status = "sending";
     j.lease = t + 180000;
-    jobs.push({ j, m, n });
+    const inbox =
+      m.role === "Student" || d.portals?.[m.role]
+        ? portalPath(m.role, d.portals) + "#Inbox"
+        : "";
+    jobs.push({ j, m, n, inbox });
     if (jobs.length >= 200) break;
   }
   return jobs;
 }
 let transporter;
-async function dispatch({ j, m, n }) {
+async function dispatch({ j, m, n, inbox }) {
   const body = n.automatic
     ? n.body
     : "You have a new " +
@@ -100,7 +105,15 @@ async function dispatch({ j, m, n }) {
         from: env.MAIL_FROM,
         to: m.email,
         subject: "SkillTrail · " + (n.automatic ? n.title : n.kind),
-        text: body,
+        text:
+          inbox && env.PUBLIC_ORIGIN
+            ? body +
+              "\n\nOpen your " +
+              m.role +
+              " inbox\n" +
+              env.PUBLIC_ORIGIN +
+              inbox
+            : body,
         messageId: "<" + j.id + "@skilltrail.local>",
       });
       if (!info.accepted?.length) throw Error("mail");
@@ -112,7 +125,11 @@ async function dispatch({ j, m, n }) {
       );
       await push.sendNotification(
         m.subscription,
-        JSON.stringify({ tag: j.notice, title: "SkillTrail · " + n.kind }),
+        JSON.stringify({
+          tag: j.notice,
+          title: "SkillTrail · " + n.kind,
+          inbox,
+        }),
         { TTL: 1200, timeout: 7500 },
       );
     }

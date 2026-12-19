@@ -77,7 +77,7 @@ test("Single KIT setup, account isolation, private role links, session revocatio
 
   assert.equal((await outsider("config")).ownerEmail, undefined);
   assert.equal(
-    (await outsider("config", { setupKey: "bad" })).ownerEmail,
+    (await outsider("config", { setupKey: "bad" }, true)).ownerEmail,
     undefined,
   );
   assert.equal(
@@ -94,6 +94,25 @@ test("Single KIT setup, account isolation, private role links, session revocatio
   assert.equal((await client("Administrator")("config")).ownerEmail, undefined);
   assert.equal(Object.keys(links).length, 7);
   assert.equal(new Set(Object.values(links)).size, 7);
+  for (const [role, token] of Object.entries(links)) {
+    const c = await outsider("config", { portal: token });
+    assert.equal(c.role, role);
+    assert.equal(c.signedIn, false);
+    assert(!c.roleLinks && !c.ownerEmail && !c.setup);
+    assert(!Object.values(links).some((k) => JSON.stringify(c).includes(k)));
+    if (role !== "Administrator") {
+      const otherPortal = await owner("config", { portal: token });
+      assert(!otherPortal.signedIn);
+      const response = await owner("load", {
+        portal: token,
+        actor: ownerSetup.data.me.id,
+        rev: (await owner("load")).data.rev,
+      });
+      assert.equal(response.expired, true);
+      assert(!response.data);
+    }
+  }
+  assert.equal((await outsider("config", { portal: "" })).role, "Student");
   assert.equal((await outsider("config")).demo, false);
   await outsider("login", { email: setup.email, password }, true);
   await outsider("config", { portal: "invalid" }, true);
@@ -184,6 +203,9 @@ test("Single KIT setup, account isolation, private role links, session revocatio
         email,
         classId,
       });
+      assert(!created.data.roleLinks);
+      assert.equal(created.invites[0].signInPath, "/student.platform");
+      assert(!JSON.stringify(created).includes(links.Administrator));
       await send("join", { email, password, invite: created.invites[0].code });
       await send("logout");
     }),

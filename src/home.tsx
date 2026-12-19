@@ -410,6 +410,12 @@ export function Home() {
       >
         {ad ? (
           <>
+            {d.roleLinks && !d.demo && (
+              <button className="linebtn" onClick={() => go("Sign-in links")}>
+                <Shield size={16} />
+                Sign-in links
+              </button>
+            )}
             <button className="linebtn" onClick={() => open("Class")}>
               <Plus />
               Create class

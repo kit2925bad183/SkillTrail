@@ -62,8 +62,14 @@ test("Hosted KIT setup, role links, cookies and cron survive a fresh function in
     );
   });
   const server = createServer();
-  let handler = (await import("../server.mjs?cold=1")).handler;
-  server.on("request", (req, res) => {
+  let handler = (await import("../api/index.js")).default;
+  server.on("request", async (req, res) => {
+    // The hosted function may get parsed JSON instead of a request stream.
+    if (req.method === "POST") {
+      let content = "";
+      for await (const chunk of req) content += chunk;
+      req.body = JSON.parse(content);
+    }
     req.headers.host = "kit.example.invalid";
     return handler(req, res);
   });

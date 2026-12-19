@@ -1,4 +1,4 @@
-SKILLTRAIL 3.4.0  |  HOSTING KIT ON VERCEL
+SKILLTRAIL 3.4.1  |  HOSTING KIT ON VERCEL
 
 This source package is ready for a deployment trial. No site, cloud table,
 sender account or live users were created as part of packaging.
@@ -15,19 +15,11 @@ Do not upload the local data directory, temporary passwords, active
 invitations or private credentials. Existing local data is not migrated.
 
 2. SOURCE
-Extract SkillTrail-KIT-Vercel.zip and use SkillTrail as your project
-root. The root must contain package.json, vercel.json, api, server,
-vendor, utils, public and src. Use a private repository. Include vendor
-and the JSON banks under server/questions. Keep .env* private.
-For a Git deployment, import the private project in Vercel. For the
-Windows CLI route, install Node.js 24 with npm. Run DEPLOY-VERCEL.cmd
-in the extracted Vercel package. The helper tests the project, signs you
-in if needed, and links a Vercel project. Choose your own account and
-the correct project. Decline pulling environment files into the source.
-If any Production settings are missing, enter them privately in the
-project dashboard as shown below. Run the helper again to deploy.
-Confirm its target and type DEPLOY when ready. This helper checks variable
-names only. Test the live values with a private account after deploying.
+Follow DEPLOY.md in the repository for the full GitHub walkthrough.
+Import kit2925bad183/SkillTrail in https://vercel.com/new from branch main.
+Use the root directory containing package.json, api, server, src and
+vercel.json. Keep real records and all credentials out of the repository.
+The optional CLI route uses DEPLOY-VERCEL.cmd from a clean source checkout.
 
 Use Vite, Node 24, npm ci, npm run build
 and dist. This is a server-backed application. Uploading dist alone
@@ -42,7 +34,7 @@ NEXT_PUBLIC_SUPABASE_URL             your Supabase project URL
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY public value from the same project
 SUPABASE_SECRET_KEY                  server secret for that project
 DATA_ENCRYPTION_KEY                  private stable 64-digit hex key
-PUBLIC_ORIGIN                        https://your-domain without trailing slash
+PUBLIC_ORIGIN                        optional HTTPS domain override without a path
 SKILLTRAIL_SETUP_KEY                 private random setup token
 CRON_SECRET                          different private random scheduler token
 DISABLE_DEMO                         yes
@@ -63,6 +55,10 @@ key on a live database. Configure app senders using ALERTS.txt. Staff
 invitations use the app sender and PUBLIC_ORIGIN. Account codes use the
 separately configured Supabase Auth sender.
 Set the Supabase Auth site URL to your production origin and redeploy.
+
+When PUBLIC_ORIGIN is omitted, Vercel supplies the production domain
+through VERCEL_PROJECT_PRODUCTION_URL. Verify the main domain after launch.
+If automatic detection is unavailable, set PUBLIC_ORIGIN and redeploy.
 
 4. OPEN THE FIRST ADMIN PORTAL
 Use your production origin followed by /#owner= and your private setup

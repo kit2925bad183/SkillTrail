@@ -330,26 +330,31 @@ export function ManagementDialog({ kind, x }: { kind: string; x: Obj }) {
             <strong>
               {r.name} · {r.email || r.roll} · {r.role}
             </strong>
-            {d.roleLinks?.[r.role] && (
-              <button
-                className="text"
-                onClick={async () => {
-                  try {
-                    await navigator.clipboard.writeText(
-                      location.origin +
-                        (r.role === "Student"
-                          ? "/student.platform"
-                          : "/s/" + d.roleLinks[r.role]),
-                    );
-                    put("Sign-in link copied");
-                  } catch {
-                    put("Copy the link from Sign-in links.");
-                  }
-                }}
-              >
-                <Copy size={15} />
-                Copy sign-in link
-              </button>
+            {r.signInPath && (
+              <div className="invitePath">
+                <input
+                  aria-label={r.role + " portal address"}
+                  readOnly
+                  value={location.origin + r.signInPath}
+                  onFocus={(e) => e.target.select()}
+                />
+                <button
+                  className="text"
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(
+                        location.origin + r.signInPath,
+                      );
+                      put(r.role + " sign-in link copied");
+                    } catch {
+                      put("Select the address and copy it manually.");
+                    }
+                  }}
+                >
+                  <Copy size={15} />
+                  Copy sign-in link
+                </button>
+              </div>
             )}
             <code>{r.code}</code>
             <button
@@ -373,13 +378,21 @@ export function ManagementDialog({ kind, x }: { kind: string; x: Obj }) {
           className="linebtn"
           onClick={() =>
             csv("Private-invitations", [
-              ["Name", "Register number", "Email", "Role", "Invitation"],
+              [
+                "Name",
+                "Register number",
+                "Email",
+                "Role",
+                "Invitation",
+                "Sign-in link",
+              ],
               ...x.list.map((i: Obj) => [
                 i.name,
                 i.roll,
                 i.email,
                 i.role,
                 i.code,
+                i.signInPath ? location.origin + i.signInPath : "",
               ]),
             ])
           }

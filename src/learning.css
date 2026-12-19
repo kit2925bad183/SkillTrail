@@ -406,3 +406,78 @@
     translate: 0 0;
   }
 }
+.portalGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 350px), 1fr));
+  gap: var(--gap);
+}
+.roleGuide p {
+  max-width: 78ch;
+}
+.portalCard {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.portalHead,
+.portalHead a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.portalHead a {
+  gap: 6px;
+  margin-left: auto;
+  font-weight: bold;
+  font-size: 14px;
+  color: var(--teal);
+}
+.portalCard .portalHead h2 {
+  margin: 0;
+}
+.portalCard p {
+  color: var(--mute);
+  font-size: 15px;
+  flex: 1;
+}
+.portalCard input,
+.invitePath input {
+  width: 100%;
+  background: var(--back);
+  font-size: 14px;
+}
+.portalCard .between,
+.invitePath {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.invitePath {
+  margin: 10px 0;
+}
+.invitePath input {
+  flex: 1 1 205px;
+}
+.portalCard .between button {
+  font-size: 14px;
+}
+.portalHead .avatar {
+  background: var(--role);
+  color: white;
+}
+@media (max-width: 420px) {
+  .portalCard .between {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .portalCard .between button {
+    justify-content: center;
+  }
+  .portalHead {
+    gap: 8px;
+  }
+  .portalCard .portalHead h2 {
+    font-size: 17px;
+  }
+}

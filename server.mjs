@@ -1,4 +1,5 @@
 import { configureSender, defaultOwnerEmail } from "./server/sender.mjs";
+import { portalPath, activationPath } from "./server/links.mjs";
 import { sampleCampus } from "./server/sample.mjs";
 import { unpackClass } from "./server/privacy.mjs";
 import { portals, roleFor, collegeName, grants } from "./server/kit.mjs";
@@ -174,7 +175,16 @@ async function handle(req, res, b, refreshed) {
     return { expired: true };
   const owner = b.setupKey === ownerKey;
   if (op === "config") {
+    if (b.setupKey)
+      assert(
+        owner,
+        "This private setup link is invalid. Reopen the correct owner link.",
+      );
     const d = (await db.get("campus"))?.value.campuses[0];
+    if (b.portal && !d)
+      throw new Validation(
+        "The institution is not set up yet. Contact the administrator.",
+      );
     const role = owner
       ? "Administrator"
       : b.portal && d
@@ -255,6 +265,9 @@ async function handle(req, res, b, refreshed) {
     op === "load" &&
     !s.demo &&
     b.actor === s.member &&
+    (s.role === "Student"
+      ? !b.portal
+      : s.portalDigest && s.portalDigest === hash(b.portal || "")) &&
     Number.isSafeInteger(b.rev) &&
     b.rev > 0
   ) {
@@ -302,6 +315,8 @@ async function handle(req, res, b, refreshed) {
     if (b.op === "reset") account.generation = key();
     s.generation = account.generation;
     s.role = b.portalRole;
+    if (s.role !== "Student")
+      s.portalDigest = hash(portals(state.campuses[0])[s.role]);
     s.member =
       current ||
       fmt(state.campuses, s).find((x) => x.role === b.portalRole)?.id;
@@ -339,6 +354,12 @@ async function handle(req, res, b, refreshed) {
     }
     if (
       !login &&
+      (owner ? "Administrator" : roleFor(state.campuses[0], b.portal)) !==
+        s.role
+    )
+      return { expired: true };
+    if (
+      !login &&
       op === "load" &&
       b.rev !== undefined &&
       b.rev === snap.revision &&
@@ -346,13 +367,6 @@ async function handle(req, res, b, refreshed) {
     )
       return { unchanged: true };
   }
-  if (
-    !login &&
-    !s.demo &&
-    !owner &&
-    roleFor(state.campuses[0], b.portal) !== s.role
-  )
-    return { expired: true };
   if (op === "switch") {
     assert(
       s.demo ||
@@ -508,17 +522,17 @@ async function handle(req, res, b, refreshed) {
   delete result.removal;
   if (removal && !s.demo) detachAccount(state, removal, originalOwner);
   if (JSON.stringify(d) !== before) await persist();
+  if (!s.demo && result.invites) {
+    const keys = portals(d);
+    for (const recipient of result.invites) {
+      recipient.signInPath = portalPath(recipient.role, keys);
+    }
+  }
   if (op === "invite" && b.sendEmail) {
     const recipient = result.invites[0];
     try {
       const { mailer } = (await import("./vendor/delivery.cjs")).default;
-      const url =
-        env.PUBLIC_ORIGIN +
-        (recipient.role === "Student"
-          ? "/student.platform"
-          : "/s/" + portals(d)[recipient.role]) +
-        "#join=" +
-        recipient.code;
+      const url = env.PUBLIC_ORIGIN + activationPath(recipient, portals(d));
       const delivered = await mailer.createTransport(env.SMTP_URL).sendMail({
         from: env.MAIL_FROM,
         to: { address: recipient.email, name: "" },
@@ -657,12 +671,17 @@ export async function handler(req, res) {
   );
   res.setHeader("Cache-Control", "no-store");
   try {
-    const allowed = [
-      origin,
-      "http://localhost:" + port,
-      ...(env.PUBLIC_ORIGIN ? [env.PUBLIC_ORIGIN] : []),
-    ];
-    assert(allowed.some((x) => new URL(x).host === req.headers.host));
+    const allowed = hosted
+      ? [env.PUBLIC_ORIGIN]
+      : [
+          origin,
+          "http://localhost:" + port,
+          ...(env.PUBLIC_ORIGIN ? [env.PUBLIC_ORIGIN] : []),
+        ];
+    assert(
+      allowed.some((x) => new URL(x).host === req.headers.host),
+      "Open the main SkillTrail domain configured by your administrator.",
+    );
     const path = new URL(req.url, origin).pathname;
     if (
       hosted &&
