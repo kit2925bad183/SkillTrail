@@ -1,0 +1,32 @@
+# One free pilot service. Accounts and encrypted records live in Supabase.
+# Enter the four prompts in Render. Keep actual values out of this file.
+services:
+  - type: web
+    name: skilltrail-kit
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    autoDeployTrigger: "off"
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: SKILLTRAIL_DB
+        value: supabase
+      - key: DISABLE_DEMO
+        value: "yes"
+      - key: OWNER_EMAIL
+        sync: false
+      - key: NEXT_PUBLIC_SUPABASE_URL
+        sync: false
+      - key: NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: SUPABASE_SECRET_KEY
+        sync: false
+      - key: DATA_ENCRYPTION_KEY
+        generateValue: true
+      - key: SKILLTRAIL_SETUP_KEY
+        generateValue: true
+      - key: CRON_SECRET
+        generateValue: true

@@ -1,4 +1,6 @@
-# Publish SkillTrail from GitHub
+# Publish SkillTrail from GitHub with Vercel
+
+For a Render deployment, use the [Render guide](RENDER.md). Both hosts use the same [seven role links](#share-the-seven-role-links) workflow.
 
 Use this guide for the KIT site. You need access to the GitHub repository, your Vercel account and the Supabase project for SkillTrail. You can do the import on the Vercel website. Do not upload a Windows ZIP, a student list or a private settings file to GitHub.
 
@@ -57,13 +59,8 @@ You can use `SMTP_URL` and `MAIL_FROM` instead of the Gmail settings. Read [ALER
 
 ## First administrator sign-in
 
-1. On your own device, append `/#owner=` and the **value** of `SKILLTRAIL_SETUP_KEY` to the production domain. The following example uses placeholders.
-
-   ```text
-   https://YOUR-DOMAIN/#owner=YOUR-PRIVATE-SETUP-KEY
-   ```
-
-2. Open that address privately. Click the SkillTrail logo and choose **Set up a college**. Verify the owner email with the code from Supabase, choose a personal SkillTrail password and complete setup. If KIT is already registered, choose **Sign in** with the original account.
+1. Open your production domain with `/setup` at the end. Copy the **value** of `SKILLTRAIL_SETUP_KEY` from your private hosting settings into the masked **Setup key** field and select **Continue**. Keep the key out of URLs and screenshots.
+2. On **Set up a college**, verify the owner email with the code from Supabase, choose a personal SkillTrail password and complete setup. If KIT is already registered, choose **Sign in** with the original account.
 3. Open **Sign-in links** on the administrator dashboard. Save the **Administrator** address for future use. Only the original administrator sees the complete directory. Do not share the owner setup address.
 4. Create the **AIDS** department. Invite two different teachers and assign them to **AIDS-A** as **Class adviser** and **Mentor**. Use **People** for single invitations or **Bulk import** for students in that class. Use the [class setup notes](AIDS-A-START.txt) for a privately supplied KIT class file.
 

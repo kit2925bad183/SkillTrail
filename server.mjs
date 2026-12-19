@@ -25,6 +25,7 @@ import {
   Validation,
 } from "./server/campus.mjs";
 import { storage } from "./server/storage.mjs";
+import { hostingSettings } from "./server/hosting.mjs";
 import { channels, claim, sendBatch } from "./server/notifications.mjs";
 const root = dirname(fileURLToPath(import.meta.url));
 if (existsSync(join(root, ".env"))) process.loadEnvFile(join(root, ".env"));
@@ -32,6 +33,18 @@ const env = process.env;
 if (existsSync(join(root, ".env.local")))
   process.loadEnvFile(join(root, ".env.local"));
 env.OWNER_EMAIL = env.OWNER_EMAIL?.trim().toLowerCase() || defaultOwnerEmail;
+const renderHost = env.RENDER === "true";
+const serverless = !!env.VERCEL;
+const hosted = serverless || renderHost;
+if (renderHost) {
+  if (serverless) throw Error("Use the Render runtime without VERCEL.");
+  const checked = hostingSettings(env);
+  if (checked.invalid.length)
+    throw Error(
+      "Review these Render environment settings: " + checked.invalid.join(", "),
+    );
+  env.PUBLIC_ORIGIN = checked.origin;
+}
 configureSender(env, env.SKILLTRAIL_DATA || join(root, "data"));
 const selected =
   env.SKILLTRAIL_DB ||
@@ -56,7 +69,7 @@ if (
     !auth.key?.startsWith("sb_publishable_"))
 )
   throw Error("Check the Supabase project URL and publishable key in .env.");
-const hosted = !!env.VERCEL;
+
 if (
   hosted &&
   (!auth ||
@@ -179,7 +192,7 @@ async function handle(req, res, b, refreshed) {
     if (b.setupKey)
       assert(
         owner,
-        "This private setup link is invalid. Reopen the correct owner link.",
+        "Invalid setup key. Check SKILLTRAIL_SETUP_KEY in your hosting settings or reopen the local owner link.",
       );
     const d = (await db.get("campus"))?.value.campuses[0];
     if (b.portal && !d)
@@ -687,6 +700,15 @@ export async function handler(req, res) {
   );
   res.setHeader("Cache-Control", "no-store");
   try {
+    if (
+      renderHost &&
+      req.url === "/healthz" &&
+      ["GET", "HEAD"].includes(req.method)
+    ) {
+      res.setHeader("Content-Type", "text/plain; charset=utf-8");
+      res.end("ok");
+      return;
+    }
     const allowed = hosted
       ? [env.PUBLIC_ORIGIN]
       : [
@@ -701,6 +723,7 @@ export async function handler(req, res) {
     const path = new URL(req.url, origin).pathname;
     if (
       hosted &&
+      path === "/api" &&
       req.method === "GET" &&
       req.headers.authorization === "Bearer " + env.CRON_SECRET &&
       env.CRON_SECRET?.length >= 20
@@ -709,17 +732,18 @@ export async function handler(req, res) {
       res.end("ok");
       return;
     }
-    if (path === "/api" || hosted) {
+    if (path === "/api" || serverless) {
       res.setHeader("Content-Type", "application/json; charset=utf-8");
       assert(
         req.method === "POST" &&
           req.headers["x-skilltrail"] === "web" &&
           (!req.headers.origin ||
             allowed.includes(req.headers.origin) ||
-            (env.DEV === "yes" &&
+            (!hosted &&
+              env.DEV === "yes" &&
               req.headers.origin === "http://localhost:5173")),
       );
-      if (hosted && req.body) {
+      if (serverless && req.body) {
         const data =
           typeof req.body === "string" ? JSON.parse(req.body) : req.body;
         res.end(JSON.stringify(await runApi(req, res, data)));
@@ -742,6 +766,7 @@ export async function handler(req, res) {
       "dist",
       "." +
         (path === "/" ||
+        path === "/setup" ||
         path === "/student.platform" ||
         /^\/s\/[a-zA-Z0-9_-]+$/.test(path)
           ? "/index.html"
@@ -816,24 +841,45 @@ export async function scheduled() {
     running = false;
   }
 }
-if (!hosted) {
+async function startWebService() {
+  if (renderHost) {
+    if (!existsSync(join(root, "dist", "index.html")))
+      throw Error("Build missing. Use npm ci --include=dev && npm run build.");
+    // Fail closed on a missing migration, mismatched key or unavailable database.
+    // This read cannot create a campus, overwrite its records or send mail.
+    try {
+      await db.get("campus");
+    } catch {
+      throw Error(
+        "Supabase startup check failed. Check db/supabase.sql, project URL, server secret and original DATA_ENCRYPTION_KEY.",
+      );
+    }
+  }
   const server = createServer(handler);
   setInterval(
     () =>
       scheduled().catch(() =>
         console.error("Background processing will retry."),
       ),
-    15000,
+    renderHost ? 60000 : 15000,
   ).unref();
   server.on("error", (e) => {
     console.error(
-      "Could not start the local server.",
+      "Could not start the SkillTrail server.",
       e.code,
       "Check for another copy or change PORT in .env.",
     );
     process.exitCode = 1;
   });
-  server.listen(port, "127.0.0.1", () => {
+  server.listen(port, renderHost ? "0.0.0.0" : "127.0.0.1", () => {
+    if (renderHost) {
+      console.log(
+        "SkillTrail is listening on port " +
+          port +
+          ". Open /setup on your service domain to get started.",
+      );
+      return;
+    }
     const start = origin + "/#owner=" + ownerKey;
     console.log(
       "SkillTrail is running on this computer. Keep this window open.\nStudent and staff address  " +
@@ -855,3 +901,9 @@ if (!hosted) {
     }
   });
 }
+
+if (!serverless)
+  startWebService().catch((error) => {
+    console.error(error.message);
+    process.exitCode = 1;
+  });

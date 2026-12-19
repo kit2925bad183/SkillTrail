@@ -83,7 +83,7 @@ test("Seven distinct portal paths open the expected role, including activation a
   );
   assert.deepEqual(
     config.rewrites.map((r) => r.source),
-    ["/student.platform", "/s/:token"],
+    ["/setup", "/student.platform", "/s/:token"],
   );
   for (const [role, key] of Object.entries(keys)) {
     const path = portalPath(role, keys);

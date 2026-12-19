@@ -1,3 +1,4 @@
+import { encryptionKeyHex } from "./hosting.mjs";
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -50,11 +51,12 @@ export function storageKey(folder, remote) {
     }
     raw = readFileSync(file, "utf8").trim();
   }
-  if (!/^[0-9a-f]{64}$/i.test(raw || ""))
+  const hex = encryptionKeyHex(raw);
+  if (!hex)
     throw Error(
-      "Supply a stable DATA_ENCRYPTION_KEY of 64 hex characters. Keep it with your private backup.",
+      "Supply a stable 256-bit DATA_ENCRYPTION_KEY in hex or base64. Keep it with your private backup.",
     );
-  return Buffer.from(raw, "hex");
+  return Buffer.from(hex, "hex");
 }
 export function unpackClass(packed, unlock, target) {
   let data;

@@ -20,7 +20,7 @@ export async function checkSite(value, request = fetch) {
     );
   const get = (path, opts = {}) =>
     request(base.origin + path, {
-      signal: AbortSignal.timeout(18000),
+      signal: AbortSignal.timeout(90000),
       redirect: "error",
       ...opts,
     });
@@ -28,7 +28,7 @@ export async function checkSite(value, request = fetch) {
   const html = await page.text();
   if (!page.ok || !html.includes('id="root"') || !html.includes("SkillTrail"))
     throw Error(
-      "The student page did not load. Check the production domain and Vercel rewrites.",
+      "The student page did not load. Check the production domain and hosting routes.",
     );
   const script = html.match(/src="(\/assets\/[\w.-]+\.js)"/)?.[1];
   if (!script || !(await get(script)).ok)
@@ -48,7 +48,7 @@ export async function checkSite(value, request = fetch) {
     throw Error(
       "The API returned HTTP " +
         response.status +
-        ". Check Vercel logs, Supabase settings and the SQL migration.",
+        ". Check hosting logs, Supabase settings and the SQL migration.",
     );
   const info = await response.json();
   if (

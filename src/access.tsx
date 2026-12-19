@@ -47,6 +47,59 @@ export function Start({ cfg, enter }: { cfg: Obj; enter: () => void }) {
     </main>
   );
 }
+export function SetupGate({
+  error,
+  unlock,
+}: {
+  error: string;
+  unlock: (key: string) => void;
+}) {
+  return (
+    <main className="access">
+      <section className="login">
+        <Logo />
+        <Campus cfg={{}} />
+        <h1>Set up SkillTrail</h1>
+        <p>
+          College owner only. Open your hosting service’s Environment settings
+          and copy the value of{" "}
+          <strong style={{ overflowWrap: "anywhere" }}>
+            SKILLTRAIL_SETUP_KEY
+          </strong>
+          .
+        </p>
+        <Form
+          submit="Continue"
+          onSave={({ key }) => {
+            const value = String(key).trim();
+            if (!value || value.startsWith("sb_"))
+              throw Error(
+                "Enter the SkillTrail setup key. Keep Supabase keys in your hosting settings.",
+              );
+            unlock(value);
+          }}
+        >
+          <Field
+            label="Setup key"
+            name="key"
+            type="password"
+            autoComplete="off"
+            spellCheck={false}
+          />
+          {error && (
+            <div className="alert" role="alert">
+              {error}
+            </div>
+          )}
+        </Form>
+        <div className="centerhint">
+          <a href="/student.platform">Student sign-in</a>
+        </div>
+      </section>
+    </main>
+  );
+}
+
 export function Access({
   back,
   cfg,
@@ -56,7 +109,13 @@ export function Access({
   cfg: Obj;
   done: (r: Obj) => void;
 }) {
-  const [mode, change] = useState(cfg.invite ? "Activate account" : "Sign in"),
+  const [mode, change] = useState(
+      cfg.invite
+        ? "Activate account"
+        : cfg.setup && location.pathname === "/setup"
+          ? "Set up a college"
+          : "Sign in",
+    ),
     [reveal, show] = useState(false),
     [msg, say] = useState(""),
     [error, warn] = useState(""),

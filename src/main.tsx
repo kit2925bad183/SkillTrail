@@ -49,7 +49,7 @@ import {
   type Model,
   type Obj,
 } from "./core";
-import { Access, Start } from "./access";
+import { Access, Start, SetupGate } from "./access";
 import { Home, Projects, Notices, Members } from "./home";
 import { Events, EventEditor, TeamScreen, Reviews } from "./events";
 import { College, ManagementDialog, Info, Learning } from "./workspace";
@@ -60,15 +60,19 @@ import "./kit.css";
 import "./learning.css";
 
 const initialHash = location.hash.slice(1);
-const secret = initialHash.startsWith("owner=") ? initialHash.slice(6) : "";
+const setupEntry = location.pathname === "/setup";
+const initialSecret = initialHash.startsWith("owner=")
+  ? initialHash.slice(6)
+  : "";
 const invite = initialHash.startsWith("join=") ? initialHash.slice(5) : "";
-if (secret || invite) history.replaceState({}, "", location.pathname);
+if (initialSecret || invite) history.replaceState({}, "", location.pathname);
 function App() {
+  const [secret, setSecret] = useState(initialSecret);
   const [cfg, setCfg] = useState<Obj>({ setupKey: secret, invite }),
     [d, set] = useState<Model | null>(null),
     [ready, loaded] = useState(false),
     [attempt, retry] = useState(0),
-    [step, enter] = useState(!!invite),
+    [step, enter] = useState(!!invite || setupEntry),
     [page, P] = useState("Overview"),
     [id, I] = useState(""),
     [box, B] = useState<Obj>({}),
@@ -157,13 +161,14 @@ function App() {
     }
   }
   useEffect(() => {
+    if (setupEntry && !secret) return;
     let active = true;
     E("");
     loaded(false);
     api("config", { setupKey: secret })
       .then(async (cfg) => {
         if (!active) return;
-        setCfg((c) => ({ ...c, ...cfg }));
+        setCfg((c) => ({ ...c, ...cfg, setupKey: secret }));
         if (cfg.signedIn && cfg.role === "Administrator" && secret) {
           const r = await api("load", { setupKey: secret });
           if (r.data) {
@@ -188,7 +193,10 @@ function App() {
         }
       })
       .catch((e) => {
-        if (active) E(e.message);
+        if (active) {
+          E(e.message);
+          if (setupEntry) setSecret("");
+        }
       })
       .finally(() => {
         if (active) loaded(true);
@@ -196,7 +204,7 @@ function App() {
     return () => {
       active = false;
     };
-  }, [attempt]);
+  }, [attempt, secret]);
   useEffect(() => {
     if (!d) return;
     const poll = setInterval(async () => {
@@ -229,6 +237,17 @@ function App() {
     }, 12000);
     return () => clearInterval(poll);
   }, [d?.me.id, d?.rev, d?.streaks?.today]);
+  if (setupEntry && !secret && !d)
+    return (
+      <SetupGate
+        error={error}
+        unlock={(value) => {
+          E("");
+          loaded(false);
+          setSecret(value);
+        }}
+      />
+    );
   if (!ready || (!d && !cfg.role && !cfg.tour && error))
     return (
       <main className="bootStatus" role="status">

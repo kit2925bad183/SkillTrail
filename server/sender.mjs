@@ -58,7 +58,13 @@ export function configureSender(env, folder, unlock = windowsSecret) {
   const sender =
     env.GMAIL_ADDRESS?.trim() || env.OWNER_EMAIL?.trim() || defaultSender;
   let password = env.GMAIL_APP_PASSWORD;
-  if (!password && !env.VERCEL && folder && sender === defaultSender) {
+  if (
+    !password &&
+    !env.VERCEL &&
+    env.RENDER !== "true" &&
+    folder &&
+    sender === defaultSender
+  ) {
     const dest = join(folder, "gmail.dpapi");
     if (existsSync(dest)) {
       try {

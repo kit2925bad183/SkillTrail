@@ -1,5 +1,18 @@
-// Vercel provides host names without a protocol. Never derive a trusted URL
-// from a client-supplied Host header. Keep preview deployments independent.
+// Trust only configured origins and provider settings, never a request header.
+// Render generates 256-bit keys in base64. Preserve the original 32 bytes.
+export function encryptionKeyHex(value) {
+  if (typeof value !== "string") return "";
+  if (/^[a-f0-9]{64}$/i.test(value)) return value.toLowerCase();
+  if (!/^[A-Za-z0-9+/_-]{43}=?$/.test(value)) return "";
+  const raw = Buffer.from(value, "base64");
+  const normal = value
+    .replaceAll("-", "+")
+    .replaceAll("_", "/")
+    .replace(/=$/, "");
+  return raw.length === 32 && raw.toString("base64").slice(0, -1) === normal
+    ? raw.toString("hex")
+    : "";
+}
 export function hostingSettings(env) {
   const invalid = [];
   const selected =
@@ -7,7 +20,12 @@ export function hostingSettings(env) {
       ? env.VERCEL_PROJECT_PRODUCTION_URL
       : env.VERCEL_URL;
   const domain =
-    env.PUBLIC_ORIGIN?.trim() || (selected ? "https://" + selected : "");
+    env.PUBLIC_ORIGIN?.trim() ||
+    (env.RENDER === "true"
+      ? env.RENDER_EXTERNAL_URL
+      : selected
+        ? "https://" + selected
+        : "");
   let origin;
   try {
     const url = new URL(domain);
@@ -42,9 +60,12 @@ export function hostingSettings(env) {
     invalid.push("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY");
   if (!/^(sb_secret_|eyJ)/.test(env.SUPABASE_SECRET_KEY || ""))
     invalid.push("SUPABASE_SECRET_KEY");
-  if (!/^[a-f0-9]{64}$/i.test(env.DATA_ENCRYPTION_KEY || ""))
+  if (!encryptionKeyHex(env.DATA_ENCRYPTION_KEY))
     invalid.push("DATA_ENCRYPTION_KEY");
-  if (!/^[A-Za-z0-9_-]{32,}$/.test(env.SKILLTRAIL_SETUP_KEY || ""))
+  if (
+    !/^[A-Za-z0-9_-]{32,}$/.test(env.SKILLTRAIL_SETUP_KEY || "") &&
+    !encryptionKeyHex(env.SKILLTRAIL_SETUP_KEY)
+  )
     invalid.push("SKILLTRAIL_SETUP_KEY");
   const secrets = [
     "DATA_ENCRYPTION_KEY",
@@ -53,7 +74,16 @@ export function hostingSettings(env) {
     "CRON_SECRET",
   ];
   for (const [i, k] of secrets.entries()) {
-    if (env[k] && secrets.slice(0, i).some((x) => env[x] === env[k]))
+    if (
+      env[k] &&
+      secrets
+        .slice(0, i)
+        .some(
+          (x) =>
+            (encryptionKeyHex(env[x]) || env[x]) ===
+            (encryptionKeyHex(env[k]) || env[k]),
+        )
+    )
       invalid.push(k + " must be unique");
   }
   return { origin, invalid };

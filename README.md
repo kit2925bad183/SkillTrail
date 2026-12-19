@@ -1,8 +1,12 @@
-# SkillTrail 3.5.0 · KIT Coimbatore
+# SkillTrail 3.5.1 · KIT Coimbatore
 
-**[Deploy from GitHub and open the seven sign-in pages](DEPLOY.md)**
+**[Start with the Render setup guide](RENDER.md)** · [Vercel instructions](DEPLOY.md) · [Seven role links](DEPLOY.md#share-the-seven-role-links)
 
-Open the production homepage for students. The original owner can copy each private role link from **Sign-in links** after [first administrator setup](DEPLOY.md#first-administrator-sign-in). The [role table](DEPLOY.md#share-the-seven-role-links) explains who receives each address.
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/kit2925bad183/SkillTrail)
+
+For a new pilot, prepare Supabase first. This button creates one free web service and generates new keys. If your project already contains a campus, [reuse its original encryption key](RENDER.md#use-an-existing-campus).
+
+Open the production homepage for students. The original owner can copy each private role link from **Sign-in links** after [first administrator setup](RENDER.md#3-open-the-administrator-dashboard). The [role table](DEPLOY.md#share-the-seven-role-links) explains who receives each address.
 
 ## Run the source
 
@@ -38,7 +42,7 @@ Set the sender and owner privately in your environment.
 | Class Rep | Own class members, contest totals, solve counts, leaderboard, announcements and personal learning tools |
 | Student | Own portfolio, platform records, events, quizzes and the three rankings |
 
-An administrator can delete other accounts in this college. Invitations expire after seven days. A class password by itself cannot activate a student. Privileged roles use individual invitations. The role link selects the portal and the server checks its match to a real active membership. Each role needs its own sign-in. If multiple roles belong to one person, the same personal password applies. A shared browser has one active session. Test different users in separate browser profiles. Only the original administrator sees the complete link directory. The local preview on the private startup link uses synthetic data and a role switcher. Vercel disables the preview.
+An administrator can delete other accounts in this college. Invitations expire after seven days. A class password by itself cannot activate a student. Privileged roles use individual invitations. The role link selects the portal and the server checks its match to a real active membership. Each role needs its own sign-in. If multiple roles belong to one person, the same personal password applies. A shared browser has one active session. Test different users in separate browser profiles. Only the original administrator sees the complete link directory. The local preview on the private startup link uses synthetic data and a role switcher. Render and Vercel disable the hosted preview.
 
 New classes require a different teacher for each position. A department is established by the administrator or by assigning its name to an HoD. Faculty invitations can be selected during setup. Activate both before use. If a teacher is removed, assign a replacement through Classes. Prior installations with only one teacher need to fill their second position.
 
