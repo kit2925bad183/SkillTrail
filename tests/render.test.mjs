@@ -3,7 +3,11 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { createServer, request } from "node:http";
-import { encryptionKeyHex, hostingSettings } from "../server/hosting.mjs";
+import {
+  encryptionKeyHex,
+  hostingSettings,
+  renderServerKey,
+} from "../server/hosting.mjs";
 
 const host = "kit-example.onrender.com";
 const origin = "https://" + host;
@@ -51,6 +55,42 @@ test("Render accepts generated keys and retains the original encryption bytes", 
   );
 });
 
+test("Render strips only paste wrappers and rejects public or malformed server credentials without displaying them", () => {
+  const secret = config.SUPABASE_SECRET_KEY;
+  for (const input of [
+    secret,
+    "  " + secret + "\n",
+    "'" + secret + "'",
+    'SUPABASE_SECRET_KEY = "' + secret + '"',
+    "export SUPABASE_SECRET_KEY=" + secret,
+  ]) {
+    assert.equal(renderServerKey(input), secret);
+  }
+  const token = (role) =>
+    "eyJ0ZXN0IjoxfQ." +
+    Buffer.from(JSON.stringify({ role })).toString("base64url") +
+    ".signature";
+  assert.equal(renderServerKey(token("service_role")), token("service_role"));
+  for (const [value, reason] of [
+    [undefined, /is empty/],
+    ["  ", /is empty/],
+    [config.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, /publishable/],
+    [secret + "...", /masked/],
+    ["sbp_this_is_a_test", /personal access/],
+    ["SUPABASE_SECRET_KEY=" + secret + "\nOTHER=private", /multiple lines/],
+    ["sample-do-not-disclose", /unrecognized format/],
+    [token("anon"), /service role/],
+  ]) {
+    assert.throws(
+      () => renderServerKey(value),
+      (e) =>
+        reason.test(e.message) &&
+        (!value?.trim() || !e.message.includes(value)) &&
+        !e.message.includes(secret),
+    );
+  }
+});
+
 function start(t, env) {
   const proc = spawn(
     process.execPath,
@@ -88,6 +128,12 @@ test("Render rejects missing settings, database failures and mismatched keys bef
   for (const [input, reason] of [
     [{ SKILLTRAIL_DB: "local" }, /SKILLTRAIL_DB/],
     [{ OWNER_EMAIL: "" }, /OWNER_EMAIL/],
+    [
+      { SUPABASE_SECRET_KEY: config.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY },
+      /contains a publishable key/,
+    ],
+    [{ TEST_DATABASE: "denied" }, /HTTP 401.*denied/],
+    [{ TEST_DATABASE: "table" }, /HTTP 404.*supabase.sql/],
     [{ TEST_DATABASE: "unavailable" }, /Supabase startup check failed/],
     [{ TEST_DATABASE: "mismatch" }, /Supabase startup check failed/],
   ]) {
@@ -103,7 +149,11 @@ test("Render serves the built app, setup, role pages and same-origin API on one 
   await once(socket, "listening");
   const port = socket.address().port;
   await new Promise((resolve) => socket.close(resolve));
-  const { proc, closed, log } = start(t, { PORT: String(port) });
+  const { proc, closed, log } = start(t, {
+    PORT: String(port),
+    SUPABASE_SECRET_KEY:
+      ' SUPABASE_SECRET_KEY="' + config.SUPABASE_SECRET_KEY + '" ',
+  });
   await Promise.race([once(proc.stdout, "data"), closed]);
   assert.match(log(), new RegExp("listening on port " + port));
   const send = (path, data, headers = {}) =>

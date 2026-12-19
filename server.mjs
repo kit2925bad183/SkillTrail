@@ -25,7 +25,7 @@ import {
   Validation,
 } from "./server/campus.mjs";
 import { storage } from "./server/storage.mjs";
-import { hostingSettings } from "./server/hosting.mjs";
+import { hostingSettings, renderServerKey } from "./server/hosting.mjs";
 import { channels, claim, sendBatch } from "./server/notifications.mjs";
 const root = dirname(fileURLToPath(import.meta.url));
 if (existsSync(join(root, ".env"))) process.loadEnvFile(join(root, ".env"));
@@ -38,6 +38,7 @@ const serverless = !!env.VERCEL;
 const hosted = serverless || renderHost;
 if (renderHost) {
   if (serverless) throw Error("Use the Render runtime without VERCEL.");
+  env.SUPABASE_SECRET_KEY = renderServerKey(env.SUPABASE_SECRET_KEY);
   const checked = hostingSettings(env);
   if (checked.invalid.length)
     throw Error(
@@ -849,9 +850,18 @@ async function startWebService() {
     // This read cannot create a campus, overwrite its records or send mail.
     try {
       await db.get("campus");
-    } catch {
+    } catch (error) {
+      const status = error?.supabaseStatus;
+      const reason =
+        status === 401 || status === 403
+          ? "Supabase denied the database read. Check the server key, matching project URL and service role permissions."
+          : status === 404
+            ? "Check that db/supabase.sql ran in the selected project and that its records table is available."
+            : "Check db/supabase.sql, project availability, URL, and original DATA_ENCRYPTION_KEY.";
       throw Error(
-        "Supabase startup check failed. Check db/supabase.sql, project URL, server secret and original DATA_ENCRYPTION_KEY.",
+        "Supabase startup check failed. " +
+          (Number.isInteger(status) ? "HTTP " + status + ". " : "") +
+          reason,
       );
     }
   }

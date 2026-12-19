@@ -93,7 +93,11 @@ export function storage(folder, auth) {
       body: payload ? JSON.stringify(payload) : undefined,
       signal: AbortSignal.timeout(15000),
     });
-    if (!res.ok) throw Error("Check Supabase connection and migration.");
+    if (!res.ok) {
+      const error = new Error("Check Supabase connection and migration.");
+      error.supabaseStatus = res.status;
+      throw error;
+    }
     return res.json();
   }
   return {

@@ -12,7 +12,10 @@ if (process.env.TEST_DATABASE === "mismatch") {
     revision: 1,
   });
 }
-globalThis.fetch =
-  process.env.TEST_DATABASE === "unavailable"
-    ? async () => new Response(null, { status: 503 })
-    : mockSupabase(process.env.OWNER_EMAIL, records);
+const status = { unavailable: 503, denied: 401, table: 404 }[
+  process.env.TEST_DATABASE
+];
+globalThis.fetch = status
+  ? async () =>
+      new Response("Do not log " + process.env.SUPABASE_SECRET_KEY, { status })
+  : mockSupabase(process.env.OWNER_EMAIL, records);

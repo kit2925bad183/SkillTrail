@@ -13,6 +13,46 @@ export function encryptionKeyHex(value) {
     ? raw.toString("hex")
     : "";
 }
+// Render dashboard pastes can contain a whole dotenv assignment. Never log
+// input, token fragments or provider response bodies, even on a failed deploy.
+export function renderServerKey(raw) {
+  const clean = (s) =>
+    s
+      .trim()
+      .replace(/^(["'])(.*)\1$/, "$2")
+      .trim();
+  const key = clean(
+    clean(raw || "").replace(/^(?:export\s+)?SUPABASE_SECRET_KEY\s*=\s*/, ""),
+  );
+  const reject = (reason) => {
+    throw Error(
+      "SUPABASE_SECRET_KEY " +
+        reason +
+        ". Copy the full backend key from Supabase Settings > API Keys > Secret keys into Render Environment.",
+    );
+  };
+  if (!key) reject("is empty");
+  if (key.startsWith("sb_publishable_")) reject("contains a publishable key");
+  if (key.startsWith("sbp_")) reject("contains a personal access token");
+  if (/[*•…]|\.\.\./.test(key)) reject("appears masked or incomplete");
+  if (/\s/.test(key)) reject("contains spaces or multiple lines");
+  if (/^sb_secret_[A-Za-z0-9_-]+$/.test(key)) return key;
+  // Legacy JWTs still require authorization by Supabase during the startup read.
+  if (/^eyJ[\w-]+\.[\w-]+\.[\w-]+$/.test(key)) {
+    let role;
+    try {
+      role = JSON.parse(
+        Buffer.from(key.split(".")[1], "base64url").toString("utf8"),
+      ).role;
+    } catch {
+      reject("has a malformed legacy token");
+    }
+    if (role !== "service_role") reject("is not a legacy service role key");
+    return key;
+  }
+  reject("has an unrecognized format");
+}
+
 export function hostingSettings(env) {
   const invalid = [];
   const selected =
