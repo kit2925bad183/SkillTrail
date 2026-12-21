@@ -42,7 +42,8 @@ when used. An administrator can issue a replacement under People.
 Open the student link ending in /student.platform and select the SkillTrail
 logo. Enter the register number and temporary class password. Follow
 Activate account, enter your email and mobile, paste your individual
-invitation, select Send email code, and type the code from your inbox.
+invitation, select Send email code, and type the digits from your newest
+email. Submit the activation form within four minutes.
 Choose a different personal password and confirm it. SMS is optional.
 For future sign-ins use your register number or email and personal password.
 

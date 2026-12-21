@@ -29,7 +29,7 @@ into chat, a document, frontend code, or a NEXT_PUBLIC_ or VITE_ setting.
    Save each template. Use text that clearly identifies your college.
 
    <p>Your SkillTrail verification code is <strong>{{ .Token }}</strong>.</p>
-   <p>Enter it in SkillTrail. Do not share it. Ignore unexpected requests.</p>
+   <p>Enter it in SkillTrail within 4 minutes. Never share this code. Ignore unexpected requests.</p>
 
    Set the Site URL to the app origin, initially http://127.0.0.1:4178
    for a private test, or your actual HTTPS origin after hosting.
@@ -66,7 +66,7 @@ into chat, a document, frontend code, or a NEXT_PUBLIC_ or VITE_ setting.
 4. Verify with one approved test account
    Start START-SKILLTRAIL.cmd. Use the private setup address and click the
    logo. Choose Set up a college, check the preset email, request an email
-   code, and finish the form. Each code lasts at most ten minutes. Request
+   code, and finish the form. Each code lasts at most four minutes. Request
    another after a server restart. Keep your owner address private.
    Create a class, add one test member, then use a second browser profile
    to Activate account with the exact email. Supabase sends mail when the

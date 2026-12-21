@@ -17,12 +17,12 @@ import {
 } from "./campus.mjs";
 import { channels } from "./notifications.mjs";
 import ssr from "../vendor/ssr.cjs";
-import { readVerificationLink } from "../utils/supabase/verification.mjs";
 import {
-  challengeId,
-  emailDestination,
-  takeReturnProof,
-} from "./email-return.mjs";
+  codeLifetimeMs,
+  resendDelayMs,
+  readEmailCode,
+} from "../utils/supabase/verification.mjs";
+import { challengeId } from "./email-return.mjs";
 export const derive = async (p, s = key()) =>
   s +
   ":" +
@@ -108,7 +108,8 @@ async function challenge(
 ) {
   let identifier = flow + ":" + address + ":" + context;
   for (const [k, v] of codes) if (v.until <= Date.now()) codes.delete(k);
-  for (const [k, v] of last) if (v + 60000 <= Date.now()) last.delete(k);
+  for (const [k, v] of last)
+    if (v + resendDelayMs <= Date.now()) last.delete(k);
   const db = config?.db;
   const index = db ? challengeId(identifier) : hash(identifier);
   const codeKey = "challenge-" + index;
@@ -116,11 +117,11 @@ async function challenge(
   if (mode === "send") {
     if (db)
       assert(
-        !saved || Date.now() - saved.value.at >= 59000,
+        !saved || Date.now() - saved.value.at >= resendDelayMs,
         "Wait a minute before requesting another code.",
       );
     assert(
-      Date.now() - (last.get(address) || 0) > 59000,
+      Date.now() - (last.get(address) || 0) >= resendDelayMs,
       "Wait one minute before requesting another code.",
     );
     last.set(address, Date.now());
@@ -138,47 +139,47 @@ async function challenge(
         text:
           "Your SkillTrail verification code is " +
           token +
-          ". It expires in ten minutes. Do not share this code. If you did not request it, ignore this message.",
+          ". It expires in four minutes. Do not share this code. If you did not request it, ignore this message.",
       });
       assert(
         info.accepted?.length,
         "Your email provider could not accept this request.",
       );
+      const at = Date.now();
       codes.set(identifier, {
         digest: hash(token),
-        until: Date.now() + 600000,
+        until: at + codeLifetimeMs,
         tries: 0,
       });
+      return at + codeLifetimeMs;
     } else {
-      const { nonce, redirectTo } = db ? emailDestination(index) : {};
+      // Supabase templates use {{ .Token }}. No click or callback is required.
       let type = flow === "reset" ? "recovery" : known ? "email" : "invite";
       let result;
       if (type === "invite") {
-        result = await ssr.sendInvite(config.url, address, redirectTo);
+        result = await ssr.sendInvite(config.url, address);
         if (alreadyRegistered(result.error)) type = "email";
       }
       if (type === "email")
         result = await client.auth.signInWithOtp({
           email: address,
-          options: { shouldCreateUser: false, emailRedirectTo: redirectTo },
+          options: { shouldCreateUser: false },
         });
       if (type === "recovery")
-        result = await client.auth.resetPasswordForEmail(address, {
-          redirectTo,
-        });
+        result = await client.auth.resetPasswordForEmail(address);
       if (result.error) assert(false, emailFailure(result.error));
+      const at = Date.now();
       const row = {
         type,
-        nonce,
         invitedId: type === "invite" ? result.data?.user?.id : undefined,
         tries: 0,
-        at: Date.now(),
-        until: Date.now() + 600000,
+        at,
+        until: at + codeLifetimeMs,
       };
       if (db) await db.save(codeKey, row, saved?.revision || 0);
       else codes.set(identifier, row);
+      return row.until;
     }
-    return;
   }
   if (local) {
     let row = codes.get(identifier);
@@ -194,39 +195,28 @@ async function challenge(
   }
   const pending = db ? saved?.value : codes.get(identifier);
   assert(
-    pending && pending.until > Date.now() && pending.tries < 5,
-    "Select Send email code and use the latest message within 10 minutes.",
+    pending &&
+      pending.until > Date.now() &&
+      pending.at + codeLifetimeMs > Date.now() &&
+      pending.tries < 5 &&
+      !pending.handoff,
+    "Select Send email code and enter the newest code within 4 minutes.",
   );
-  const value = typeof pin === "string" ? pin.trim() : "";
-  const link = readVerificationLink(value, config.url);
-  assert(
-    /^[0-9]{4,10}$/.test(value) || (link && link.type === pending.type),
-    "Use the code or original verification link from your latest SkillTrail request.",
-  );
+  const value = readEmailCode(pin);
+  assert(value, "Enter only the digits from the newest verification email.");
   pending.tries++;
   if (db) await db.save(codeKey, pending, saved.revision);
-  let result;
-  if (pending.handoff) {
-    const proof = takeReturnProof(pending, codeKey, value);
-    result = proof.code
-      ? await client.auth.exchangeCodeForSession(proof.code)
-      : await client.auth.setSession(proof);
-  } else {
-    result = await client.auth.verifyOtp(
-      link
-        ? { token_hash: link.tokenHash, type: pending.type }
-        : { email: address, token: value, type: pending.type },
-    );
-  }
-  const { data, error } = result;
+  const { data, error } = await client.auth.verifyOtp({
+    email: address,
+    token: value,
+    type: pending.type,
+  });
   assert(
     !error &&
       data?.user?.email === address &&
       data.user.email_confirmed_at &&
       (!pending.invitedId || data.user.id === pending.invitedId),
-    pending.handoff
-      ? "Could not verify this email. Enter the number in the original browser, or request a fresh email if it has expired."
-      : "The code or link is invalid, expired or already used. Check your latest email.",
+    "The code is invalid, expired or already used. Check the newest email.",
   );
   if (db)
     await db.save(
@@ -372,19 +362,25 @@ export async function identify({
   }
   const context = m ? m.id + "-" + m.inviteHash : account?.id || "new-owner";
   if (sending) {
-    if (reset && !account) return { sent: true };
-    await challenge(
-      !auth,
-      client,
-      address,
-      op,
-      "send",
-      "",
-      context,
-      auth,
-      !!account,
-    );
-    return { sent: true };
+    // Keep the response shape and lifetime the same for unknown reset addresses.
+    const until =
+      reset && !account
+        ? Date.now() + codeLifetimeMs
+        : await challenge(
+            !auth,
+            client,
+            address,
+            op,
+            "send",
+            "",
+            context,
+            auth,
+            !!account,
+          );
+    return {
+      sent: true,
+      expiresInMs: reset ? codeLifetimeMs : Math.max(0, until - Date.now()),
+    };
   }
   const pass = text(b.password, 128);
   if (join && m.starterHash)

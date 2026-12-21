@@ -84,16 +84,14 @@ test("Hosted KIT setup, role links, cookies and cron survive a fresh function in
       setupKey,
       email,
       name: "Owner",
-      pin:
-        "https://mock.supabase.co/auth/v1/verify?type=invite&token=" +
-        "f".repeat(64),
+      pin: "01234567",
       password: "Only for tests",
     }),
   });
   assert.equal(attempt.status, 400);
   assert.deepEqual(attempt.headers.getSetCookie(), []);
   assert(!records.has("campus"));
-  assert(!(await attempt.text()).includes("f".repeat(64)));
+  assert(!(await attempt.text()).includes("01234567"));
   mismatched = false;
   handler = (await import("../server.mjs?cold=2")).handler;
   const result = await send({

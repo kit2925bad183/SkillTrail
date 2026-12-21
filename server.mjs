@@ -6,7 +6,6 @@ import { portals, roleFor, collegeName, grants } from "./server/kit.mjs";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { detachAccount, flushCleanup } from "./server/removal.mjs";
 import { identify, cloud, valid, derive, ownerId } from "./server/identity.mjs";
-import { emailReturn } from "./server/email-return.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync, createReadStream } from "node:fs";
 import { dirname, join, extname, resolve } from "node:path";
@@ -234,31 +233,24 @@ async function handle(req, res, b, refreshed) {
       "join",
       "demo",
       "emailCode",
-      "emailReturn",
       "changePassword",
     ].includes(op)
   ) {
     const client =
       req.socket.remoteAddress +
       "|" +
-      (op === "emailReturn"
-        ? "email-return"
-        : op === "demo"
-          ? "sample"
-          : String(b.email || "")
-              .trim()
-              .toLowerCase()
-              .slice(0, 254));
+      (op === "demo"
+        ? "sample"
+        : String(b.email || "")
+            .trim()
+            .toLowerCase()
+            .slice(0, 254));
     const attempts = (throttle.get(client) || []).filter(
       (t) => t > now - 60000,
     );
     assert(attempts.length < 40, "Please wait one minute and retry.");
     attempts.push(now);
     throttle.set(client, attempts);
-  }
-  if (op === "emailReturn") {
-    assert(hosted && auth);
-    return emailReturn(db, cloud.createClient(req, res, auth), b);
   }
   if (op === "demo") {
     assert(owner && demoAllowed);
@@ -329,7 +321,7 @@ async function handle(req, res, b, refreshed) {
       sessions,
     });
     if (identity.activate) return identity;
-    if (identity.sent) return { sent: true };
+    if (identity.sent) return { sent: true, expiresInMs: identity.expiresInMs };
     const { current, account } = identity;
     result = identity.result;
     const token = key();

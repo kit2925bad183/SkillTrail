@@ -706,5 +706,5 @@ export function Dialog({ kind, x }: { kind: string; x: Obj }) {
   );
 }
 createRoot(document.getElementById("root")!).render(
-  emailReturn ? <EmailReturn input={emailReturn} /> : <App />,
+  emailReturn ? <EmailReturn /> : <App />,
 );

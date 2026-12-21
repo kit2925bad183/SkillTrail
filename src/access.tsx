@@ -2,8 +2,7 @@ import { useEffect, useState } from "react";
 import {
   ArrowLeft,
   Mail,
-  Link2,
-  Hash,
+  Clock3,
   Eye,
   EyeOff,
   LockKeyhole,
@@ -11,7 +10,13 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { api, Logo, Form, Field, brand, type Obj } from "./core";
-import { readVerificationLink } from "../utils/supabase/verification.mjs";
+import {
+  codeLifetimeMs,
+  resendDelayMs,
+  codePattern,
+  readEmailCode,
+  codeSecondsLeft,
+} from "../utils/supabase/verification.mjs";
 function Campus({ cfg }: { cfg: Obj }) {
   return (
     <div className="schoolBrand">
@@ -124,17 +129,24 @@ export function Access({
     [error, warn] = useState(""),
     [wait, load] = useState(false),
     [seconds, setSeconds] = useState(0),
-    [useLink, setUseLink] = useState(false),
+    [deadline, setDeadline] = useState(0),
     [mail, setMail] = useState(""),
     [initial, begin] = useState<Obj>({});
   useEffect(() => {
-    if (!seconds) return;
-    const timer = window.setTimeout(
-      () => setSeconds((v) => Math.max(0, v - 1)),
-      1000,
-    );
-    return () => window.clearTimeout(timer);
-  }, [seconds]);
+    if (!deadline) return;
+    const tick = () => {
+      const left = codeSecondsLeft(deadline);
+      setSeconds(left);
+      if (left === 0) window.clearInterval(timer);
+    };
+    const timer = window.setInterval(tick, 1000);
+    document.addEventListener("visibilitychange", tick);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", tick);
+    };
+  }, [deadline]);
+  const resendLocked = seconds > (codeLifetimeMs - resendDelayMs) / 1000;
   const learner = ["Student", "Class Rep"].includes(cfg.role);
   const signin = mode === "Sign in",
     setup = mode === "Set up a college",
@@ -146,7 +158,8 @@ export function Access({
       if (!mail.includes("@")) setMail("");
     }
     change(p);
-    setUseLink(false);
+    setDeadline(0);
+    setSeconds(0);
     show(false);
     say("");
     warn("");
@@ -156,15 +169,14 @@ export function Access({
   const needsEmail = !!cfg.auth && !signin;
   const op = signin ? "login" : setup ? "setup" : join ? "join" : "reset";
   async function sendCode(form: HTMLFormElement) {
-    if (wait || seconds) return;
+    if (wait || resendLocked) return;
     const email = form.elements.namedItem("email");
     if (email instanceof HTMLInputElement && !email.reportValidity()) return;
     const fields = Object.fromEntries(new FormData(form));
-    say("");
     warn("");
     load(true);
     try {
-      await api("emailCode", {
+      const result = await api("emailCode", {
         flow: op,
         email: fields.email,
         roll: fields.roll,
@@ -173,21 +185,20 @@ export function Access({
         invite: fields.invite,
         setupKey: cfg.setupKey,
       });
-      setSeconds(60);
+      const expiresAt =
+        Date.now() +
+        Math.min(codeLifetimeMs, result.expiresInMs ?? codeLifetimeMs);
+      setDeadline(expiresAt);
+      setSeconds(codeSecondsLeft(expiresAt));
       const code = form.elements.namedItem("pin");
       if (code instanceof HTMLInputElement) {
         code.value = "";
         code.focus();
       }
       say(
-        cfg.auth
-          ? (reset
-              ? "If the account exists, check your email."
-              : "Check your inbox and spam.") +
-              " Keep this form open. If the latest email has a Sign in button, tap it once and enter the number shown by SkillTrail here. If it contains digits, enter them directly."
-          : reset
-            ? "If the account exists, check your inbox and spam for the latest recovery code."
-            : "Request accepted. Enter the newest numeric code from your inbox or spam within 10 minutes. Leave this page open.",
+        reset
+          ? "If this account exists, check your inbox and spam for the latest code."
+          : "Check your inbox and spam. Enter the digits from the newest email here.",
       );
     } catch (e: any) {
       warn(e.message);
@@ -199,13 +210,11 @@ export function Access({
     if (wait) throw Error("Wait for the email request to finish.");
     if (!signin && v.password !== v.confirm)
       throw Error("Your passwords must match.");
-    if (needsEmail && useLink) {
-      const link = readVerificationLink(v.pin, cfg.auth.url);
-      if (!link || (link.type === "recovery") !== reset)
-        throw Error(
-          "Copy the original link from your latest SkillTrail email. If you received digits, choose Numeric code.",
-        );
-      v.pin = link.clean;
+    if (needsEmail) {
+      if (deadline && Date.now() >= deadline)
+        throw Error("This code expired. Request a new email code.");
+      v.pin = readEmailCode(v.pin);
+      if (!v.pin) throw Error("Enter only the digits from the newest email.");
     }
     if (join && !v.invite && !v.pin)
       throw Error("Enter your private invitation or an email code.");
@@ -253,9 +262,11 @@ export function Access({
                   : learner
                     ? "If your teacher registered you without an email, first sign in with your register number. Otherwise use your assigned email and choose a personal password."
                     : "Use your assigned college email. Set a personal password or use your existing one for an extra role."
-                : emailOn
-                  ? "Request a recovery code or enter it below."
-                  : "Use your saved recovery key."}
+                : needsEmail
+                  ? "Verify your email and choose a new password."
+                  : emailOn
+                    ? "Request a recovery code or enter it below."
+                    : "Use your saved recovery key."}
         </p>
 
         <Form key={mode} submit={mode} onSave={submit}>
@@ -292,7 +303,17 @@ export function Access({
                 name="email"
                 value={setup && cfg.ownerEmail ? cfg.ownerEmail : mail}
                 readOnly={setup && !!cfg.ownerEmail}
-                onChange={(e) => setMail(e.target.value)}
+                onChange={(e) => {
+                  setMail(e.target.value);
+                  if (deadline) {
+                    setDeadline(0);
+                    setSeconds(0);
+                    say("");
+                    warn("");
+                    const code = e.target.form?.elements.namedItem("pin");
+                    if (code instanceof HTMLInputElement) code.value = "";
+                  }
+                }}
                 autoComplete="username"
                 placeholder={
                   signin && learner
@@ -369,22 +390,40 @@ export function Access({
                 <button
                   type="button"
                   className="linebtn"
-                  disabled={wait || seconds > 0}
+                  disabled={wait || resendLocked}
                   onClick={(e) => sendCode(e.currentTarget.form!)}
                 >
                   <Mail size={17} />
                   {wait
                     ? "Requesting…"
-                    : seconds
-                      ? "Request again in " + seconds + "s"
-                      : msg
-                        ? "Resend email code"
-                        : "Send email code"}
+                    : deadline
+                      ? "Resend email code"
+                      : "Send email code"}
                 </button>
               )}
               {msg && (
-                <div className="notice" role="status">
-                  {msg}
+                <div
+                  className={"otpStatus" + (seconds <= 30 ? " otpUrgent" : "")}
+                >
+                  <div role="status">
+                    {seconds
+                      ? msg
+                      : "This code expired. Request a new email code."}
+                  </div>
+                  {seconds > 0 && (
+                    <div
+                      className="otpTime"
+                      role="timer"
+                      aria-label="Time left to submit the code"
+                    >
+                      <Clock3 size={17} aria-hidden="true" />
+                      <span>Code expires in</span>
+                      <strong>
+                        {Math.floor(seconds / 60)}:
+                        {String(seconds % 60).padStart(2, "0")}
+                      </strong>
+                    </div>
+                  )}
                 </div>
               )}
               {error && (
@@ -392,83 +431,39 @@ export function Access({
                   {error}
                 </div>
               )}
+              {(reset || emailOn) && (
+                <Field
+                  label={
+                    emailOn
+                      ? reset && !cfg.auth
+                        ? "Email code or recovery key"
+                        : join && !cfg.auth && !initial.collect
+                          ? "Email code (or use private invitation above)"
+                          : "Email verification code"
+                      : "Saved recovery key"
+                  }
+                  name="pin"
+                  inputMode={cfg.auth ? "numeric" : undefined}
+                  pattern={cfg.auth ? codePattern : undefined}
+                  title={
+                    cfg.auth
+                      ? "Enter only the digits from your newest email"
+                      : undefined
+                  }
+                  placeholder={
+                    cfg.auth ? "Enter the code from your email" : undefined
+                  }
+                  optional={join && !cfg.auth && !initial.collect}
+                  autoComplete="one-time-code"
+                />
+              )}
               {needsEmail && (
-                <div
-                  className="verificationChoice"
-                  role="group"
-                  aria-label="Verification method"
-                >
-                  <button
-                    type="button"
-                    aria-pressed={!useLink}
-                    onClick={() => setUseLink(false)}
-                  >
-                    <Hash size={16} aria-hidden="true" /> Numeric code
-                  </button>
-                  <button
-                    type="button"
-                    aria-pressed={useLink}
-                    onClick={() => setUseLink(true)}
-                  >
-                    <Link2 size={16} aria-hidden="true" /> Email link
-                  </button>
+                <div className="codeHelp">
+                  {deadline
+                    ? "Submit the form before the timer ends. Only the latest code works."
+                    : "You have 4 minutes to enter the code and submit this form."}{" "}
+                  Never share your code.
                 </div>
-              )}
-              {needsEmail && useLink ? (
-                <>
-                  <div className="codeHelp" id="linkInstructions">
-                    In your newest email, right-click or press and hold the
-                    button. Choose <strong>Copy link address</strong> and paste
-                    it below. Keep the link private. Opening it first can use it
-                    up.
-                  </div>
-                  <Field
-                    key="link"
-                    name="pin"
-                    type="password"
-                    label="Private email link"
-                    placeholder="Paste the unopened link here"
-                    aria-describedby="linkInstructions"
-                    autoComplete="off"
-                    autoCapitalize="none"
-                    spellCheck={false}
-                    maxLength={4096}
-                  />
-                </>
-              ) : (
-                (reset || emailOn) && (
-                  <Field
-                    key="code"
-                    label={
-                      emailOn
-                        ? reset && !cfg.auth
-                          ? "Email code or recovery key"
-                          : join && !cfg.auth && !initial.collect
-                            ? "Email code (or use private invitation above)"
-                            : "Email verification code"
-                        : "Saved recovery key"
-                    }
-                    name="pin"
-                    inputMode={cfg.auth ? "numeric" : undefined}
-                    pattern={cfg.auth ? "[0-9]{4,10}" : undefined}
-                    title={
-                      cfg.auth
-                        ? "Enter the number shown by SkillTrail or your email"
-                        : undefined
-                    }
-                    optional={join && !cfg.auth && !initial.collect}
-                    autoComplete="one-time-code"
-                  />
-                )
-              )}
-              {needsEmail && (
-                <details className="codeHelp">
-                  <summary>Did the link open localhost?</summary>
-                  Older links cannot be reused. Request one new email. If the
-                  address still points to localhost, choose{" "}
-                  <strong>Email link</strong>
-                  and paste the newest unopened link. Never share the link.
-                </details>
               )}
             </>
           )}

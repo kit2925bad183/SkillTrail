@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { identify } from "../server/identity.mjs";
-import { readVerificationLink } from "../utils/supabase/verification.mjs";
+
 import { mockSupabase } from "./mock-supabase.mjs";
 
 const auth = { url: "https://mock.supabase.co", key: "sb_publishable_testing" };
@@ -13,33 +13,6 @@ const makeLink = (type) =>
   "&type=" +
   type +
   "&redirect_to=http%3A%2F%2Flocalhost%3A3000";
-test("A direct email link is restricted to the configured project and stripped of redirects", () => {
-  const valid = makeLink("magiclink");
-  const result = readVerificationLink(valid, auth.url);
-  assert.equal(result.type, "email");
-  assert.equal(result.tokenHash, hash);
-  assert(!result.clean.includes("redirect"));
-  assert.deepEqual(readVerificationLink(result.clean, auth.url), result);
-  for (const input of [
-    null,
-    {},
-    hash,
-    valid.replace("https:", "http:"),
-    valid.replace("mock.", "other."),
-    valid.replace(".co/", ".co.example.org/"),
-    valid.replace(".co/", ".co@example.org/"),
-    valid.replace("/verify?", "/another?"),
-    valid.replace(hash, "short"),
-    valid + "#access_token=private",
-    valid + "&token=" + hash,
-    valid + "&type=invite",
-    valid + "&extra=1",
-    makeLink("signup"),
-    makeLink("email_change"),
-  ])
-    assert.equal(readVerificationLink(input, auth.url), null);
-});
-
 function pendingOwner(t, tag) {
   const address = tag + "@example.invalid";
   const state = { campuses: [], accounts: [] };
@@ -82,7 +55,7 @@ function pendingOwner(t, tag) {
     if (location.pathname.endsWith("/verify")) {
       const data = JSON.parse(init.body);
       verified.push(data);
-      if (data.token_hash?.startsWith("expired"))
+      if (data.token === "999999")
         return Response.json(
           { error_code: "otp_expired", msg: "Expired" },
           { status: 403 },
@@ -98,56 +71,85 @@ function pendingOwner(t, tag) {
     submit: (pin) => run({ op: "setup", pin }),
   };
 }
-test("Existing verified owner can finish with the latest magic link after an expired link", async (t) => {
+test("Owner setup accepts digits including leading zeros, never a URL or token hash", async (t) => {
   const { submit, send, state, verified, records } = pendingOwner(
     t,
-    "setup-link",
+    "setup-otp",
   );
-  const link = makeLink("magiclink");
-  await assert.rejects(submit(link), /Send email code/);
+  await assert.rejects(submit("123456"), /Send email code/);
   await send();
   for (const input of [
     makeLink("invite"),
+    makeLink("magiclink"),
+    makeLink("email"),
     makeLink("recovery"),
-    link.replace("mock.", "other."),
+    "http://localhost:3000/?error_code=otp_expired",
     { token_hash: hash },
+    hash,
+    "12345",
+    "555 555",
   ]) {
-    await assert.rejects(submit(input), /original verification link/);
+    await assert.rejects(submit(input), /only the digits/);
   }
   assert.equal(verified.length, 0);
-  await assert.rejects(submit(link.replace(hash, "expired" + hash)), /expired/);
+  assert.equal([...records.values()][0].value.tries, 0);
+  await assert.rejects(submit("999999"), /expired/);
   assert.equal(state.accounts.length, 0);
-  await submit(link);
-  const payload = verified.at(-1);
-  assert.equal(payload.token_hash, hash);
-  assert.equal(payload.type, "email");
-  assert(
-    !("token" in payload || "email" in payload || "redirect_to" in payload),
-  );
-  assert.equal(state.campuses.length, 1);
+  await submit("00123456");
+  const body = verified.at(-1);
+  assert.equal(body.type, "email");
+  assert.equal(body.token, "00123456");
+  assert.equal(body.email, "setup-otp@example.invalid");
+  assert(!("token_hash" in body));
   assert.equal(state.owner, state.accounts[0].id);
-  assert(!JSON.stringify([...records, ...state.accounts]).includes(hash));
-  await assert.rejects(submit(link), /already set up/);
+  assert(!JSON.stringify([...records, ...state.accounts]).includes("00123456"));
+  await assert.rejects(submit("00123456"), /already set up/);
 });
-test("Links and numeric codes share the same attempt budget and 10-minute deadline", async (t) => {
-  const { submit, send, verified, records } = pendingOwner(t, "limit-link");
+
+test("Five incorrect codes exhaust the challenge", async (t) => {
+  const { submit, send, verified } = pendingOwner(t, "five");
   await send();
-  const row = [...records.values()][0].value;
-  const link = makeLink("email");
-  const deadline = row.until;
-  row.until = Date.now() - 1;
-  await assert.rejects(submit(link), /10 minutes/);
-  row.until = deadline;
-  for (let i = 0; i < 5; i++)
-    await assert.rejects(
-      submit(link.replace(hash, "expired" + hash)),
-      /expired/,
-    );
+  for (let n = 0; n < 5; n++) await assert.rejects(submit("999999"), /expired/);
   await assert.rejects(submit("123456"), /Send email code/);
   assert.equal(verified.length, 5);
 });
 
-test("A password reset accepts a matching recovery link only", async (t) => {
+for (const [elapsed, valid] of [
+  [61000, true],
+  [239999, true],
+  [240000, false],
+]) {
+  test("Code deadline at " + elapsed + " ms", async (t) => {
+    const f = pendingOwner(t, "clock-" + elapsed);
+    const now = Date.now();
+    let time = now;
+    t.mock.method(Date, "now", () => time);
+    assert.deepEqual(await f.send(), { sent: true, expiresInMs: 240000 });
+    const record = [...f.records.values()][0].value;
+    assert.equal(record.until - record.at, 240000);
+    time = now + elapsed;
+    if (valid) await f.submit("123456");
+    else await assert.rejects(f.submit("123456"), /4 minutes/);
+    assert.equal(f.verified.length, Number(valid));
+  });
+}
+
+test("Resending starts a separate four minute window after a one minute cooldown", async (t) => {
+  const f = pendingOwner(t, "resend");
+  let time = Date.now();
+  t.mock.method(Date, "now", () => time);
+  await f.send();
+  time += 59999;
+  await assert.rejects(f.send(), /minute/);
+  time++;
+  assert.deepEqual(await f.send(), { sent: true, expiresInMs: 240000 });
+  assert.equal([...f.records.values()][0].value.until, time + 240000);
+  time += 200000;
+  await f.submit("00456789");
+  assert.equal(f.verified.length, 1);
+});
+
+test("A password reset accepts a numeric recovery code only", async (t) => {
   const email = "reset-link@example.org";
   const uid = "aabbccdd-2020-4bbb-bbbb-012345670000";
   const state = { accounts: [{ email, uid, id: "local" }], campuses: [] };
@@ -170,14 +172,11 @@ test("A password reset accepts a matching recovery link only", async (t) => {
   await run({ op: "emailCode", flow: "reset" });
   await assert.rejects(
     run({ op: "reset", pin: makeLink("magiclink") }),
-    /original verification link/,
+    /only the digits/,
   );
-  await run({ op: "reset", pin: makeLink("recovery") });
+  await run({ op: "reset", pin: "654321" });
   assert.equal(attempts.length, 1);
   assert.equal(attempts[0].type, "recovery");
-  assert.equal(attempts[0].token_hash, hash);
-  await assert.rejects(
-    run({ op: "reset", pin: makeLink("recovery") }),
-    /Send email code/,
-  );
+  assert.equal(attempts[0].token, "654321");
+  await assert.rejects(run({ op: "reset", pin: "654321" }), /Send email code/);
 });

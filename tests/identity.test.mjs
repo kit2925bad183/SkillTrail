@@ -303,9 +303,9 @@ test("An administrator with a verified Supabase identity can finish setup using 
     run({ op: "emailCode", flow: "setup", setupKey: "incorrect" }),
   );
   assert.equal(calls.length, 0);
-  assert.deepEqual(await run({ op: "emailCode", flow: "setup" }), {
-    sent: true,
-  });
+  const sent = await run({ op: "emailCode", flow: "setup" });
+  assert.equal(sent.sent, true);
+  assert(sent.expiresInMs > 230000 && sent.expiresInMs <= 240000);
   assert.deepEqual(calls, ["invite", "otp"]);
   assert.equal(state.campuses.length, 0);
   await assert.rejects(run({ op: "emailCode", flow: "setup" }), /minute/);
