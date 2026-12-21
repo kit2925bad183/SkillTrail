@@ -1,4 +1,5 @@
 import { Charts, RollCall } from "./reports";
+import { InstallButton } from "./install";
 import { FacultyFields } from "./kit";
 import { useState } from "react";
 import {
@@ -1107,7 +1108,9 @@ export function Learning() {
   if (page === "Settings")
     return (
       <>
-        <Title title="Settings" sub={m.email + " · " + m.role} />
+        <Title title="Settings" sub={m.email + " · " + m.role}>
+          <InstallButton settings />
+        </Title>
         <div className="split">
           <Card title="Notification preferences">
             <Form

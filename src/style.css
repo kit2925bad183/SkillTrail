@@ -303,6 +303,8 @@ select:focus {
   background: white;
 }
 .launch {
+  flex-direction: column;
+  gap: 0;
   border-radius: 25px;
   line-height: 0;
   transition: transform 0.18s;
@@ -313,9 +315,9 @@ select:focus {
 .launch:active {
   transform: scale(0.97);
 }
-.launch img {
+.launch .animatedLockup {
   display: block;
-  width: min(88vw, 485px, 76svh);
+  width: min(88vw, 410px, 65svh);
   height: auto;
 }
 .access {

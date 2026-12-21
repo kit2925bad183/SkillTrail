@@ -69,10 +69,56 @@ test("Portal recovery leaves POSTs, API reads, assets and redirects to the brows
     { destination: "iframe" },
   ])
     assert.equal(w.request("/setup", options), undefined);
-  const other = worker(null, "https://other.example.invalid");
-  assert.equal(other.events.fetch, undefined);
+  const other = worker(
+    () => assert.fail("unexpected fetch"),
+    "https://other.example.invalid",
+  );
+  assert.equal(other.request("/api?manifest=sample"), undefined);
+  assert.equal(
+    other.request("/student.platform", { method: "POST" }),
+    undefined,
+  );
   assert.equal(typeof other.events.push, "function");
   assert.equal(typeof other.events.notificationclick, "function");
+});
+
+test("Standalone portals outside Render can recover offline without requesting a health endpoint", async () => {
+  const other = worker(async () => {
+    throw Error("offline");
+  }, "https://other.example.invalid");
+  const offline = await other.request("/s/test_role");
+  assert.equal(offline.status, 503);
+  assert.equal(offline.headers.get("cache-control"), "no-store");
+  const html = await offline.text();
+  assert.match(html, /Reconnect to the internet/);
+  assert.doesNotMatch(html, /test_role|<input|caches\./);
+  const hooks = {};
+  const heading = {},
+    status = {};
+  let reloads = 0;
+  runInNewContext(html.match(/<script nonce="[^"]+">([\s\S]*?)<\/script>/)[1], {
+    window: {
+      addEventListener(name, cb) {
+        hooks[name] = cb;
+      },
+    },
+    location: {
+      reload() {
+        reloads++;
+      },
+    },
+    navigator: { onLine: true },
+    document: {
+      querySelector: (s) => (s === "h1" ? heading : s === "p" ? status : {}),
+    },
+    fetch() {
+      assert.fail("No probes outside Render");
+    },
+  });
+  assert.match(status.textContent, /Reconnect/);
+  assert.equal(reloads, 0);
+  hooks.online();
+  assert.equal(reloads, 1);
 });
 
 test("Successful pages and application errors pass through unchanged", async () => {

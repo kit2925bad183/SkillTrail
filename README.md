@@ -8,6 +8,16 @@ For a new pilot, prepare Supabase first. This button creates one free web servic
 
 Open the production homepage for students. The original owner can copy each private role link from **Sign-in links** after [first administrator setup](RENDER.md#3-open-the-administrator-dashboard). The [role table](DEPLOY.md#share-the-seven-role-links) explains who receives each address.
 
+## Install SkillTrail
+
+Open your usual portal on your own device. Students can use the homepage. Staff and class representatives should use the private link for their role. On the opening screen or below the sign-in form, choose **Install app**. After signing in, use **Settings → Install SkillTrail** instead.
+
+- In Chrome or Edge, confirm the install prompt. If it is unavailable, the button shows instructions for your browser.
+- On iPhone or iPad, open the portal in Safari, tap **Share → Add to Home Screen**, enable **Open as Web App** if shown and tap **Add**.
+- The installed app opens the same role portal. It still checks your session and may ask you to sign in. Treat the installed shortcut like your private role link. No installer is offered on the owner setup screen or in the sample tour.
+
+Installation requires HTTPS or loopback. It does not enable notifications. The service worker never stores campus records or retries submissions. A previous online visit allows the app to show a reconnect screen when offline. Sign-in and campus features need an internet connection.
+
 ## Run the source
 
 Install Node.js 24 and run the following commands in the repository root.

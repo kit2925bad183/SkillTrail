@@ -630,6 +630,7 @@ if (!Number.isInteger(port) || port < 1024 || port > 65535)
 const origin = "http://127.0.0.1:" + port;
 const mime = {
   ".html": "text/html; charset=utf-8",
+  ".webmanifest": "application/manifest+json; charset=utf-8",
   ".css": "text/css",
   ".webp": "image/webp",
   ".png": "image/png",
@@ -721,7 +722,41 @@ export async function handler(req, res) {
       allowed.some((x) => new URL(x).host === req.headers.host),
       "Open the main SkillTrail domain configured by your administrator.",
     );
-    const path = new URL(req.url, origin).pathname;
+    const { pathname: path, searchParams } = new URL(req.url, origin);
+    // A private portal gets its own install identity. Only its existing role
+    // link may be used for launching. Never copy the referring URL or session.
+    if (
+      path === "/api" &&
+      ["GET", "HEAD"].includes(req.method) &&
+      searchParams.has("manifest")
+    ) {
+      const portal = searchParams.get("manifest");
+      assert(searchParams.size === 1 && /^[\w-]{24}$/.test(portal));
+      const d = (await db.get("campus"))?.value.campuses[0];
+      assert(d);
+      const role = roleFor(d, portal);
+      const start = portalPath(role, d.portals);
+      const base = JSON.parse(
+        readFileSync(
+          serverless
+            ? new URL("./public/manifest.webmanifest", import.meta.url)
+            : join(root, "dist", "manifest.webmanifest"),
+          "utf8",
+        ),
+      );
+      res.setHeader("Content-Type", mime[".webmanifest"]);
+      res.end(
+        JSON.stringify({
+          ...base,
+          name: "SkillTrail " + role,
+          short_name: "SkillTrail " + role,
+          id: start,
+          start_url: start,
+          scope: start,
+        }),
+      );
+      return;
+    }
     if (
       hosted &&
       path === "/api" &&

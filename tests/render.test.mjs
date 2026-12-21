@@ -191,6 +191,23 @@ test("Render serves the built app, setup, role pages and same-origin API on one 
   const root = await send("/");
   assert.equal(root.status, 200);
   assert.match(root.body, /id="root"/);
+  assert.match(root.body, /rel="apple-touch-icon"/);
+  const publicManifest = await send("/manifest.webmanifest");
+  assert.match(
+    publicManifest.headers["content-type"],
+    /application\/manifest\+json/,
+  );
+  const webapp = JSON.parse(publicManifest.body);
+  assert.equal(webapp.start_url, "/student.platform");
+  assert.equal(webapp.display, "standalone");
+  assert.equal(webapp.id, webapp.start_url);
+  assert.deepEqual(
+    webapp.icons.map((x) => x.sizes),
+    ["192x192", "512x512", "512x512"],
+  );
+  assert(webapp.icons.some((x) => x.purpose === "maskable"));
+  for (const { src } of webapp.icons)
+    assert.equal((await send(src)).headers["content-type"], "image/png");
   for (const path of ["/setup", "/student.platform", "/s/sample-role_key"])
     assert.equal((await send(path)).body, root.body);
   const script = root.body.match(/src="(\/assets\/[^"]+\.js)"/)[1];
@@ -257,6 +274,42 @@ test("Render serves the built app, setup, role pages and same-origin API on one 
     password: "Testing only 2026",
   });
   const portal = result.data.roleLinks.Administrator;
+  const ids = new Set([webapp.id]);
+  for (const [role, key] of Object.entries(result.data.roleLinks)) {
+    assert(!publicManifest.body.includes(key));
+    if (role === "Student") continue;
+    const reply = await send("/api?manifest=" + key);
+    assert.equal(reply.status, 200);
+    assert.equal(reply.headers["cache-control"], "no-store");
+    assert.match(reply.headers["content-type"], /application\/manifest\+json/);
+    assert.equal(reply.headers["set-cookie"], undefined);
+    const app = JSON.parse(reply.body);
+    assert.equal(app.name, "SkillTrail " + role);
+    assert.equal(app.display, "standalone");
+    assert.equal(app.start_url, "/s/" + key);
+    assert.equal(app.id, app.start_url);
+    assert.equal(app.scope, app.start_url);
+    ids.add(app.id);
+    assert.deepEqual(app.icons, webapp.icons);
+    for (const secret of [
+      setupKey,
+      email,
+      ...Object.values(result.data.roleLinks),
+    ])
+      if (secret !== key) assert(!reply.body.includes(secret));
+  }
+  assert.equal(ids.size, 7);
+  for (const bad of [
+    "",
+    "Teacher",
+    "x".repeat(24),
+    portal + "&code=test",
+    portal + "%2Fother",
+  ]) {
+    const reply = await send("/api?manifest=" + bad);
+    assert.equal(reply.status, 400);
+    assert(!reply.body.includes(portal));
+  }
   assert(cookies.has("skilltrail"));
   assert.equal((await api("config", { portal })).signedIn, true);
   assert.equal((await api("config")).signedIn, false);

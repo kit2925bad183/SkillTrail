@@ -59,19 +59,20 @@ import "./studio.css";
 import "./kit.css";
 import "./learning.css";
 import { EmailReturn, readEmailReturn } from "./emailReturn";
+import { InstallProvider } from "./install";
 
 const emailReturn = readEmailReturn();
-// The Render fallback only handles navigations and does not subscribe to push.
-if (
-  location.hostname.endsWith(".onrender.com") &&
-  "serviceWorker" in navigator
-) {
+// Installing the worker never requests notification permission.
+if (window.isSecureContext && "serviceWorker" in navigator) {
   try {
     sessionStorage.removeItem("skilltrail-recovery");
-    void navigator.serviceWorker.register("/sw.js").catch(() => {});
   } catch {
-    // Private browsing policies can disable storage or service workers.
+    // The worker can still be used when browser storage is disabled.
   }
+  // A restricted browser may deny access before register returns a promise.
+  void Promise.resolve()
+    .then(() => navigator.serviceWorker.register("/sw.js"))
+    .catch(() => {});
 }
 const initialHash = location.hash.slice(1);
 const setupEntry = location.pathname === "/setup";
@@ -277,7 +278,7 @@ function App() {
   if (cfg.tour && !d && ready) return <Tour pages={cfg.pages} />;
   if (!d)
     return (
-      <>
+      <InstallProvider role={cfg.demo ? "" : cfg.role}>
         {!step ? (
           <Start cfg={cfg} enter={() => enter(true)} />
         ) : (
@@ -288,7 +289,7 @@ function App() {
             {error}
           </div>
         )}
-      </>
+      </InstallProvider>
     );
   const ctx = {
     d: { ...d, channels: cfg.channels, cloud: !!cfg.auth },
@@ -303,27 +304,29 @@ function App() {
     exit: () => exit(),
   };
   return (
-    <Context.Provider value={ctx}>
-      <Shell theme={theme} toggle={toggle}>
-        {error && <p className="alert">{error}</p>}
-        <Content />
-      </Shell>
-      {box.kind && (
-        <Dialog
-          kind={box.kind}
-          x={box.record}
-          key={box.kind + (box.record?.id || "")}
-        />
-      )}
-      {toast && (
-        <div className="toast" role="status">
-          {toast}
-          <button onClick={() => T("")} aria-label="Dismiss message">
-            <X size={18} />
-          </button>
-        </div>
-      )}
-    </Context.Provider>
+    <InstallProvider role={d.demo || d.tour ? "" : d.me.role}>
+      <Context.Provider value={ctx}>
+        <Shell theme={theme} toggle={toggle}>
+          {error && <p className="alert">{error}</p>}
+          <Content />
+        </Shell>
+        {box.kind && (
+          <Dialog
+            kind={box.kind}
+            x={box.record}
+            key={box.kind + (box.record?.id || "")}
+          />
+        )}
+        {toast && (
+          <div className="toast" role="status">
+            {toast}
+            <button onClick={() => T("")} aria-label="Dismiss message">
+              <X size={18} />
+            </button>
+          </div>
+        )}
+      </Context.Provider>
+    </InstallProvider>
   );
 }
 function Content() {

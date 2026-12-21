@@ -22,28 +22,29 @@ self.addEventListener("notificationclick", (e) => {
 
 // On repeat visits a sleeping host can fail before it serves even index.html.
 // Intercept only document reads. Never cache pages, touch /api, or replay forms.
-if (self.location.hostname.endsWith(".onrender.com")) {
-  self.addEventListener("activate", (event) =>
-    event.waitUntil(self.clients.claim()),
+const render = self.location.hostname.endsWith(".onrender.com");
+self.addEventListener("activate", (event) =>
+  event.waitUntil(self.clients.claim()),
+);
+self.addEventListener("fetch", (event) => {
+  const request = event.request;
+  if (
+    request.method !== "GET" ||
+    request.mode !== "navigate" ||
+    request.destination !== "document"
+  )
+    return;
+  const url = new URL(request.url);
+  if (
+    url.origin !== self.location.origin ||
+    url.search ||
+    !/^\/(?:setup|student\.platform|s\/[a-zA-Z0-9_-]+)?$/.test(url.pathname)
+  )
+    return;
+  event.respondWith(
+    render ? openPortal(request) : fetch(request).catch(() => waitingPage()),
   );
-  self.addEventListener("fetch", (event) => {
-    const request = event.request;
-    if (
-      request.method !== "GET" ||
-      request.mode !== "navigate" ||
-      request.destination !== "document"
-    )
-      return;
-    const url = new URL(request.url);
-    if (
-      url.origin !== self.location.origin ||
-      url.search ||
-      !/^\/(?:setup|student\.platform|s\/[a-zA-Z0-9_-]+)?$/.test(url.pathname)
-    )
-      return;
-    event.respondWith(openPortal(request));
-  });
-}
+});
 
 async function openPortal(request) {
   const controller = new AbortController();
@@ -83,7 +84,7 @@ button{border:0;border-radius:12px;background:#007965;color:white;padding:13px 2
 <body><main>
 <header><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="currentColor"/><path d="M8 24h7v-6h6v-6h7" fill="none" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>SkillTrail</header>
 <h1>Connecting to your portal</h1>
-<p role="status">The server may be waking up. This page will retry automatically for up to 90 seconds.</p>
+<p role="status">${render ? "The server may be waking up. This page will retry automatically for up to 90 seconds." : "Check your internet connection and try again. Your campus data needs a connection."}</p>
 <progress aria-label="Waiting for the server"></progress>
 <button type="button">Try again now</button>
 </main>
@@ -123,10 +124,17 @@ async function check() {
   } catch {} finally { clearTimeout(timer); }
   if (!stopped) setTimeout(check, Math.max(0, Math.min(5000, end - Date.now())));
 }
-try {
-  if (Date.now() - Number(sessionStorage.getItem(key)) < 120000) stop();
-  else setTimeout(check, 3000);
-} catch { stop(); }
+if (!navigator.onLine || !${render}) {
+  document.querySelector("h1").textContent = "Unable to connect";
+  statusText.textContent = "Reconnect to the internet to open SkillTrail. Your campus data stays on the server.";
+  document.querySelector("progress").hidden = true;
+  window.addEventListener("online", () => location.reload(), { once: true });
+} else {
+  try {
+    if (Date.now() - Number(sessionStorage.getItem(key)) < 120000) stop();
+    else setTimeout(check, 3000);
+  } catch { stop(); }
+}
 </script></body></html>`,
     {
       status: 503,

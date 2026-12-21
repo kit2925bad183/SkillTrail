@@ -106,6 +106,10 @@ test("Hosted KIT setup, role links, cookies and cron survive a fresh function in
   assert(!JSON.stringify(records.get("campus")).includes(email));
   const portal = result.data.roleLinks.Administrator;
   assert(cookies.has("skilltrail"));
+  const install = await external(url + "?manifest=" + portal);
+  assert.equal(install.status, 200);
+  assert.match(install.headers.get("content-type"), /manifest\+json/);
+  assert.equal((await install.json()).start_url, "/s/" + portal);
   handler = (await import("../server.mjs?cold=3")).handler;
   assert.equal((await send({ op: "config", portal })).signedIn, true);
   assert.equal((await send({ op: "config" })).signedIn, false);

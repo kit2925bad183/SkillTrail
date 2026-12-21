@@ -10,6 +10,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { api, Logo, Form, Field, brand, type Obj } from "./core";
+import { InstallButton } from "./install";
 import {
   codeLifetimeMs,
   resendDelayMs,
@@ -31,6 +32,7 @@ export function Start({ cfg, enter }: { cfg: Obj; enter: () => void }) {
   const [fail, set] = useState(0);
   return (
     <main className="start">
+      <InstallButton />
       <button
         className="launch"
         onClick={enter}
@@ -519,6 +521,7 @@ export function Access({
                 Activate account
               </button>
             </div>
+            <InstallButton />
             {cfg.setup && (
               <button
                 className="linebtn"
