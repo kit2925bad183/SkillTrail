@@ -11,13 +11,13 @@ Use this guide for the KIT site. You need access to the GitHub repository, your 
 1. In the [Supabase dashboard](https://supabase.com/dashboard), open the project dedicated to SkillTrail. Keep the existing project and its original encryption key if the campus already has live records. Local Windows records do not move to Supabase automatically.
 2. In **SQL Editor**, create a query. Review [db/supabase.sql](db/supabase.sql) and run it in the intended project. It creates the protected records table and restricts access. Check any existing table with this name before running the script.
 3. In **Authentication**, enable email authentication and email confirmation. Disable public sign-ups. SkillTrail uses invitations.
-4. In **Authentication → Emails**, edit **Invite user**, **Magic link or OTP** and **Reset password**. Save each [email template](https://supabase.com/docs/guides/auth/auth-email-templates) with the subject **Your SkillTrail verification code** and the following body. The app accepts digits only. Use an email OTP expiry of at least 240 seconds in the email provider settings. SkillTrail enforces its own four-minute deadline.
+4. Set up a verified [custom SMTP sender in Supabase Auth](https://supabase.com/docs/guides/auth/auth-smtp) **before editing the templates**. [Free projects created on or after June 3, 2026](https://supabase.com/docs/guides/auth/auth-email-templates) cannot change templates with the built-in sender. This applies even to the first administrator. An existing Send Email hook must deliver the numeric code itself. The built-in sender is limited to project team members. Configure app invitations and reminders separately on Vercel.
+5. In **Authentication → Emails**, edit **Invite user**, **Magic link or OTP** and **Reset password**. Save each [email template](https://supabase.com/docs/guides/auth/auth-email-templates) with the subject **Your SkillTrail verification code** and the following body. Reopen the templates and confirm the saved text. Use an email OTP expiry of at least 240 seconds in the provider settings. SkillTrail enforces a four-minute deadline.
 
    ```html
    <p>Your SkillTrail code is <strong>{{ .Token }}</strong>. Enter it within 4 minutes. Never share this code.</p>
    ```
 
-5. Configure a verified [custom SMTP sender in Supabase Auth](https://supabase.com/docs/guides/auth/auth-smtp) before inviting people outside the project team. Configure the same sender separately in Vercel for SkillTrail invitations and reminders.
 6. Find the project URL, publishable key and server secret in the Supabase dashboard. Use keys belonging to the same project. Keep the server secret private.
 
 ## 2. Prepare the private values

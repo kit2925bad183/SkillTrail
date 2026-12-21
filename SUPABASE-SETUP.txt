@@ -24,6 +24,11 @@ into chat, a document, frontend code, or a NEXT_PUBLIC_ or VITE_ setting.
    project could be affected. Review administrator access before rollout.
    Failed cleanup is retried while the server runs.
 
+   Set up custom SMTP in Supabase Auth before editing the templates.
+   Free projects created on or after June 3, 2026 cannot change templates
+   with the built-in sender, even for the first administrator.
+   https://supabase.com/docs/guides/auth/auth-email-templates
+
    Under Authentication, open Email Templates. Put the following HTML
    into each of Invite user, Magic link or OTP, and Reset password.
    Save each template. Use text that clearly identifies your college.
@@ -33,8 +38,7 @@ into chat, a document, frontend code, or a NEXT_PUBLIC_ or VITE_ setting.
 
    Set the Site URL to the app origin, initially http://127.0.0.1:4178
    for a private test, or your actual HTTPS origin after hosting.
-   Configure a verified custom SMTP sender in Supabase Auth before inviting
-   students outside the project team. Check sending limits and spam filters.
+   Check sending limits and spam filters.
    This is independent of SkillTrail's optional local SMTP notification setup.
 
 3. Connect the server
