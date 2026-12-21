@@ -61,6 +61,18 @@ import "./learning.css";
 import { EmailReturn, readEmailReturn } from "./emailReturn";
 
 const emailReturn = readEmailReturn();
+// The Render fallback only handles navigations and does not subscribe to push.
+if (
+  location.hostname.endsWith(".onrender.com") &&
+  "serviceWorker" in navigator
+) {
+  try {
+    sessionStorage.removeItem("skilltrail-recovery");
+    void navigator.serviceWorker.register("/sw.js").catch(() => {});
+  } catch {
+    // Private browsing policies can disable storage or service workers.
+  }
+}
 const initialHash = location.hash.slice(1);
 const setupEntry = location.pathname === "/setup";
 const initialSecret = initialHash.startsWith("owner=")
