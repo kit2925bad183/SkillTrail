@@ -252,7 +252,9 @@ test("Render serves the built app, setup, role pages and same-origin API on one 
   const result = await api("setup", {
     email,
     setupKey,
-    pin: "123456",
+    pin:
+      "https://mock.supabase.co/auth/v1/verify?type=invite&token=" +
+      "a".repeat(64),
     name: "Owner",
     password: "Testing only 2026",
   });

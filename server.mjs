@@ -790,6 +790,9 @@ export async function handler(req, res) {
     res.setHeader("Content-Type", mime[extname(file)]);
     createReadStream(file).pipe(res);
   } catch (err) {
+    // Supabase SSR can set session cookies before SkillTrail checks the
+    // verified address, membership and database write. Discard on failure.
+    res.removeHeader("Set-Cookie");
     const safe = err instanceof Validation;
     if (!safe) console.error("Request failed:", err.name);
     res.writeHead(safe ? 400 : 500, { "Content-Type": "application/json" });

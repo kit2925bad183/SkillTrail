@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import {
   ArrowLeft,
   Mail,
+  Link2,
+  Hash,
   Eye,
   EyeOff,
   LockKeyhole,
@@ -9,6 +11,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { api, Logo, Form, Field, brand, type Obj } from "./core";
+import { readVerificationLink } from "../utils/supabase/verification.mjs";
 function Campus({ cfg }: { cfg: Obj }) {
   return (
     <div className="schoolBrand">
@@ -121,6 +124,7 @@ export function Access({
     [error, warn] = useState(""),
     [wait, load] = useState(false),
     [seconds, setSeconds] = useState(0),
+    [useLink, setUseLink] = useState(false),
     [mail, setMail] = useState(""),
     [initial, begin] = useState<Obj>({});
   useEffect(() => {
@@ -142,6 +146,7 @@ export function Access({
       if (!mail.includes("@")) setMail("");
     }
     change(p);
+    setUseLink(false);
     show(false);
     say("");
     warn("");
@@ -175,9 +180,14 @@ export function Access({
         code.focus();
       }
       say(
-        reset
-          ? "If the account exists, check your inbox and spam for the latest recovery code."
-          : "Request accepted. Enter the newest numeric code from your inbox or spam within 10 minutes. Leave this page open.",
+        cfg.auth
+          ? (reset
+              ? "If the account exists, check your email."
+              : "Check your inbox and spam.") +
+              " Use the newest code or copy the unopened email link here within 10 minutes."
+          : reset
+            ? "If the account exists, check your inbox and spam for the latest recovery code."
+            : "Request accepted. Enter the newest numeric code from your inbox or spam within 10 minutes. Leave this page open.",
       );
     } catch (e: any) {
       warn(e.message);
@@ -186,8 +196,17 @@ export function Access({
     }
   }
   async function submit(v: Obj) {
+    if (wait) throw Error("Wait for the email request to finish.");
     if (!signin && v.password !== v.confirm)
       throw Error("Your passwords must match.");
+    if (needsEmail && useLink) {
+      const link = readVerificationLink(v.pin, cfg.auth.url);
+      if (!link || (link.type === "recovery") !== reset)
+        throw Error(
+          "Copy the original link from your latest SkillTrail email. If you received digits, choose Numeric code.",
+        );
+      v.pin = link.clean;
+    }
     if (join && !v.invite && !v.pin)
       throw Error("Enter your private invitation or an email code.");
     if (join && v.starter && v.starter === v.password)
@@ -373,37 +392,82 @@ export function Access({
                   {error}
                 </div>
               )}
-              {setup && cfg.auth && (
-                <details className="codeHelp">
-                  <summary>Already opened an invitation?</summary>A link can
-                  verify your email without completing college setup. Request a
-                  fresh code here. If the email only has a button, add{" "}
-                  <code>{"{{ .Token }}"}</code> to the Invite user and Magic
-                  Link templates in Supabase before trying again.
-                </details>
+              {needsEmail && (
+                <div
+                  className="verificationChoice"
+                  role="group"
+                  aria-label="Verification method"
+                >
+                  <button
+                    type="button"
+                    aria-pressed={!useLink}
+                    onClick={() => setUseLink(false)}
+                  >
+                    <Hash size={16} aria-hidden="true" /> Numeric code
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={useLink}
+                    onClick={() => setUseLink(true)}
+                  >
+                    <Link2 size={16} aria-hidden="true" /> Email link
+                  </button>
+                </div>
               )}
-              {(reset || emailOn) && (
-                <Field
-                  label={
-                    emailOn
-                      ? reset && !cfg.auth
-                        ? "Email code or recovery key"
-                        : join && !cfg.auth && !initial.collect
-                          ? "Email code (or use private invitation above)"
-                          : "Email verification code"
-                      : "Saved recovery key"
-                  }
-                  name="pin"
-                  inputMode={cfg.auth ? "numeric" : undefined}
-                  pattern={cfg.auth ? "[0-9]{4,10}" : undefined}
-                  title={
-                    cfg.auth
-                      ? "Enter the numeric code from your latest email"
-                      : undefined
-                  }
-                  optional={join && !cfg.auth && !initial.collect}
-                  autoComplete="one-time-code"
-                />
+              {needsEmail && useLink ? (
+                <>
+                  <div className="codeHelp" id="linkInstructions">
+                    In your newest email, right-click or press and hold the
+                    button. Choose <strong>Copy link address</strong> and paste
+                    it below. Keep the link private. Opening it first can use it
+                    up.
+                  </div>
+                  <Field
+                    key="link"
+                    name="pin"
+                    type="password"
+                    label="Private email link"
+                    placeholder="Paste the unopened link here"
+                    aria-describedby="linkInstructions"
+                    autoComplete="off"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    maxLength={4096}
+                  />
+                </>
+              ) : (
+                (reset || emailOn) && (
+                  <Field
+                    key="code"
+                    label={
+                      emailOn
+                        ? reset && !cfg.auth
+                          ? "Email code or recovery key"
+                          : join && !cfg.auth && !initial.collect
+                            ? "Email code (or use private invitation above)"
+                            : "Email verification code"
+                        : "Saved recovery key"
+                    }
+                    name="pin"
+                    inputMode={cfg.auth ? "numeric" : undefined}
+                    pattern={cfg.auth ? "[0-9]{4,10}" : undefined}
+                    title={
+                      cfg.auth
+                        ? "Enter the numeric code from your latest email"
+                        : undefined
+                    }
+                    optional={join && !cfg.auth && !initial.collect}
+                    autoComplete="one-time-code"
+                  />
+                )
+              )}
+              {needsEmail && (
+                <details className="codeHelp">
+                  <summary>Already opened the email link?</summary>
+                  Request a fresh email here. If the message contains a button
+                  instead of digits, select <strong>Email link</strong> above
+                  and copy the new link without opening it.
+                </details>
               )}
             </>
           )}

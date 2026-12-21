@@ -17,6 +17,7 @@ import {
 } from "./campus.mjs";
 import { channels } from "./notifications.mjs";
 import ssr from "../vendor/ssr.cjs";
+import { readVerificationLink } from "../utils/supabase/verification.mjs";
 export const derive = async (p, s = key()) =>
   s +
   ":" +
@@ -182,18 +183,25 @@ async function challenge(
   }
   const pending = db ? saved?.value : codes.get(identifier);
   assert(
-    pending && pending.until > Date.now() && ++pending.tries <= 5,
-    "Use Send email code to request a fresh code. Enter it here within 10 minutes.",
+    pending && pending.until > Date.now() && pending.tries < 5,
+    "Select Send email code and use the new code or unopened link within 10 minutes.",
   );
+  const value = typeof pin === "string" ? pin.trim() : "";
+  const link = readVerificationLink(value, config.url);
+  assert(
+    /^[0-9]{4,10}$/.test(value) || (link && link.type === pending.type),
+    "Use the code or original verification link from your latest SkillTrail request.",
+  );
+  pending.tries++;
   if (db) await db.save(codeKey, pending, saved.revision);
-  const { data, error } = await client.auth.verifyOtp({
-    email: address,
-    token: text(pin, 20),
-    type: pending.type,
-  });
+  const { data, error } = await client.auth.verifyOtp(
+    link
+      ? { token_hash: link.tokenHash, type: pending.type }
+      : { email: address, token: value, type: pending.type },
+  );
   assert(
     !error && data?.user?.email === address && data.user.email_confirmed_at,
-    "The code is invalid, expired or already used. Enter the latest numeric code or request a fresh one.",
+    "The code or link is invalid, expired or already used. Request a fresh email and use it here without opening the link.",
   );
   codes.delete(identifier);
   return data.user;

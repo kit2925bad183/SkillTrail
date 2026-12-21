@@ -732,6 +732,27 @@ img.plogo {
   }
 }
 
+.login .verificationChoice {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 4px;
+  gap: 4px;
+  border-radius: 13px;
+  background: var(--back);
+  border: 1px solid var(--line);
+}
+.login .verificationChoice button {
+  min-height: 42px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  gap: 5px;
+  color: var(--mute);
+}
+.login .verificationChoice button[aria-pressed="true"] {
+  color: var(--teal);
+  background: var(--soft);
+  box-shadow: inset 0 0 0 1px var(--teal);
+}
 .login .codeHelp {
   font-size: 0.875rem;
   line-height: 1.55;

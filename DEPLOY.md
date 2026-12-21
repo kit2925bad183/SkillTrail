@@ -11,7 +11,7 @@ Use this guide for the KIT site. You need access to the GitHub repository, your 
 1. In the [Supabase dashboard](https://supabase.com/dashboard), open the project dedicated to SkillTrail. Keep the existing project and its original encryption key if the campus already has live records. Local Windows records do not move to Supabase automatically.
 2. In **SQL Editor**, create a query. Review [db/supabase.sql](db/supabase.sql) and run it in the intended project. It creates the protected records table and restricts access. Check any existing table with this name before running the script.
 3. In **Authentication**, enable email authentication and email confirmation. Disable public sign-ups. SkillTrail uses invitations.
-4. In the email templates for **Invite user**, **Magic link** and **Reset password**, replace the confirmation button or link with the following line. The app expects a code that the user can type.
+4. For numeric codes, replace the confirmation button in the **Invite user**, **Magic link** and **Reset password** templates with the following line. Codes are easier to use if email scanners open links automatically.
 
    ```html
    <p>Your SkillTrail verification code is <strong>{{ .Token }}</strong>.</p>
@@ -60,7 +60,7 @@ You can use `SMTP_URL` and `MAIL_FROM` instead of the Gmail settings. Read [ALER
 ## First administrator sign-in
 
 1. Open your production domain with `/setup` at the end. Copy the **value** of `SKILLTRAIL_SETUP_KEY` from your private hosting settings into the masked **Setup key** field and select **Continue**. Keep the key out of URLs and screenshots.
-2. On **Set up a college**, verify the owner email with the code from Supabase, choose a personal SkillTrail password and complete setup. If KIT is already registered, choose **Sign in** with the original account.
+2. On **Set up a college**, select **Send email code**. Enter the newest code within ten minutes. If the email contains a button, copy its link address without opening it and select **Email link** to paste it privately in SkillTrail. Choose a personal password and complete setup. If KIT is already registered, choose **Sign in** with the original account.
 3. Open **Sign-in links** on the administrator dashboard. Save the **Administrator** address for future use. Only the original administrator sees the complete directory. Do not share the owner setup address.
 4. Create the **AIDS** department. Invite two different teachers and assign them to **AIDS-A** as **Class adviser** and **Mentor**. Use **People** for single invitations or **Bulk import** for students in that class. Use the [class setup notes](AIDS-A-START.txt) for a privately supplied KIT class file.
 

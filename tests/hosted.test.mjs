@@ -22,7 +22,14 @@ test("Hosted KIT setup, role links, cookies and cron survive a fresh function in
   });
   const external = global.fetch;
   const records = new Map();
-  t.mock.method(globalThis, "fetch", mockSupabase(email, records));
+  const mock = mockSupabase(email, records);
+  const other = mockSupabase("different@example.org", records);
+  let mismatched = false;
+  t.mock.method(globalThis, "fetch", async (url, opts) =>
+    mismatched && new URL(url).pathname === "/auth/v1/verify"
+      ? other(url, opts)
+      : mock(url, opts),
+  );
   const server = createServer();
   let handler = (await import("../api/index.js")).default;
   server.on("request", async (req, res) => {
@@ -64,6 +71,30 @@ test("Hosted KIT setup, role links, cookies and cron survive a fresh function in
   assert.equal(config.ownerEmail, email);
   await send({ op: "emailCode", flow: "setup", setupKey, email });
   assert([...records.keys()].some((x) => x.startsWith("challenge-")));
+  mismatched = true;
+  const attempt = await external(url, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      "x-skilltrail": "web",
+      origin: process.env.PUBLIC_ORIGIN,
+    },
+    body: JSON.stringify({
+      op: "setup",
+      setupKey,
+      email,
+      name: "Owner",
+      pin:
+        "https://mock.supabase.co/auth/v1/verify?type=invite&token=" +
+        "f".repeat(64),
+      password: "Only for tests",
+    }),
+  });
+  assert.equal(attempt.status, 400);
+  assert.deepEqual(attempt.headers.getSetCookie(), []);
+  assert(!records.has("campus"));
+  assert(!(await attempt.text()).includes("f".repeat(64)));
+  mismatched = false;
   handler = (await import("../server.mjs?cold=2")).handler;
   const result = await send({
     op: "setup",
