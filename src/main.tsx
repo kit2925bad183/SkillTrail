@@ -60,6 +60,7 @@ import "./kit.css";
 import "./learning.css";
 import { EmailReturn, readEmailReturn } from "./emailReturn";
 import { InstallProvider } from "./install";
+import { openPortal } from "./boot";
 
 const emailReturn = readEmailReturn();
 // Installing the worker never requests notification permission.
@@ -178,21 +179,25 @@ function App() {
   useEffect(() => {
     if (setupEntry && !secret) return;
     let active = true;
+    const request = new AbortController();
+    const limit = window.setTimeout(() => request.abort(), 100_000);
     E("");
     loaded(false);
-    api("config", { setupKey: secret })
-      .then(async (cfg) => {
+    openPortal(secret, !!invite, request.signal)
+      .then(async ({ data, ...cfg }) => {
         if (!active) return;
         setCfg((c) => ({ ...c, ...cfg, setupKey: secret }));
         if (cfg.signedIn && cfg.role === "Administrator" && secret) {
-          const r = await api("load", { setupKey: secret });
+          const r = await api("load", { setupKey: secret }, request.signal);
+          if (!active) return;
           if (r.data) {
             welcome(r);
             return;
           }
         }
         if (cfg.signedIn && (!invite || cfg.tour)) {
-          const r = await api("load");
+          const r = data ? { data } : await api("load", {}, request.signal);
+          if (!active) return;
           if (r.data) {
             set(r.data);
             enter(true);
@@ -209,15 +214,22 @@ function App() {
       })
       .catch((e) => {
         if (active) {
-          E(e.message);
+          E(
+            request.signal.aborted
+              ? "Connection timed out. Try again."
+              : e.message,
+          );
           if (setupEntry) setSecret("");
         }
       })
       .finally(() => {
+        clearTimeout(limit);
         if (active) loaded(true);
       });
     return () => {
       active = false;
+      clearTimeout(limit);
+      request.abort();
     };
   }, [attempt, secret]);
   useEffect(() => {
@@ -263,24 +275,22 @@ function App() {
         }}
       />
     );
-  if (!ready || (!d && !cfg.role && !cfg.tour && error))
+  if (ready && !d && !cfg.role && !cfg.tour && error)
     return (
       <main className="bootStatus" role="status">
-        <img alt="" width={48} src="/brand/trail.svg" />
-        <strong>{error || "Checking your session…"}</strong>
-        {error && (
-          <button className="primary" onClick={() => retry((v) => v + 1)}>
-            Try again
-          </button>
-        )}
+        <img alt="" width={48} src="/brand/mark-128.png" />
+        <strong>{error}</strong>
+        <button className="primary" onClick={() => retry((v) => v + 1)}>
+          Try again
+        </button>
       </main>
     );
   if (cfg.tour && !d && ready) return <Tour pages={cfg.pages} />;
-  if (!d)
+  if (!ready || !d)
     return (
-      <InstallProvider role={cfg.demo ? "" : cfg.role}>
-        {!step ? (
-          <Start cfg={cfg} enter={() => enter(true)} />
+      <InstallProvider role={!ready || cfg.demo ? "" : cfg.role}>
+        {!step || !ready ? (
+          <Start cfg={cfg} loading={!ready} enter={() => enter(true)} />
         ) : (
           <Access cfg={cfg} back={() => enter(false)} done={welcome} />
         )}

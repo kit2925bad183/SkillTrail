@@ -25,11 +25,14 @@ test("Hosted KIT setup, role links, cookies and cron survive a fresh function in
   const mock = mockSupabase(email, records);
   const other = mockSupabase("different@example.org", records);
   let mismatched = false;
-  t.mock.method(globalThis, "fetch", async (url, opts) =>
-    mismatched && new URL(url).pathname === "/auth/v1/verify"
+  let reads = 0;
+  t.mock.method(globalThis, "fetch", async (url, opts) => {
+    if (new URL(url).pathname.startsWith("/rest/") && opts.method === "GET")
+      reads++;
+    return mismatched && new URL(url).pathname === "/auth/v1/verify"
       ? other(url, opts)
-      : mock(url, opts),
-  );
+      : mock(url, opts);
+  });
   const server = createServer();
   let handler = (await import("../api/index.js")).default;
   server.on("request", async (req, res) => {
@@ -66,6 +69,8 @@ test("Hosted KIT setup, role links, cookies and cron survive a fresh function in
     return j;
   }
   assert.equal((await send({ op: "config" })).ownerEmail, undefined);
+  assert.equal((await send({ op: "config", resume: true })).data, undefined);
+  assert.equal(reads, 0);
   const config = await send({ op: "config", setupKey });
   assert.equal(config.setup, true);
   assert.equal(config.ownerEmail, email);
@@ -115,6 +120,12 @@ test("Hosted KIT setup, role links, cookies and cron survive a fresh function in
   assert.equal((await send({ op: "config" })).signedIn, false);
   const loaded = await send({ op: "load", portal });
   assert.equal(loaded.data.me.role, "Administrator");
+  const before = reads;
+  const resumed = await send({ op: "config", portal, resume: true });
+  assert.equal(reads - before, 1);
+  assert.equal(resumed.data.me.id, loaded.data.me.id);
+  assert.equal(resumed.data.rev, loaded.data.rev);
+  assert.equal((await send({ op: "config", resume: true })).data, undefined);
   assert.equal(
     (
       await send({

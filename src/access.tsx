@@ -28,15 +28,32 @@ function Campus({ cfg }: { cfg: Obj }) {
     </div>
   );
 }
-export function Start({ cfg, enter }: { cfg: Obj; enter: () => void }) {
+export function Start({
+  cfg,
+  enter,
+  loading,
+}: {
+  cfg: Obj;
+  enter: () => void;
+  loading: boolean;
+}) {
   const [fail, set] = useState(0);
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    if (!loading) return;
+    const timer = window.setTimeout(() => setSlow(true), 2200);
+    return () => clearTimeout(timer);
+  }, [loading]);
   return (
     <main className="start">
       <InstallButton />
       <button
-        className="launch"
+        className={loading ? "launch connecting" : "launch"}
         onClick={enter}
-        aria-label="Open SkillTrail sign-in"
+        disabled={loading}
+        aria-label={
+          loading ? "Connecting to SkillTrail" : "Open SkillTrail sign-in"
+        }
       >
         {fail ? (
           <Logo />
@@ -50,8 +67,19 @@ export function Start({ cfg, enter }: { cfg: Obj; enter: () => void }) {
             alt="SkillTrail"
           />
         )}
-        <span className="portalEnter">
-          {cfg.role || "KIT"} sign-in <ArrowRight size={17} />
+        <span className="portalEnter" role="status">
+          {loading ? (
+            <>
+              <span className="startSpinner" aria-hidden="true" />
+              {slow
+                ? "Starting the server. This can take a minute."
+                : "Connecting…"}
+            </>
+          ) : (
+            <>
+              {cfg.role || "KIT"} sign-in <ArrowRight size={17} />
+            </>
+          )}
         </span>
       </button>
     </main>

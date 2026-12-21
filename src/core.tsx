@@ -194,7 +194,7 @@ export const brand = "/brand/";
 export function Logo() {
   return (
     <span className="brand">
-      <img alt="" src={brand + "skilltrail-mark.png"} />
+      <img alt="" src={brand + "mark-128.png"} />
       <span>
         Skill<b>Trail</b>
       </span>
@@ -349,8 +349,13 @@ export function csv(name: string, rows: unknown[][]) {
     "text/csv",
   );
 }
-export async function api(op: string, v: Obj = {}): Promise<Obj> {
+export async function api(
+  op: string,
+  v: Obj = {},
+  signal?: AbortSignal,
+): Promise<Obj> {
   const response = await fetch("/api", {
+    signal,
     method: "POST",
     credentials: "same-origin",
     headers: { "Content-Type": "application/json", "X-SkillTrail": "web" },
@@ -367,7 +372,12 @@ export async function api(op: string, v: Obj = {}): Promise<Obj> {
     error: "Could not read the server response. Reopen SkillTrail.",
   }));
   if (!response.ok || r.error)
-    throw new Error(r.error || "Could not complete this action.");
+    throw Object.assign(
+      new Error(r.error || "Could not complete this action."),
+      {
+        status: response.status,
+      },
+    );
   return r;
 }
 export function Modal({

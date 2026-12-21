@@ -104,6 +104,18 @@ test("Single KIT setup, account isolation, private role links, session revocatio
     assert.equal(c.signedIn, false);
     assert(!c.roleLinks && !c.ownerEmail && !c.setup);
     assert(!Object.values(links).some((k) => JSON.stringify(c).includes(k)));
+    assert.equal(
+      (await outsider("config", { portal: token, resume: true })).data,
+      undefined,
+    );
+    const start = await owner("config", { portal: token, resume: true });
+    if (role === "Administrator") {
+      assert.equal(start.data.me.id, ownerSetup.data.me.id);
+      assert.deepEqual(start.data.roleLinks, links);
+    } else {
+      assert.equal(start.signedIn, false);
+      assert.equal(start.data, undefined);
+    }
     if (role !== "Administrator") {
       const otherPortal = await owner("config", { portal: token });
       assert(!otherPortal.signedIn);
@@ -452,7 +464,11 @@ test("Single KIT setup, account isolation, private role links, session revocatio
   await stop();
   await start();
   assert.equal((await teacher("config")).signedIn, false);
+  assert.equal((await teacher("config", { resume: true })).data, undefined);
   assert.equal((await student("config")).signedIn, true);
+  const returning = await student("config", { portal: "", resume: true });
+  assert.equal(returning.data.me.role, "Student");
+  assert.equal(returning.data.roleLinks, undefined);
   const creds = { email: "student@a.invalid", password };
   let fresh = await student("login", creds);
   assert.equal(fresh.data.studio.run.course, "python");
@@ -474,5 +490,8 @@ test("Single KIT setup, account isolation, private role links, session revocatio
   assert.equal((await deputy("load")).expired, true);
   await deputy("login", credentials, true);
   await owner("access", { id: userId });
+  const blocked = await student("config", { portal: "", resume: true });
+  assert.equal(blocked.signedIn, false);
+  assert.equal(blocked.data, undefined);
   assert.equal((await student("load")).expired, true);
 });

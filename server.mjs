@@ -195,7 +195,36 @@ async function handle(req, res, b, refreshed) {
         owner,
         "Invalid setup key. Check SKILLTRAIL_SETUP_KEY in your hosting settings or reopen the local owner link.",
       );
-    const d = (await db.get("campus"))?.value.campuses[0];
+    // Resume through the ordinary load path so refresh, revocation, role and
+    // membership checks still run. Never trust a role supplied by the client.
+    if (
+      b.resume === true &&
+      s &&
+      !s.demo &&
+      !owner &&
+      (s.role === "Student"
+        ? !b.portal
+        : s.portalDigest && s.portalDigest === hash(b.portal || ""))
+    ) {
+      const { data } = await handle(req, res, { op: "load", portal: b.portal });
+      if (data)
+        return {
+          auth,
+          role: data.me.role,
+          school: collegeName,
+          setup: false,
+          demo: false,
+          signedIn: true,
+          channels: channels(),
+          data,
+        };
+      s = null;
+    }
+    // A public, signed-out student visit needs no campus record.
+    const d =
+      owner || b.portal
+        ? (await db.get("campus"))?.value.campuses[0]
+        : undefined;
     if (b.portal && !d)
       throw new Validation(
         "The institution is not set up yet. Contact the administrator.",

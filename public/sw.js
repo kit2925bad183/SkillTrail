@@ -5,7 +5,7 @@ self.addEventListener("push", (e) => {
       body: "Open your inbox for details.",
       tag: data.tag,
       data: { inbox: data.inbox },
-      icon: "/brand/skilltrail-mark.png",
+      icon: "/brand/app-192.png",
     }),
   );
 });
@@ -20,29 +20,82 @@ self.addEventListener("notificationclick", (e) => {
   );
 });
 
-// On repeat visits a sleeping host can fail before it serves even index.html.
-// Intercept only document reads. Never cache pages, touch /api, or replay forms.
+// Vite supplies a release-specific allowlist. Navigation responses, API
+// traffic and private role manifests are never written to the cache.
+const shell = null;
+const prefix = "skilltrail-shell-";
+const cacheName = prefix + shell?.version;
 const render = self.location.hostname.endsWith(".onrender.com");
+if (shell) {
+  self.addEventListener("install", (event) => {
+    event.waitUntil(
+      (async () => {
+        const cache = await caches.open(cacheName);
+        // Integrity rejects gateway HTML, redirects, and mixed deployments.
+        await cache.addAll(
+          Object.entries(shell.files).map(
+            ([path, integrity]) =>
+              new Request(path, {
+                integrity,
+                credentials: "omit",
+                redirect: "error",
+                referrerPolicy: "no-referrer",
+              }),
+          ),
+        );
+        await self.skipWaiting();
+      })(),
+    );
+  });
+}
 self.addEventListener("activate", (event) =>
-  event.waitUntil(self.clients.claim()),
+  event.waitUntil(
+    (async () => {
+      if (shell) {
+        const old = (await caches.keys()).filter(
+          (key) => key.startsWith(prefix) && key !== cacheName,
+        );
+        await Promise.all(old.map((key) => caches.delete(key)));
+      }
+      await self.clients.claim();
+    })(),
+  ),
 );
+async function cached(path) {
+  try {
+    return await caches.match(path, { cacheName });
+  } catch {
+    return undefined;
+  }
+}
 self.addEventListener("fetch", (event) => {
   const request = event.request;
-  if (
-    request.method !== "GET" ||
-    request.mode !== "navigate" ||
-    request.destination !== "document"
-  )
-    return;
+  if (request.method !== "GET") return;
   const url = new URL(request.url);
+  if (url.origin !== self.location.origin || url.search) return;
+  if (shell && request.mode !== "navigate" && shell.files[url.pathname]) {
+    event.respondWith(
+      cached(url.pathname).then((hit) => hit || fetch(request)),
+    );
+    return;
+  }
   if (
-    url.origin !== self.location.origin ||
-    url.search ||
+    request.mode !== "navigate" ||
+    request.destination !== "document" ||
     !/^\/(?:setup|student\.platform|s\/[a-zA-Z0-9_-]+)?$/.test(url.pathname)
   )
     return;
   event.respondWith(
-    render ? openPortal(request) : fetch(request).catch(() => waitingPage()),
+    (async () => {
+      if (self.navigator?.onLine === false) return waitingPage();
+      if (shell && request.cache !== "reload") {
+        const hit = await cached("/index.html");
+        if (hit) return hit;
+      }
+      return render
+        ? openPortal(request)
+        : fetch(request).catch(() => waitingPage());
+    })(),
   );
 });
 

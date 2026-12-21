@@ -51,7 +51,7 @@ function activityText(x: Obj) {
 function Badge({ name }: { name: string }) {
   return name === "SkillTrail" ? (
     <span className="plogo">
-      <img src="/brand/skilltrail-mark.png" alt="" />
+      <img src="/brand/mark-128.png" alt="" />
     </span>
   ) : (
     <PlatformLogo name={name} />

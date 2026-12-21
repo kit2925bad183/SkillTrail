@@ -166,3 +166,112 @@ test("Only a temporary gateway or connection failure shows the private, bounded 
   }
   assert.equal(nonces.size, 4);
 });
+
+test("Built worker only caches release-pinned public assets and serves the same entry to every role", async () => {
+  const js = readFileSync(new URL("../dist/sw.js", import.meta.url), "utf8");
+  const events = {},
+    removed = [],
+    reads = [];
+  const manifest = JSON.parse(js.match(/const shell = (\{.+\});/)[1]);
+  assert(Object.keys(manifest.files).some((p) => p.endsWith(".js")));
+  assert(Object.keys(manifest.files).some((p) => p.endsWith(".css")));
+  const name = "skilltrail-shell-" + manifest.version;
+  const assets = new Map();
+  const self = {
+    location: new URL(origin),
+    clients: { claim() {} },
+    skipWaiting() {},
+    addEventListener(k, fn) {
+      events[k] = fn;
+    },
+  };
+  const caches = {
+    async open(k) {
+      assert.equal(k, name);
+      return {
+        async addAll(requests) {
+          for (const req of requests) {
+            const path = new URL(req.url).pathname;
+            assert.match(
+              path,
+              /^\/(index\.html|assets\/[\w.-]+\.(js|css)|brand\/(fonts\/)?[\w.-]+\.(png|ttf|webp))$/,
+            );
+            assert.equal(req.credentials, "omit");
+            assert.equal(req.referrerPolicy, "no-referrer");
+            assert.equal(req.redirect, "error");
+            const bytes = readFileSync(
+              new URL("../dist" + path, import.meta.url),
+            );
+            const digest = Buffer.from(
+              await crypto.subtle.digest("SHA-256", bytes),
+            ).toString("base64");
+            assert.equal(req.integrity, "sha256-" + digest);
+            assets.set(path, new Response(bytes));
+          }
+        },
+      };
+    },
+    async keys() {
+      return [name, "skilltrail-shell-previous", "other-app"];
+    },
+    async delete(k) {
+      removed.push(k);
+    },
+    async match(p, opts) {
+      assert.equal(opts.cacheName, name);
+      reads.push(p);
+      return assets.get(p);
+    },
+  };
+  runInNewContext(js, {
+    self,
+    caches,
+    URL,
+    crypto,
+    Response,
+    Request: class extends Request {
+      constructor(input, options) {
+        super(new URL(input, origin), options);
+      }
+    },
+    fetch() {
+      assert.fail("Unexpected network attempt");
+    },
+  });
+  for (const step of ["install", "activate"]) {
+    let operation;
+    events[step]({ waitUntil: (p) => (operation = p) });
+    await operation;
+  }
+  assert.deepEqual(removed, ["skilltrail-shell-previous"]);
+  const visit = (path, method = "GET", mode = "navigate") => {
+    let result;
+    events.fetch({
+      request: {
+        url: new URL(path, origin).href,
+        method,
+        mode,
+        destination: "document",
+      },
+      respondWith(p) {
+        result = p;
+      },
+    });
+    return result;
+  };
+  for (const path of ["/", "/student.platform", "/s/synthetic_role", "/setup"])
+    assert.equal(await visit(path), assets.get("/index.html"));
+  for (const path of [
+    "/api",
+    "/api?manifest=test",
+    "/healthz",
+    "/setup?code=x",
+    "/s/test?token=x",
+    "https://other.invalid/",
+  ])
+    assert.equal(visit(path), undefined);
+  assert.equal(visit("/setup", "POST"), undefined);
+  assert.deepEqual(reads, Array(4).fill("/index.html"));
+  const file = Object.keys(manifest.files).find((path) => path.endsWith(".js"));
+  assert.equal(await visit(file, "GET", "cors"), assets.get(file));
+});
