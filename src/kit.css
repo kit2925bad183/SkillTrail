@@ -796,3 +796,32 @@ img.plogo {
   color: var(--mute);
   line-height: 1.6;
 }
+.setupStatus {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: var(--soft);
+  color: var(--teal);
+  font-size: 14px;
+  font-weight: 700;
+  padding: 11px 14px;
+  border-radius: 12px;
+  margin: -8px 0 18px;
+}
+.setupStatus .startSpinner {
+  border-color: #07837138;
+  border-top-color: currentColor;
+}
+.setupStatus.failed {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  background: #fff0ec;
+  color: #9d3024;
+}
+.setupStatus.failed button {
+  grid-column: 2;
+  text-align: left;
+  text-decoration: underline;
+  color: inherit;
+  font-weight: 700;
+}

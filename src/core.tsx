@@ -1,3 +1,4 @@
+import { readReply } from "./connection";
 import { Crown, KeyRound, MessageCircle } from "lucide-react";
 import React, {
   useState,
@@ -356,6 +357,8 @@ export async function api(
 ): Promise<Obj> {
   const response = await fetch("/api", {
     signal,
+    redirect: "error",
+    referrerPolicy: "no-referrer",
     method: "POST",
     credentials: "same-origin",
     headers: { "Content-Type": "application/json", "X-SkillTrail": "web" },
@@ -368,17 +371,7 @@ export async function api(
         : "",
     }),
   });
-  let r = await response.json().catch(() => ({
-    error: "Could not read the server response. Reopen SkillTrail.",
-  }));
-  if (!response.ok || r.error)
-    throw Object.assign(
-      new Error(r.error || "Could not complete this action."),
-      {
-        status: response.status,
-      },
-    );
-  return r;
+  return readReply(response);
 }
 export function Modal({
   title,
@@ -488,12 +481,14 @@ export function Field({
 }
 export function Form({
   submit,
+  blocked = false,
   onSave,
   children,
   extra,
   cls = "",
 }: {
   submit: string;
+  blocked?: boolean;
   onSave: (values: Obj) => any;
   children: React.ReactNode;
   extra?: React.ReactNode;
@@ -506,7 +501,7 @@ export function Form({
       className={"stack " + cls}
       onSubmit={async (e) => {
         e.preventDefault();
-        if (pending) return;
+        if (pending || blocked) return;
         err("");
         const data = Object.fromEntries(new FormData(e.currentTarget));
         try {
@@ -527,7 +522,7 @@ export function Form({
       )}
       <div className="row end">
         {extra}
-        <button className="primary" disabled={pending}>
+        <button className="primary" disabled={pending || blocked}>
           {pending ? "Please wait…" : submit}
         </button>
       </div>

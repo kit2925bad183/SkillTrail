@@ -201,12 +201,17 @@ async function handle(req, res, b, refreshed) {
       b.resume === true &&
       s &&
       !s.demo &&
-      !owner &&
-      (s.role === "Student"
-        ? !b.portal
-        : s.portalDigest && s.portalDigest === hash(b.portal || ""))
+      (owner
+        ? s.role === "Administrator"
+        : s.role === "Student"
+          ? !b.portal
+          : s.portalDigest && s.portalDigest === hash(b.portal || ""))
     ) {
-      const { data } = await handle(req, res, { op: "load", portal: b.portal });
+      const { data } = await handle(req, res, {
+        op: "load",
+        portal: b.portal,
+        setupKey: b.setupKey,
+      });
       if (data)
         return {
           auth,

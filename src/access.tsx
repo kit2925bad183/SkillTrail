@@ -8,7 +8,10 @@ import {
   LockKeyhole,
   PlayCircle,
   ArrowRight,
+  CircleCheck,
+  WifiOff,
 } from "lucide-react";
+import { prepareSetup, renderHost } from "./boot";
 import { api, Logo, Form, Field, brand, type Obj } from "./core";
 import { InstallButton } from "./install";
 import {
@@ -88,10 +91,31 @@ export function Start({
 export function SetupGate({
   error,
   unlock,
+  busy,
 }: {
   error: string;
   unlock: (key: string) => void;
+  busy: boolean;
 }) {
+  const [attempt, retry] = useState(0);
+  const [status, show] = useState<
+    "connecting" | "starting" | "ready" | "failed"
+  >(renderHost ? "connecting" : "ready");
+  useEffect(() => {
+    if (!renderHost || busy) return;
+    const request = new AbortController();
+    show("connecting");
+    const slow = window.setTimeout(() => show("starting"), 2400);
+    void prepareSetup(request.signal).then((ok) => {
+      clearTimeout(slow);
+      if (!request.signal.aborted) show(ok ? "ready" : "failed");
+    });
+    return () => {
+      clearTimeout(slow);
+      request.abort();
+    };
+  }, [busy, attempt]);
+  const ready = status === "ready" && !busy;
   return (
     <main className="access">
       <section className="login">
@@ -99,15 +123,50 @@ export function SetupGate({
         <Campus cfg={{}} />
         <h1>Set up SkillTrail</h1>
         <p>
-          College owner only. Open your hosting service’s Environment settings
-          and copy the value of{" "}
+          College owner only. In your hosting service’s Environment settings,
+          copy the value of{" "}
           <strong style={{ overflowWrap: "anywhere" }}>
             SKILLTRAIL_SETUP_KEY
           </strong>
           .
         </p>
+        {renderHost && (
+          <div
+            className={"setupStatus " + (busy ? "checking" : status)}
+            role="status"
+          >
+            {busy ? (
+              <>
+                <span className="startSpinner" /> Checking your setup key…
+              </>
+            ) : status === "ready" ? (
+              <>
+                <CircleCheck size={18} /> Server ready
+              </>
+            ) : status === "failed" ? (
+              <>
+                <WifiOff size={18} />
+                <span>
+                  Unable to connect. Check your internet connection and try
+                  again.
+                </span>
+                <button type="button" onClick={() => retry((n) => n + 1)}>
+                  Retry connection
+                </button>
+              </>
+            ) : (
+              <>
+                <span className="startSpinner" />
+                {status === "starting"
+                  ? "Server starting. You can enter your key while you wait."
+                  : "Connecting to SkillTrail…"}
+              </>
+            )}
+          </div>
+        )}
         <Form
-          submit="Continue"
+          submit={busy ? "Checking…" : "Continue"}
+          blocked={!ready}
           onSave={({ key }) => {
             const value = String(key).trim();
             if (!value || value.startsWith("sb_"))
@@ -123,6 +182,7 @@ export function SetupGate({
             type="password"
             autoComplete="off"
             spellCheck={false}
+            readOnly={busy}
           />
           {error && (
             <div className="alert" role="alert">

@@ -180,7 +180,10 @@ function App() {
     if (setupEntry && !secret) return;
     let active = true;
     const request = new AbortController();
-    const limit = window.setTimeout(() => request.abort(), 100_000);
+    const limit = window.setTimeout(
+      () => request.abort(),
+      secret ? 35_000 : 75_000,
+    );
     E("");
     loaded(false);
     openPortal(secret, !!invite, request.signal)
@@ -188,12 +191,14 @@ function App() {
         if (!active) return;
         setCfg((c) => ({ ...c, ...cfg, setupKey: secret }));
         if (cfg.signedIn && cfg.role === "Administrator" && secret) {
-          const r = await api("load", { setupKey: secret }, request.signal);
+          const r = data
+            ? { data }
+            : await api("load", { setupKey: secret }, request.signal);
           if (!active) return;
           if (r.data) {
             welcome(r);
-            return;
           }
+          return;
         }
         if (cfg.signedIn && (!invite || cfg.tour)) {
           const r = data ? { data } : await api("load", {}, request.signal);
@@ -264,9 +269,10 @@ function App() {
     }, 12000);
     return () => clearInterval(poll);
   }, [d?.me.id, d?.rev, d?.streaks?.today]);
-  if (setupEntry && !secret && !d)
+  if (setupEntry && !d && (!secret || !ready))
     return (
       <SetupGate
+        busy={!!secret}
         error={error}
         unlock={(value) => {
           E("");

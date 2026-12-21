@@ -120,6 +120,14 @@ test("Hosted KIT setup, role links, cookies and cron survive a fresh function in
   assert.equal((await send({ op: "config" })).signedIn, false);
   const loaded = await send({ op: "load", portal });
   assert.equal(loaded.data.me.role, "Administrator");
+  const prior = reads;
+  const owner = await send({ op: "config", setupKey, resume: true });
+  assert.equal(reads - prior, 1);
+  assert.equal(owner.role, "Administrator");
+  assert.equal(owner.data.me.id, loaded.data.me.id);
+  assert.equal(owner.data.roleLinks.Administrator, portal);
+  assert.equal(owner.setup, false);
+  assert.equal(owner.ownerEmail, undefined);
   const before = reads;
   const resumed = await send({ op: "config", portal, resume: true });
   assert.equal(reads - before, 1);

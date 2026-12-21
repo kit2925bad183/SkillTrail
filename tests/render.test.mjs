@@ -311,6 +311,17 @@ test("Render serves the built app, setup, role pages and same-origin API on one 
     assert(!reply.body.includes(portal));
   }
   assert(cookies.has("skilltrail"));
+  const invalid = await send(
+    "/api",
+    { op: "config", setupKey: "wrong", resume: true },
+    { cookie: [...cookies.values()].join("; ") },
+  );
+  assert.equal(invalid.status, 400);
+  assert.match(JSON.parse(invalid.body).error, /Invalid setup key/);
+  assert(!invalid.body.includes(portal));
+  const resumed = await api("config", { setupKey, resume: true });
+  assert.equal(resumed.data.me.role, "Administrator");
+  assert.equal(resumed.data.roleLinks.Administrator, portal);
   assert.equal((await api("config", { portal })).signedIn, true);
   assert.equal((await api("config")).signedIn, false);
   assert.equal((await api("load", { portal })).data.me.role, "Administrator");
