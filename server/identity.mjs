@@ -18,6 +18,11 @@ import {
 import { channels } from "./notifications.mjs";
 import ssr from "../vendor/ssr.cjs";
 import { readVerificationLink } from "../utils/supabase/verification.mjs";
+import {
+  challengeId,
+  emailDestination,
+  takeReturnProof,
+} from "./email-return.mjs";
 export const derive = async (p, s = key()) =>
   s +
   ":" +
@@ -82,7 +87,7 @@ function emailFailure(error) {
       error.code,
     )
   )
-    return "Too many email requests. Check the newest message first. If no code arrives, wait for the sending limit to reset before trying again.";
+    return "Too many email requests. No new email was sent. With the default Supabase sender, wait one hour from your last delivered message before requesting another.";
   if (error.code === "email_address_not_authorized")
     return "Supabase cannot send to this address with the current email settings. The administrator must configure a custom SMTP sender in Supabase Auth.";
   if (error.code === "otp_disabled" || error.code === "email_provider_disabled")
@@ -105,7 +110,8 @@ async function challenge(
   for (const [k, v] of codes) if (v.until <= Date.now()) codes.delete(k);
   for (const [k, v] of last) if (v + 60000 <= Date.now()) last.delete(k);
   const db = config?.db;
-  const codeKey = "challenge-" + hash(identifier);
+  const index = db ? challengeId(identifier) : hash(identifier);
+  const codeKey = "challenge-" + index;
   const saved = db ? await db.get(codeKey) : null;
   if (mode === "send") {
     if (db)
@@ -144,22 +150,27 @@ async function challenge(
         tries: 0,
       });
     } else {
+      const { nonce, redirectTo } = db ? emailDestination(index) : {};
       let type = flow === "reset" ? "recovery" : known ? "email" : "invite";
       let result;
       if (type === "invite") {
-        result = await ssr.sendInvite(config.url, address);
+        result = await ssr.sendInvite(config.url, address, redirectTo);
         if (alreadyRegistered(result.error)) type = "email";
       }
       if (type === "email")
         result = await client.auth.signInWithOtp({
           email: address,
-          options: { shouldCreateUser: false },
+          options: { shouldCreateUser: false, emailRedirectTo: redirectTo },
         });
       if (type === "recovery")
-        result = await client.auth.resetPasswordForEmail(address);
+        result = await client.auth.resetPasswordForEmail(address, {
+          redirectTo,
+        });
       if (result.error) assert(false, emailFailure(result.error));
       const row = {
         type,
+        nonce,
+        invitedId: type === "invite" ? result.data?.user?.id : undefined,
         tries: 0,
         at: Date.now(),
         until: Date.now() + 600000,
@@ -184,7 +195,7 @@ async function challenge(
   const pending = db ? saved?.value : codes.get(identifier);
   assert(
     pending && pending.until > Date.now() && pending.tries < 5,
-    "Select Send email code and use the new code or unopened link within 10 minutes.",
+    "Select Send email code and use the latest message within 10 minutes.",
   );
   const value = typeof pin === "string" ? pin.trim() : "";
   const link = readVerificationLink(value, config.url);
@@ -194,15 +205,35 @@ async function challenge(
   );
   pending.tries++;
   if (db) await db.save(codeKey, pending, saved.revision);
-  const { data, error } = await client.auth.verifyOtp(
-    link
-      ? { token_hash: link.tokenHash, type: pending.type }
-      : { email: address, token: value, type: pending.type },
-  );
+  let result;
+  if (pending.handoff) {
+    const proof = takeReturnProof(pending, codeKey, value);
+    result = proof.code
+      ? await client.auth.exchangeCodeForSession(proof.code)
+      : await client.auth.setSession(proof);
+  } else {
+    result = await client.auth.verifyOtp(
+      link
+        ? { token_hash: link.tokenHash, type: pending.type }
+        : { email: address, token: value, type: pending.type },
+    );
+  }
+  const { data, error } = result;
   assert(
-    !error && data?.user?.email === address && data.user.email_confirmed_at,
-    "The code or link is invalid, expired or already used. Request a fresh email and use it here without opening the link.",
+    !error &&
+      data?.user?.email === address &&
+      data.user.email_confirmed_at &&
+      (!pending.invitedId || data.user.id === pending.invitedId),
+    pending.handoff
+      ? "Could not verify this email. Enter the number in the original browser, or request a fresh email if it has expired."
+      : "The code or link is invalid, expired or already used. Check your latest email.",
   );
+  if (db)
+    await db.save(
+      codeKey,
+      { at: pending.at, until: 0, tries: 5 },
+      saved.revision + 1,
+    );
   codes.delete(identifier);
   return data.user;
 }

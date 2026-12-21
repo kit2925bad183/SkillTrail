@@ -58,7 +58,9 @@ import { Studio } from "./studio";
 import "./studio.css";
 import "./kit.css";
 import "./learning.css";
+import { EmailReturn, readEmailReturn } from "./emailReturn";
 
+const emailReturn = readEmailReturn();
 const initialHash = location.hash.slice(1);
 const setupEntry = location.pathname === "/setup";
 const initialSecret = initialHash.startsWith("owner=")
@@ -703,4 +705,6 @@ export function Dialog({ kind, x }: { kind: string; x: Obj }) {
     </Modal>
   );
 }
-createRoot(document.getElementById("root")!).render(<App />);
+createRoot(document.getElementById("root")!).render(
+  emailReturn ? <EmailReturn input={emailReturn} /> : <App />,
+);

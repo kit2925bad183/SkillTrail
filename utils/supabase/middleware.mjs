@@ -27,8 +27,8 @@ function service(url) {
     },
   });
 }
-export async function sendInvite(url, address) {
-  return service(url).auth.admin.inviteUserByEmail(address);
+export async function sendInvite(url, address, redirectTo) {
+  return service(url).auth.admin.inviteUserByEmail(address, { redirectTo });
 }
 export async function removeUser(url, uid) {
   const { error } = await service(url).auth.admin.deleteUser(uid);

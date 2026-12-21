@@ -32268,8 +32268,8 @@ function service(url) {
     }
   });
 }
-async function sendInvite(url, address) {
-  return service(url).auth.admin.inviteUserByEmail(address);
+async function sendInvite(url, address, redirectTo) {
+  return service(url).auth.admin.inviteUserByEmail(address, { redirectTo });
 }
 async function removeUser(url, uid) {
   const { error } = await service(url).auth.admin.deleteUser(uid);

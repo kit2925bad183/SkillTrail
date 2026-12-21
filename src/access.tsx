@@ -184,7 +184,7 @@ export function Access({
           ? (reset
               ? "If the account exists, check your email."
               : "Check your inbox and spam.") +
-              " Use the newest code or copy the unopened email link here within 10 minutes."
+              " Keep this form open. If the latest email has a Sign in button, tap it once and enter the number shown by SkillTrail here. If it contains digits, enter them directly."
           : reset
             ? "If the account exists, check your inbox and spam for the latest recovery code."
             : "Request accepted. Enter the newest numeric code from your inbox or spam within 10 minutes. Leave this page open.",
@@ -453,7 +453,7 @@ export function Access({
                     pattern={cfg.auth ? "[0-9]{4,10}" : undefined}
                     title={
                       cfg.auth
-                        ? "Enter the numeric code from your latest email"
+                        ? "Enter the number shown by SkillTrail or your email"
                         : undefined
                     }
                     optional={join && !cfg.auth && !initial.collect}
@@ -463,10 +463,11 @@ export function Access({
               )}
               {needsEmail && (
                 <details className="codeHelp">
-                  <summary>Already opened the email link?</summary>
-                  Request a fresh email here. If the message contains a button
-                  instead of digits, select <strong>Email link</strong> above
-                  and copy the new link without opening it.
+                  <summary>Did the link open localhost?</summary>
+                  Older links cannot be reused. Request one new email. If the
+                  address still points to localhost, choose{" "}
+                  <strong>Email link</strong>
+                  and paste the newest unopened link. Never share the link.
                 </details>
               )}
             </>
