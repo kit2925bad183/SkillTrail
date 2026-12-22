@@ -30,6 +30,21 @@ function service(url) {
 export async function sendInvite(url, address, redirectTo) {
   return service(url).auth.admin.inviteUserByEmail(address, { redirectTo });
 }
+// Server only. generateLink issues an OTP without sending the provider's
+// template. Discard all URLs and hashes before handing off to the mailer.
+export async function issueEmailCode(url, email, type) {
+  const { data, error } = await service(url).auth.admin.generateLink({
+    type: type === "email" ? "magiclink" : type,
+    email,
+  });
+  if (error) return { error };
+  return {
+    data: {
+      user: { id: data.user?.id, email: data.user?.email },
+      code: data.properties?.email_otp,
+    },
+  };
+}
 export async function removeUser(url, uid) {
   const { error } = await service(url).auth.admin.deleteUser(uid);
   if (error && error.code !== "user_not_found") throw error;

@@ -131,7 +131,7 @@ async function main() {
   inspectSource(process.cwd());
   vc("deploy", "--prod");
   console.log(
-    "Open your production domain with the private setup fragment as shown in VERCEL-SETUP.txt. Test sign-in before inviting students.",
+    "Open /setup on your production domain. Enter your setup key in the masked field. Test sign-in before inviting students.",
   );
 }
 if (

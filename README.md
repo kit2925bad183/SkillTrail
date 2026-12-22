@@ -1,10 +1,10 @@
 # SkillTrail 3.5.1 · KIT Coimbatore
 
-**[Start with the Render setup guide](RENDER.md)** · [Vercel instructions](DEPLOY.md) · [Seven role links](DEPLOY.md#share-the-seven-role-links)
+**[Deploy the existing GitHub repository to Vercel](DEPLOY.md)** · [Seven role links](DEPLOY.md#share-the-seven-role-links) · [Render guide](RENDER.md)
 
-[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/kit2925bad183/SkillTrail)
+[![Import on Vercel](https://vercel.com/button)](https://vercel.com/new)
 
-For a new pilot, prepare Supabase first. This button creates one free web service and generates new keys. If your project already contains a campus, [reuse its original encryption key](RENDER.md#use-an-existing-campus).
+Select **kit2925bad183/SkillTrail** from your GitHub repositories and use **main**. Moving from Render? Keep the existing Supabase project and original keys. Follow the [migration checklist](DEPLOY.md#move-from-render-to-vercel) before deploying.
 
 Open the production homepage for students. The original owner can copy each private role link from **Sign-in links** after [first administrator setup](RENDER.md#3-open-the-administrator-dashboard). The [role table](DEPLOY.md#share-the-seven-role-links) explains who receives each address.
 
@@ -30,7 +30,9 @@ The isolated tour runs on http://127.0.0.1:4179/ with fictional learners. Stop i
 
 ## Deploy with GitHub and Vercel
 
-Import the root into Vercel. Use Vite, Node 24, npm ci, npm run build, and dist. Follow [the deployment guide](DEPLOY.md) before the first live sign-in. Set OWNER_EMAIL to the administrator address and GMAIL_ADDRESS to the desired sender. Configure Supabase Auth independently. Use separate staging and live databases. A route at /api handles all authenticated operations. The role directory belongs to the original administrator only.
+Use the repository root, Vite, Node 24 and the committed Vercel settings. Add the [production variables](DEPLOY.md#production-environment-variables) privately. The Vercel function sends numeric Supabase verification codes through the configured Gmail or SMTP sender. The portal at /setup accepts a private setup key. Only the original administrator sees the full directory.
+
+For the alternative Render deployment, follow [RENDER.md](RENDER.md). Use one active scheduler for the same database.
 
 The repository contains no production credentials, owner email, private class file or real student records. Keep those files and any exports outside this checkout. The Windows portable edition is distributed separately.
 

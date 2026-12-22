@@ -566,8 +566,10 @@ export function Access({
                       </span>
                       <span>
                         If the email only says “Accept invitation” or “Sign in”,
-                        leave the link unopened. Ask the college owner to check
-                        the email templates.
+                        leave the link unopened.{" "}
+                        {cfg.directCodes
+                          ? "Look for a new message titled “Your SkillTrail verification code”."
+                          : "Ask the college owner to check the email templates."}
                       </span>
                       {join && (
                         <span>
@@ -626,7 +628,13 @@ export function Access({
             </button>
           )}
         </Form>
-        {cfg.setupKey && <EmailSetup url={cfg.auth?.url} />}
+        {cfg.setupKey && !cfg.directCodes && <EmailSetup url={cfg.auth?.url} />}
+        {cfg.setupKey && cfg.directCodes && !cfg.channels?.email && (
+          <div role="alert" className="alert">
+            Add GMAIL_APP_PASSWORD in Vercel Production settings and redeploy to
+            enable email codes.
+          </div>
+        )}
         {signin && (
           <>
             <div className="centerhint">

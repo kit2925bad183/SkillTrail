@@ -23836,6 +23836,7 @@ var require_main4 = __commonJS({
 var middleware_exports = {};
 __export(middleware_exports, {
   createClient: () => createClient,
+  issueEmailCode: () => issueEmailCode,
   refresh: () => refresh,
   removeUser: () => removeUser,
   sendInvite: () => sendInvite
@@ -32271,6 +32272,19 @@ function service(url) {
 async function sendInvite(url, address, redirectTo) {
   return service(url).auth.admin.inviteUserByEmail(address, { redirectTo });
 }
+async function issueEmailCode(url, email, type) {
+  const { data, error } = await service(url).auth.admin.generateLink({
+    type: type === "email" ? "magiclink" : type,
+    email
+  });
+  if (error) return { error };
+  return {
+    data: {
+      user: { id: data.user?.id, email: data.user?.email },
+      code: data.properties?.email_otp
+    }
+  };
+}
 async function removeUser(url, uid) {
   const { error } = await service(url).auth.admin.deleteUser(uid);
   if (error && error.code !== "user_not_found") throw error;
@@ -32278,6 +32292,7 @@ async function removeUser(url, uid) {
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
   createClient,
+  issueEmailCode,
   refresh,
   removeUser,
   sendInvite

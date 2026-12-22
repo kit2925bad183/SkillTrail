@@ -1,79 +1,45 @@
-SKILLTRAIL 3.5.0  |  HOSTING KIT ON VERCEL
+SKILLTRAIL | DEPLOY FROM GITHUB
 
-This source package is ready for a deployment trial. No site, cloud table,
-sender account or live users were created as part of packaging.
+1. KEEP YOUR EXISTING CAMPUS
+Read DEPLOY.md. Moving from Render requires the same database and keys.
+Do not recreate the project, rerun SQL or generate replacement secrets.
 
-Read AIDS-A-START.txt before onboarding students. Use a clean source
-folder. The private import file and owner key must remain outside it.
+2. IMPORT THE REPOSITORY
+Open https://vercel.com/new and import kit2925bad183/SkillTrail.
+Use main, root ./ and Vite. The build and function settings are committed.
+Use the Production environment and leave system variables enabled.
 
-1. DATABASE AND AUTH
-Use a dedicated Supabase project. Run db/supabase.sql once. Follow
-SUPABASE-SETUP.txt steps 1 and 2. Turn off public signup. Use the code
-placeholder {{ .Token }} in Invite user, Magic link or OTP, and Reset
-password templates. Configure a verified Auth sender for real recipients.
-Do not upload the local data directory, temporary passwords, active
-invitations or private credentials. Existing local data is not migrated.
+3. ADD THE SETTINGS PRIVATELY
+Copy these nine Render values exactly, including any trailing equals signs.
 
-2. SOURCE
-Follow DEPLOY.md in the repository for the full GitHub walkthrough.
-Import kit2925bad183/SkillTrail in https://vercel.com/new from branch main.
-Use the root directory containing package.json, api, server, src and
-vercel.json. Keep real records and all credentials out of the repository.
-The optional CLI route uses DEPLOY-VERCEL.cmd from a clean source checkout.
+SKILLTRAIL_DB
+OWNER_EMAIL
+NEXT_PUBLIC_SUPABASE_URL
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+SUPABASE_SECRET_KEY
+DATA_ENCRYPTION_KEY
+SKILLTRAIL_SETUP_KEY
+CRON_SECRET
+DISABLE_DEMO
 
-Use Vite, Node 24, npm ci, npm run build
-and dist. This is a server-backed application. Uploading dist alone
-will not provide the API. Set your final production domain.
+For numeric codes sent through Gmail, add these two settings in Vercel.
 
-3. PRIVATE HOSTING SETTINGS
-Add these names to the production environment in your Vercel project.
-Do not paste any private value into chat or browser-side source code.
+GMAIL_ADDRESS        Your sender email
+GMAIL_APP_PASSWORD   A Google App Password generated for this deployment
 
-SKILLTRAIL_DB                         supabase
-NEXT_PUBLIC_SUPABASE_URL             your Supabase project URL
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY public value from the same project
-SUPABASE_SECRET_KEY                  server secret for that project
-DATA_ENCRYPTION_KEY                  private stable 64-digit hex key
-PUBLIC_ORIGIN                        optional HTTPS domain override without a path
-SKILLTRAIL_SETUP_KEY                 private random setup token
-CRON_SECRET                          different private random scheduler token
-DISABLE_DEMO                         yes
+Never use your Google login password. Do not put secrets in GitHub, chat
+or the address bar. Omit PUBLIC_ORIGIN and all RENDER variables.
 
-OWNER_EMAIL                          original administrator email
-GMAIL_ADDRESS                        email for the app sender
-GMAIL_APP_PASSWORD                   optional Gmail App Password
-
-Set the sender separately in Supabase Auth for verification and recovery
-codes. Keep Windows credential files and student records off Vercel.
-Local role previews on port 4179 are unavailable on the hosted site.
-
-For the three private random values, run HOSTING-KEYS.cmd in the Windows
-package or run node tools/hosting-keys.mjs on a trusted computer. Keep the
-values private and stable. Use the same DATA_ENCRYPTION_KEY on every host
-that uses this database. Back it up securely. Never replace an existing
-key on a live database. Configure app senders using ALERTS.txt. Staff
-invitations use the app sender and PUBLIC_ORIGIN. Account codes use the
-separately configured Supabase Auth sender.
-Set the Supabase Auth site URL to your production origin and redeploy.
-
-When PUBLIC_ORIGIN is omitted, Vercel supplies the production domain
-through VERCEL_PROJECT_PRODUCTION_URL. Verify the main domain after launch.
-If automatic detection is unavailable, set PUBLIC_ORIGIN and redeploy.
-
-4. OPEN THE FIRST ADMIN PORTAL
-Use your production origin followed by /#owner= and your private setup
-token. For example, replace both placeholders in this local instruction.
-
-https://your-domain/#owner=YOUR_PRIVATE_SETUP_TOKEN
-
-Click the logo, choose Set up a college, and verify your email. If your
-single KIT college already exists, sign in with its administrator email.
-Open Sign-in links. Bookmark your normal administrator link. Share the
-six other role links with their intended groups. Keep the owner URL
-private. Students use /student.platform. Other roles use /s/ followed
-by a random key. Only the original administrator sees the full directory.
-The links remain stable across deployments that use the same database.
-Open each role address in a separate private browser profile when testing.
+4. DEPLOY AND CHECK
+Choose Deploy. Open the production domain with /setup added. Type the
+original setup key into the masked field. Sign in as the existing owner.
+If the site asks you to create a college and you already have one, stop
+and check the project settings first. Check your records, test email
+verification and confirm sign-in works after a reload. Once verified,
+update Supabase Site URL and share the new links from Sign-in links.
+The student route is /student.platform. All other role links are private.
+Use only the newest numeric code. The form expires in four minutes.
+Keep the Render service until the migration has been confirmed.
 
 5. AUTOMATIC REMINDERS
 The production scheduler must request GET /api every minute with the

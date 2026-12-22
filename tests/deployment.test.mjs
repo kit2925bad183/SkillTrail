@@ -83,7 +83,14 @@ test("Seven distinct portal paths open the expected role, including activation a
   );
   assert.deepEqual(
     config.rewrites.map((r) => r.source),
-    ["/setup", "/student.platform", "/s/:token"],
+    ["/api", "/setup", "/student.platform", "/s/:token"],
+  );
+  assert.equal(config.rewrites[0].destination, "/api/index");
+  assert.equal(config.installCommand, "npm ci --include=dev");
+  assert.equal(config.framework, "vite");
+  assert.equal(config.outputDirectory, "dist");
+  assert(
+    config.rewrites.slice(1).every((r) => r.destination === "/index.html"),
   );
   for (const [role, key] of Object.entries(keys)) {
     const path = portalPath(role, keys);

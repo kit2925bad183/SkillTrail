@@ -36,6 +36,7 @@ env.OWNER_EMAIL = env.OWNER_EMAIL?.trim().toLowerCase() || defaultOwnerEmail;
 const renderHost = env.RENDER === "true";
 const serverless = !!env.VERCEL;
 const hosted = serverless || renderHost;
+const directCodes = serverless && env.SKILLTRAIL_CODE_DELIVERY !== "supabase";
 if (renderHost) {
   if (serverless) throw Error("Use the Render runtime without VERCEL.");
   env.SUPABASE_SECRET_KEY = renderServerKey(env.SUPABASE_SECRET_KEY);
@@ -215,6 +216,7 @@ async function handle(req, res, b, refreshed) {
       if (data)
         return {
           auth,
+          directCodes,
           role: data.me.role,
           school: collegeName,
           setup: false,
@@ -241,6 +243,7 @@ async function handle(req, res, b, refreshed) {
         : "Student";
     return {
       auth,
+      directCodes,
       role,
       school: collegeName,
       setup: owner && !d,
@@ -349,7 +352,7 @@ async function handle(req, res, b, refreshed) {
       state,
       b,
       ownerKey,
-      auth: hosted ? { ...auth, db } : auth,
+      auth: hosted ? { ...auth, db, directCodes } : auth,
       req,
       res,
       sessions,
@@ -757,10 +760,12 @@ export async function handler(req, res) {
       "Open the main SkillTrail domain configured by your administrator.",
     );
     const { pathname: path, searchParams } = new URL(req.url, origin);
+    // Vercel may expose the rewritten entrypoint to a Node function.
+    const apiRoute = path === "/api" || (serverless && path === "/api/index");
     // A private portal gets its own install identity. Only its existing role
     // link may be used for launching. Never copy the referring URL or session.
     if (
-      path === "/api" &&
+      apiRoute &&
       ["GET", "HEAD"].includes(req.method) &&
       searchParams.has("manifest")
     ) {
@@ -793,7 +798,7 @@ export async function handler(req, res) {
     }
     if (
       hosted &&
-      path === "/api" &&
+      apiRoute &&
       req.method === "GET" &&
       req.headers.authorization === "Bearer " + env.CRON_SECRET &&
       env.CRON_SECRET?.length >= 20
@@ -802,7 +807,7 @@ export async function handler(req, res) {
       res.end("ok");
       return;
     }
-    if (path === "/api" || serverless) {
+    if (apiRoute || serverless) {
       res.setHeader("Content-Type", "application/json; charset=utf-8");
       assert(
         req.method === "POST" &&

@@ -16,6 +16,7 @@ import {
   fresh,
 } from "./campus.mjs";
 import { channels } from "./notifications.mjs";
+import { deliverCode } from "./code-mail.mjs";
 import ssr from "../vendor/ssr.cjs";
 import {
   codeLifetimeMs,
@@ -104,7 +105,7 @@ async function challenge(
   pin,
   context,
   config,
-  known,
+  account,
 ) {
   let identifier = flow + ":" + address + ":" + context;
   for (const [k, v] of codes) if (v.until <= Date.now()) codes.delete(k);
@@ -153,8 +154,40 @@ async function challenge(
       });
       return at + codeLifetimeMs;
     } else {
-      // Supabase templates use {{ .Token }}. No click or callback is required.
-      let type = flow === "reset" ? "recovery" : known ? "email" : "invite";
+      let type = flow === "reset" ? "recovery" : account ? "email" : "invite";
+      if (config.directCodes) {
+        assert(
+          channels().email,
+          "The owner must configure email delivery in Vercel before requesting codes.",
+        );
+        // Claim a revision before issuing anything. Two Vercel instances
+        // cannot both send a code for the same pending challenge.
+        const revision = saved?.revision || 0;
+        const at = Date.now();
+        await db.save(codeKey, { at, until: 0, tries: 5 }, revision);
+        let issued = await ssr.issueEmailCode(config.url, address, type);
+        if (type === "invite" && alreadyRegistered(issued.error)) {
+          type = "email";
+          issued = await ssr.issueEmailCode(config.url, address, type);
+        }
+        if (issued.error) assert(false, emailFailure(issued.error));
+        const { user, code } = issued.data;
+        assert(
+          user?.id &&
+            user.email === address &&
+            (!account || user.id === account.uid),
+          "Unable to confirm the email account. Contact your administrator.",
+        );
+        await deliverCode(address, code);
+        const until = at + codeLifetimeMs;
+        await db.save(
+          codeKey,
+          { type, invitedId: user.id, tries: 0, at, until },
+          revision + 1,
+        );
+        return until;
+      }
+      // The Supabase-managed sender uses the three {{ .Token }} templates.
       let result;
       if (type === "invite") {
         result = await ssr.sendInvite(config.url, address);
@@ -375,7 +408,7 @@ export async function identify({
             "",
             context,
             auth,
-            !!account,
+            account,
           );
     return {
       sent: true,

@@ -1,61 +1,53 @@
 # Publish SkillTrail from GitHub with Vercel
 
-For a Render deployment, use the [Render guide](RENDER.md). Both hosts use the same [seven role links](#share-the-seven-role-links) workflow.
+## Move from Render to Vercel
 
-Use this guide for the KIT site. You need access to the GitHub repository, your Vercel account and the Supabase project for SkillTrail. You can do the import on the Vercel website. Do not upload a Windows ZIP, a student list or a private settings file to GitHub.
+1. Keep your current Render site and back up its environment variables privately. Leave the live Supabase project, user accounts and encrypted records in place. Do **not** run setup SQL again or generate replacement keys for a working campus.
+2. Open [Vercel New Project](https://vercel.com/new). Under **Import Git Repository**, select **kit2925bad183/SkillTrail** and click **Import**. Allow GitHub access to this repository if needed. If this repository is already linked to a Vercel project, update that project's Production settings and redeploy **main** instead of creating a duplicate.
+3. Use branch **main**, root **./** and the **Vite** preset. Leave build overrides off. The repository specifies Node.js 24.x, `npm ci --include=dev`, `npm run build`, `dist` and one Node function. The function runs in Dublin near the existing database.
+4. Add the [production variables](#production-environment-variables) before you click **Deploy**. When setting up a new project, restrict secrets to **Production**. Leave previews unconfigured or use a separate test database and test mail sender.
+5. After the build succeeds, open the stable production domain and append `/setup`. Wait for the page, enter the original setup key in the masked field and select **Continue**. Use your existing administrator email and personal password. If you expected existing records and see a blank college registration form, stop and check the Supabase project and original keys.
+6. Verify your existing class, test a code with your own approved test account and check sign-in after reloading. Once the new site works, set the **Site URL** in Supabase → Authentication → URL Configuration to the new HTTPS origin. Copy the new role links from **Sign-in links**. Logins and installed apps are tied to a domain, so each person needs to sign in again on the new address.
+7. Hand out the new links only after verification. Avoid running two reminder schedulers or managing live records from both sites. Keep your previous settings backed up until the migration is confirmed.
 
-**Already deployed?** Go directly to [First administrator sign-in](#first-administrator-sign-in) or [Share the seven role links](#share-the-seven-role-links).
+## Production environment variables
 
-## 1. Prepare Supabase
+Copy the following nine settings from the existing service's **Environment** tab. Use the individual values, including any trailing equals signs. Never use an export from a different project. Never commit an environment file.
 
-1. In the [Supabase dashboard](https://supabase.com/dashboard), open the project dedicated to SkillTrail. Keep the existing project and its original encryption key if the campus already has live records. Local Windows records do not move to Supabase automatically.
-2. In **SQL Editor**, create a query. Review [db/supabase.sql](db/supabase.sql) and run it in the intended project. It creates the protected records table and restricts access. Check any existing table with this name before running the script.
-3. In **Authentication**, enable email authentication and email confirmation. Disable public sign-ups. SkillTrail uses invitations.
-4. Set up a verified [custom SMTP sender in Supabase Auth](https://supabase.com/docs/guides/auth/auth-smtp) **before editing the templates**. [Free projects created on or after June 3, 2026](https://supabase.com/docs/guides/auth/auth-email-templates) cannot change templates with the built-in sender. This applies even to the first administrator. An existing Send Email hook must deliver the numeric code itself. The built-in sender is limited to project team members. Configure app invitations and reminders separately on Vercel.
-5. In **Authentication → Emails**, edit **Invite user**, **Magic link or OTP** and **Reset password**. Save each [email template](https://supabase.com/docs/guides/auth/auth-email-templates) with the subject **Your SkillTrail verification code** and the following body. Reopen the templates and confirm the saved text. Use an email OTP expiry of at least 240 seconds in the provider settings. SkillTrail enforces a four-minute deadline.
-
-   ```html
-   <p>Your SkillTrail code is <strong>{{ .Token }}</strong>. Enter it within 4 minutes. Never share this code.</p>
-   ```
-
-6. Find the project URL, publishable key and server secret in the Supabase dashboard. Use keys belonging to the same project. Keep the server secret private.
-
-## 2. Prepare the private values
-
-For a **new** installation, download the repository using **Code → Download ZIP**, extract it and open **HOSTING-KEYS.cmd** on Windows with Node.js 24 installed. You can also run this command in the extracted folder on a trusted computer.
-
-```sh
-node tools/hosting-keys.mjs
-```
-
-Save the three generated values separately in a password manager. The command prints them locally. It does not contact Vercel. Do not run it in a public build log. On an existing installation, use the saved settings. Changing the data encryption key can make records unreadable.
-
-## 3. Import the repository
-
-1. Open [Vercel New Project](https://vercel.com/new). Sign in with the account that can import the repository.
-2. Choose **Import Git Repository** and select **kit2925bad183/SkillTrail**. If it is missing, configure GitHub access for that repository. Use branch **main** and the root folder **./**.
-3. Keep the Vite framework preset. The project uses Node.js 24.x, installs with `npm ci`, builds with `npm run build` and serves `dist`. Keep the `api` folder and `vercel.json` in the repository root.
-4. Before clicking **Deploy**, add the settings below to **Environment Variables**. Use the **Production** scope for the real database. For preview deployments, use independent test credentials and a separate test database.
-
-| Name | Value |
+| Variable | Value |
 | --- | --- |
 | `SKILLTRAIL_DB` | `supabase` |
-| `NEXT_PUBLIC_SUPABASE_URL` | The HTTPS URL of your Supabase project |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | The publishable key beginning with `sb_publishable_` |
-| `SUPABASE_SECRET_KEY` | The same project's private server key beginning with `sb_secret_` |
-| `OWNER_EMAIL` | An email address the original administrator can verify |
-| `DATA_ENCRYPTION_KEY` | The saved 64-character hexadecimal encryption key |
-| `SKILLTRAIL_SETUP_KEY` | The private setup value from the generator |
-| `CRON_SECRET` | The separate scheduler secret from the generator |
-| `DISABLE_DEMO` | `yes`. Hosted sample access is already disabled. |
-| `GMAIL_ADDRESS` | Optional Gmail sender for invitations and alerts. This may match the owner. |
-| `GMAIL_APP_PASSWORD` | The private Google App Password for that sender. Keep the normal mailbox password out of the app. |
-| `PUBLIC_ORIGIN` | Optional override for the canonical HTTPS origin, without a path. The production domain is detected automatically when the Vercel system variable is available. |
+| `OWNER_EMAIL` | The original administrator address |
+| `NEXT_PUBLIC_SUPABASE_URL` | The same project URL |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | The same publishable key |
+| `SUPABASE_SECRET_KEY` | The original server secret, typically starting with `sb_secret_` |
+| `DATA_ENCRYPTION_KEY` | The exact original Render value, in base64 or hex |
+| `SKILLTRAIL_SETUP_KEY` | The original private setup key |
+| `CRON_SECRET` | The original separate scheduler secret |
+| `DISABLE_DEMO` | `yes` |
 
-You can use `SMTP_URL` and `MAIL_FROM` instead of the Gmail settings. Read [ALERTS.txt](ALERTS.txt) for SMS and browser push. WhatsApp is paused.
+For direct Gmail delivery add the following two settings.
 
-5. Select **Deploy**. When it is ready, open the stable **Production** domain. Set the **Site URL** under Supabase **Authentication → URL Configuration** to the same origin. Avoid sharing a per-build preview URL.
-6. If Vercel lists several domains, use the [production domain](https://vercel.com/docs/environment-variables/system-environment-variables#vercel_project_production_url) selected by Vercel or set `PUBLIC_ORIGIN` to your chosen HTTPS domain and redeploy. Do not include a path or hash. Redeploy after any Vercel environment changes.
+| Variable | Value |
+| --- | --- |
+| `GMAIL_ADDRESS` | Your dedicated sender address. May match `OWNER_EMAIL`. |
+| `GMAIL_APP_PASSWORD` | Generate a separate [Google App Password](https://myaccount.google.com/apppasswords) named SkillTrail Vercel after enabling 2-Step Verification. Paste it privately in Vercel. Never enter your normal Google password. |
+
+Leave `PUBLIC_ORIGIN` unset on the first import. Leave Vercel system environment variables enabled. Do not copy `RENDER`, `RENDER_EXTERNAL_URL`, `PORT`, a Render domain, or a localhost address. For a custom domain, set `PUBLIC_ORIGIN` to the stable HTTPS origin and redeploy. Production uses [VERCEL_PROJECT_PRODUCTION_URL](https://vercel.com/docs/environment-variables/system-environment-variables#vercel_project_production_url) by default. Vercel environment changes need a redeploy.
+
+## Numeric email verification
+
+By default the Vercel function requests an OTP with [Supabase Admin generateLink](https://supabase.com/docs/reference/javascript/auth-admin-generatelink). It discards the generated link and sends only the numeric verification code with the server-side Gmail or SMTP sender. The server waits for the provider to accept the message. A missing or failing sender stops the request. No template email is sent as a fallback. Supabase still verifies every code. Keep email authentication enabled, public signups disabled and the Supabase email OTP lifetime at least 240 seconds. The app limits each challenge to four minutes and five attempts, with a one-minute resend interval.
+
+- **New user** — Open the assigned role portal and choose **Activate account**. A classroom invitation is separate from the numeric OTP. A staff-sent activation link can open this form but cannot verify the email.
+- **Verification** — Select **Send email code** once. Check the inbox and Spam for **Your SkillTrail verification code**. Enter the digits in the same form. An older Supabase invitation button cannot be used as the code.
+- **Recovery** — Use **Forgot password?** on the correct portal. Existing members normally sign in with their personal passwords.
+- **Other sender** — An authenticated `SMTP_URL` and `MAIL_FROM` can replace the two Gmail variables. Test delivery before rollout. For higher volumes use a transactional provider.
+- **Optional legacy mode** — Only if the Supabase sender and all three [code-only templates](RENDER.md#1-prepare-a-new-supabase-project) are already verified, set `SKILLTRAIL_CODE_DELIVERY=supabase` and redeploy. Leave it unset for direct delivery. Supabase passwords, verification codes, invitation secrets and service keys must stay private.
+
+## Brand-new installation only
+
+Skip this section when moving an existing campus. For a new project, run [db/supabase.sql](db/supabase.sql) once in a dedicated Supabase project. Enable email authentication and confirmation and turn off public signup. On a trusted computer with Node 24, run `node tools/hosting-keys.mjs` once to generate three separate keys. Never run this in a public CI log. Back them up securely. Use the settings above and continue with first administrator sign-in.
 
 ## First administrator sign-in
 
@@ -113,6 +105,6 @@ A deployed site needs one scheduled request per minute to process 30-minute aler
 | No directory | Sign in with the original owner account on the Administrator portal. |
 | Setup incomplete | In Vercel, check the function logs for missing or invalid setting names. Correct them in Production and redeploy. |
 | Login page opens but the API fails | Use the configured production domain. Verify the database table, server key and original encryption key. |
-| Email code missing | Check Supabase Auth logs, sender limits, spam and the three templates. The Gmail sender for app alerts operates separately. |
+| Email code missing | Check Spam, the Vercel Production mail settings and the sender account. Verify that the latest deployment includes those settings. Template edits are needed only for the optional Supabase sender. |
 | Invitation expired | An administrator can renew the pending invitation in People. Deliver the new code privately. |
 | A saved link becomes invalid | Check the domain and database first. Ask the original owner for the current link. |

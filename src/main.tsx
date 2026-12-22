@@ -309,7 +309,7 @@ function App() {
       ...d,
       channels: cfg.channels,
       cloud: !!cfg.auth,
-      emailProject: d.roleLinks ? cfg.auth?.url : undefined,
+      emailProject: d.roleLinks && !cfg.directCodes ? cfg.auth?.url : undefined,
     },
     go,
     page,

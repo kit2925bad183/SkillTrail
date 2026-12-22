@@ -1,9 +1,21 @@
-import { hostingSettings } from "../server/hosting.mjs";
+import { hostingSettings, renderServerKey } from "../server/hosting.mjs";
 
 // Validate before opening storage. An incomplete cloud deployment never starts
 // a local SQLite installation and never exposes credentials to visitors.
 export default async function skillTrail(req, res) {
+  // Preserve the same backend key if moving a working Render project.
+  // Validate before importing the storage or email modules.
+  let validSecret = true;
+  try {
+    process.env.SUPABASE_SECRET_KEY = renderServerKey(
+      process.env.SUPABASE_SECRET_KEY,
+    );
+  } catch {
+    validSecret = false;
+  }
   const checked = hostingSettings(process.env);
+  if (!validSecret && !checked.invalid.includes("SUPABASE_SECRET_KEY"))
+    checked.invalid.push("SUPABASE_SECRET_KEY");
   const unavailable = () => {
     res.statusCode = 503;
     res.setHeader("Content-Type", "application/json; charset=utf-8");

@@ -11,6 +11,7 @@ test("Hosted KIT setup, role links, cookies and cron survive a fresh function in
     email = "owner@example.org";
   Object.assign(process.env, {
     VERCEL: "1",
+    SKILLTRAIL_CODE_DELIVERY: "supabase",
     PUBLIC_ORIGIN: "https://kit.example.invalid",
     SKILLTRAIL_DB: "supabase",
     SKILLTRAIL_SETUP_KEY: setupKey,
@@ -115,6 +116,9 @@ test("Hosted KIT setup, role links, cookies and cron survive a fresh function in
   assert.equal(install.status, 200);
   assert.match(install.headers.get("content-type"), /manifest\+json/);
   assert.equal((await install.json()).start_url, "/s/" + portal);
+  const rewritten = await external(url + "/index?manifest=" + portal);
+  assert.equal(rewritten.status, 200);
+  assert.equal((await rewritten.json()).start_url, "/s/" + portal);
   handler = (await import("../server.mjs?cold=3")).handler;
   assert.equal((await send({ op: "config", portal })).signedIn, true);
   assert.equal((await send({ op: "config" })).signedIn, false);
