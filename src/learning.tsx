@@ -1,3 +1,5 @@
+import { Results, StudentResults } from "./results";
+import { campusHistory, totals } from "./history";
 import { Streaks } from "./streaks";
 import { useState } from "react";
 import {
@@ -351,6 +353,13 @@ function Tracking() {
     [section, group] = useState(""),
     [status, filter] = useState(""),
     [page, move] = useState(0);
+  const [detail, inspect] = useState<Obj>();
+  const campus = (student: Obj) =>
+    totals(
+      campusHistory(d.events, student.id).filter(
+        (r) => !site || site === r.platform,
+      ),
+    );
   const base = list.filter(
     (x) =>
       (!section || section === x.classId) &&
@@ -377,7 +386,10 @@ function Tracking() {
         "Self-reported username",
         "Opens",
         "Last opened (UTC)",
-        "Codeforces solved in recent submissions",
+        "Problems solved in recent submissions",
+        "Public contests",
+        "Self-reported results",
+        "Public pushes",
         "Public repositories",
         "Lessons completed",
       ],
@@ -391,6 +403,9 @@ function Tracking() {
           a.opens || 0,
           a.lastOpened ? new Date(a.lastOpened).toISOString() : "",
           a.sync?.solved,
+          a.publicCount,
+          a.personalCount,
+          a.sync?.pushes,
           a.sync?.repositories,
           x.lessons,
         ]),
@@ -463,66 +478,91 @@ function Tracking() {
           attendance or a solved problem.
         </small>
       </div>
-      {rows.slice(start, start + 20).map((x) => (
-        <details className="trackRow" key={x.id}>
-          <summary>
-            <span>
-              <strong>{x.name}</strong>
+      {detail && (
+        <StudentResults
+          student={detail}
+          site={site}
+          close={() => inspect(undefined)}
+        />
+      )}
+      {rows.slice(start, start + 20).map((x) => {
+        const results = campus(x);
+        return (
+          <details className="trackRow" key={x.id}>
+            <summary>
+              <span>
+                <strong>{x.name}</strong>
+                <small>
+                  {x.roll || "No register number"} ·{" "}
+                  {className(classOf(d, x.classId))}
+                </small>
+              </span>
+              <span>
+                {accounts(x).length} linked ·{" "}
+                {accounts(x).reduce((n, a) => n + (a.opens || 0), 0)} opens
+                <small>
+                  {x.lessons} of {steps.length} lessons complete
+                </small>
+              </span>
+            </summary>
+            <div className="between resultStaffSummary">
+              <span>
+                <strong>
+                  {results.attended} attended · {results.solved} solved
+                </strong>
+                <small>
+                  KIT · {results.missed} absent · {results.pending} unresolved
+                </small>
+              </span>
+              <button className="linebtn" onClick={() => inspect(x)}>
+                View results <ArrowRight size={16} />
+              </button>
+            </div>
+            {accounts(x).map((a) => {
+              const link = destination(a.name, a.detail, a.link)?.profile;
+              return (
+                <div key={a.name} className="listrow">
+                  <span className="grow">
+                    <strong>
+                      {a.name} · {a.detail}
+                    </strong>
+                    <small>
+                      {a.publicCount || 0} public contests ·{" "}
+                      {a.personalCount || 0} personal results ·{" "}
+                      {a.lastOpened
+                        ? "Opened " + ago(a.lastOpened)
+                        : "No opens recorded"}
+                      {a.sync &&
+                        " · " +
+                          (a.sync.repositories !== undefined
+                            ? a.sync.repositories + " public repositories"
+                            : a.sync.solved +
+                              " solved in " +
+                              a.sync.window +
+                              " recent submissions") +
+                          " · Updated " +
+                          ago(a.sync.at)}
+                    </small>
+                  </span>
+                  {link && (
+                    <a target="_blank" rel="noreferrer" href={link}>
+                      Profile <ExternalLink size={14} />
+                    </a>
+                  )}
+                </div>
+              );
+            })}
+            {accounts(x).length < (site ? 1 : platforms.length) && (
               <small>
-                {x.roll || "No register number"} ·{" "}
-                {className(classOf(d, x.classId))}
+                Missing ·{" "}
+                {(site ? [site] : platforms)
+                  .filter((n) => !accounts(x).some((a) => a.name === n))
+                  .join(", ")}
               </small>
-            </span>
-            <span>
-              {accounts(x).length} linked ·{" "}
-              {accounts(x).reduce((n, a) => n + (a.opens || 0), 0)} opens
-              <small>
-                {x.lessons} of {steps.length} lessons complete
-              </small>
-            </span>
-          </summary>
-          {accounts(x).map((a) => {
-            const link = destination(a.name, a.detail, a.link)?.profile;
-            return (
-              <div key={a.name} className="listrow">
-                <span className="grow">
-                  <strong>
-                    {a.name} · {a.detail}
-                  </strong>
-                  <small>
-                    {a.lastOpened
-                      ? "Opened " + ago(a.lastOpened)
-                      : "No opens recorded"}
-                    {a.sync &&
-                      " · " +
-                        (a.sync.repositories !== undefined
-                          ? a.sync.repositories + " public repositories"
-                          : a.sync.solved +
-                            " solved in " +
-                            a.sync.window +
-                            " recent submissions") +
-                        " · Updated " +
-                        ago(a.sync.at)}
-                  </small>
-                </span>
-                {link && (
-                  <a target="_blank" rel="noreferrer" href={link}>
-                    Profile <ExternalLink size={14} />
-                  </a>
-                )}
-              </div>
-            );
-          })}
-          {accounts(x).length < (site ? 1 : platforms.length) && (
-            <small>
-              Missing ·{" "}
-              {(site ? [site] : platforms)
-                .filter((n) => !accounts(x).some((a) => a.name === n))
-                .join(", ")}
-            </small>
-          )}
-        </details>
-      ))}
+            )}
+          </details>
+        );
+      })}
       {!rows.length && <Empty>No students match these filters.</Empty>}
       {rows.length > 20 && (
         <div className="between">
@@ -560,7 +600,9 @@ export function Hub() {
         sub={
           report
             ? "Review student accounts and study progress within your classes."
-            : "Save your public usernames and open practice, contests and courses."
+            : isStudent(d.me)
+              ? "Review past contests, compare platforms and track your practice."
+              : "Save your public usernames and open practice, contests and courses."
         }
       >
         {canLink && !report && (
@@ -585,7 +627,12 @@ export function Hub() {
         <Tracking />
       ) : (
         <>
-          {isStudent(d.me) && <Streaks />}
+          {isStudent(d.me) && (
+            <>
+              <Results />
+              <Streaks />
+            </>
+          )}
           <Platforms />
           {!isStudent(d.me) && <Info />}
         </>

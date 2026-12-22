@@ -79,6 +79,8 @@ export type App = {
   busy: boolean;
   note: (s: string) => void;
   act: (op: string, v?: Obj, msg?: string) => Promise<Obj>;
+  syncProfile: (profile: Obj) => Promise<void>;
+  checks: Record<string, string>;
   exit: () => void;
 };
 export const Context = createContext<App>(null!);

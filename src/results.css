@@ -1,0 +1,432 @@
+.resultPanel {
+  container: results / inline-size;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.resultPanel header,
+.historyHeading,
+.resultScope,
+.resultActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.resultActions {
+  justify-content: flex-start;
+  gap: 8px;
+}
+.resultPanel .resultActions select,
+.resultPanel .resultActions input,
+.resultPanel .resultActions .linebtn {
+  width: auto;
+  min-height: 40px;
+  padding: 8px 12px;
+  font-size: 14px;
+  border-radius: 10px;
+}
+.resultStats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+.resultStats > div {
+  --color: var(--teal);
+  padding: 15px 17px;
+  background: color-mix(in srgb, var(--color) 7%, var(--paper));
+  border-radius: 15px;
+}
+.resultStats > div:nth-child(2) {
+  --color: #3459bc;
+}
+.resultStats > div:nth-child(3) {
+  --color: #7b49bd;
+}
+.resultStats > div:nth-child(4) {
+  --color: #a95b12;
+}
+[data-theme="dark"] .resultStats > div:nth-child(2) {
+  --color: #9dbfff;
+}
+[data-theme="dark"] .resultStats > div:nth-child(3) {
+  --color: #d9bafa;
+}
+[data-theme="dark"] .resultStats > div:nth-child(4) {
+  --color: #ffc587;
+}
+.resultStats span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  color: var(--color);
+  font-weight: bold;
+}
+.resultStats strong {
+  display: block;
+  font-size: 30px;
+  line-height: 1.25;
+  margin: 6px 0 1px;
+  letter-spacing: -1px;
+}
+.resultPanel small,
+.resultStaffSummary small,
+.resultPreview small {
+  display: block;
+  font-size: 13px;
+  line-height: 1.46;
+  color: var(--mute);
+}
+.resultPanel .feedCoverage {
+  margin-top: 13px;
+}
+.feedCoverage strong {
+  color: var(--ink);
+}
+.profileStrip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 236px), 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+.profileStrip:has(.allAccounts) {
+  grid-template-columns: auto 1fr;
+}
+.resultPanel .pastRow .plogo {
+  width: 36px;
+  height: 36px;
+}
+.profileStrip button.resultProfile {
+  flex-wrap: nowrap;
+}
+.profileStrip button.resultProfile > span:nth-child(2) {
+  flex: 1;
+}
+.profileStrip button {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-start;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px;
+  transition: background 0.15s;
+}
+.profileStrip button:hover,
+.profileStrip button[aria-pressed="true"] {
+  background: var(--soft);
+  border-color: var(--teal);
+}
+.profileStrip button.allAccounts {
+  flex: 0 0 auto;
+  font-weight: bold;
+  color: var(--teal);
+}
+.resultProfile strong {
+  font-size: 15px;
+}
+.resultProfile small {
+  font-size: 12px;
+}
+.resultPanel .resultScope,
+.resultStaffSummary {
+  background: var(--back);
+  border-radius: 12px;
+  margin: 8px 0;
+  padding: 12px 15px;
+  font-size: 14px;
+}
+.resultScope > div:first-child {
+  flex: 1 1 270px;
+}
+.resultScope .resultActions {
+  gap: 15px;
+}
+.resultPanel .resultWarning {
+  color: var(--red);
+  padding-block: 6px;
+}
+.historyHeading {
+  margin: 22px 0 10px;
+}
+.historyHeading h3 span {
+  color: var(--mute);
+  font-size: 14px;
+  margin-left: 3px;
+}
+.resultSearch {
+  position: relative;
+}
+.resultSearch svg {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  left: 11px;
+  color: var(--mute);
+}
+.resultPanel .resultActions .resultSearch input {
+  padding-left: 35px;
+  width: 100%;
+  max-width: 205px;
+}
+.pastList {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.pastRow {
+  display: grid;
+  grid-template-columns:
+    40px minmax(0, 1.5fr) minmax(135px, 0.85fr) minmax(230px, 1fr)
+    34px;
+  gap: 12px;
+  align-items: center;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+}
+.pastRow .icon {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  color: var(--teal);
+  grid-column: 5;
+}
+.pastRow .icon svg {
+  width: 17px;
+  height: 17px;
+}
+.pastRow .removeEntry {
+  color: var(--mute);
+}
+.pastRow .removeEntry:hover {
+  background: var(--back);
+  color: var(--red);
+}
+.resultName small {
+  margin-top: 2px;
+}
+.resultTag {
+  justify-self: start;
+  font-size: 12px;
+  font-weight: bold;
+  background: var(--soft);
+  color: var(--teal);
+  padding: 5px 10px;
+  border-radius: 15px;
+}
+.resultTag.no {
+  color: var(--red);
+  background: color-mix(in srgb, var(--red) 9%, var(--paper));
+}
+.resultTag.pending,
+.resultTag.personal {
+  color: #925200;
+  background: #fff3db;
+}
+.resultTag.public {
+  color: #6542af;
+  background: #f2edff;
+}
+[data-theme="dark"] .resultTag.personal,
+[data-theme="dark"] .resultTag.pending {
+  color: #ffd08c;
+  background: #403327;
+}
+[data-theme="dark"] .resultTag.public {
+  color: #d6baff;
+  background: #372c58;
+}
+.resultValues,
+.resultNumbers {
+  display: grid;
+  grid-template-columns: 0.85fr 1fr 1.2fr;
+  gap: 7px;
+}
+.resultValues b {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+.resultValues em {
+  color: var(--teal);
+  font-size: 12px;
+  font-style: normal;
+}
+.resultValues .down {
+  color: var(--red);
+}
+.resultValues small {
+  font-size: 12px;
+}
+.resultPanel .resultNote {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.historyPager {
+  padding: 10px 0 18px;
+}
+.resultPreview {
+  max-height: 180px;
+  overflow: auto;
+  background: var(--back);
+  padding: 10px 14px;
+  border-radius: 11px;
+}
+.resultPreview small {
+  padding: 4px;
+}
+@container results (max-width: 810px) {
+  .resultStats {
+    gap: 8px;
+  }
+  .resultStats > div {
+    padding: 11px;
+  }
+  .resultStats span {
+    font-size: 13px;
+  }
+  .resultStats small {
+    font-size: 12px;
+  }
+  .pastRow {
+    grid-template-columns: 38px 1.5fr 1fr 34px;
+    gap: 8px 12px;
+  }
+  .pastRow .icon {
+    grid-column: 4;
+    grid-row: 1;
+  }
+  .resultValues {
+    grid-column: 2/4;
+    grid-row: 2;
+    max-width: 330px;
+  }
+}
+@container results (max-width: 640px) {
+  .resultStats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .resultStats strong {
+    font-size: 24px;
+  }
+  .pastRow {
+    grid-template-columns: 36px 1fr 34px;
+    gap: 7px 10px;
+  }
+  .pastRow .icon {
+    grid-column: 3;
+  }
+  .resultTag {
+    grid-column: 2/4;
+    grid-row: 2;
+  }
+  .resultValues {
+    grid-row: 3;
+  }
+  .resultActions {
+    width: 100%;
+  }
+  .resultPanel .resultActions .resultSearch {
+    flex: 1 1 100%;
+  }
+  .resultPanel .resultActions .resultSearch input {
+    max-width: none;
+  }
+  .resultPanel .resultActions select {
+    flex: 1 1 auto;
+  }
+  .resultPanel .resultActions .linebtn {
+    flex: 1 1 auto;
+  }
+  .profileStrip:has(.allAccounts) {
+    grid-template-columns: 1fr;
+  }
+  .profileStrip button.allAccounts {
+    padding-block: 7px;
+    justify-content: center;
+  }
+}
+@container results (max-width: 362px) {
+  .resultStats span svg {
+    display: none;
+  }
+  .resultStats > div {
+    padding: 10px;
+  }
+  .resultStats span {
+    font-size: 12px;
+  }
+  .resultValues {
+    grid-column: 1/-1;
+  }
+  .resultPanel .resultProfile .plogo {
+    width: 37px;
+    height: 37px;
+  }
+  .resultStats small {
+    font-size: 11px;
+  }
+  .resultPanel header h2 {
+    font-size: 19px;
+  }
+}
+.resultPanel .moreProfiles {
+  margin-top: 10px;
+}
+@container results (max-width:640px) {
+  .profileStrip:not(:has(.allAccounts)) {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    padding: 4px;
+    margin-inline: -4px;
+    scrollbar-width: thin;
+  }
+  .profileStrip:not(:has(.allAccounts)) .resultProfile {
+    flex: 0 0 min(255px, 90%);
+    scroll-snap-align: start;
+  }
+}
+
+.resultProfile .ratingTrend {
+  margin-inline: auto 14px;
+  display: flex;
+  gap: 22px;
+  align-items: center;
+  color: var(--teal);
+}
+.ratingTrend svg {
+  width: 155px;
+  height: 48px;
+}
+.ratingTrend strong {
+  font-size: 22px;
+  letter-spacing: -0.6px;
+}
+@container results (max-width:770px) {
+  .ratingTrend svg {
+    width: 105px;
+  }
+  .resultProfile .ratingTrend {
+    margin: 0;
+    gap: 10px;
+  }
+}
+@container results (max-width:680px) {
+  .profileStrip button.resultProfile:has(.ratingTrend) {
+    flex-wrap: wrap;
+  }
+  .resultProfile .ratingTrend {
+    flex: 1 0 100%;
+    border-top: 1px solid var(--line);
+    padding-top: 8px;
+    justify-content: space-between;
+  }
+  .ratingTrend svg {
+    width: 42%;
+  }
+}

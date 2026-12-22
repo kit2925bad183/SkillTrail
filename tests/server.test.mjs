@@ -260,10 +260,21 @@ test("Single KIT setup, account isolation, private role links, session revocatio
         day,
         active: true,
       };
+      const result = { title: "Challenge " + i, date: "2025-01-01", solved: i };
+      await send("recordResults", {
+        id: item.id,
+        name: item.name,
+        handle: item.detail,
+        rows: [result],
+      });
       await send("practiceDay", check);
       if (i % 2) await send("practiceDay", { ...check, day: day - 1 });
       const loaded = (await send("load")).data;
       assert.equal(loaded.me.name, name);
+      const entries = loaded.items.find((x) => x.id === item.id).entries;
+      assert.equal(entries.length, 1);
+      assert.equal(entries[0].solved, i);
+      assert.equal(entries[0].title, result.title);
       assert.equal(
         loaded.streaks.rows.find((x) => x.id === item.id).current,
         1 + (i % 2),
@@ -282,6 +293,18 @@ test("Single KIT setup, account isolation, private role links, session revocatio
       (x) => x.lessons === 1 && x.profiles.some((a) => a.name === "GitHub"),
     ).length,
     8,
+  );
+  const connected = report.filter((x) =>
+    x.profiles.some((a) => a.personalCount),
+  );
+  assert.equal(connected.length, 8);
+  const sample = connected[0];
+  await group[0].send("studentResults", { id: sample.id }, true);
+  const detail = await teacher("studentResults", { id: sample.id });
+  assert(!detail.data);
+  assert.equal(
+    detail.profiles.find((x) => x.name === "LeetCode").entries.length,
+    1,
   );
   const row = {
     email: "person@test.invalid",

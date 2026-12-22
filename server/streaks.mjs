@@ -1,5 +1,6 @@
 // Calendar day indices use the KIT time zone (UTC+05:30), independent of the
 // server timezone and device clock. Keep only distinct dates in campus storage.
+import { mergeRounds } from "./results.mjs";
 import { names } from "./platforms.mjs";
 export const publicSources = ["Codeforces", "GitHub", "AtCoder"];
 export const dayMs = 86400000;
@@ -106,7 +107,14 @@ export function setCheckIn(item, body, at) {
 // Public APIs return a limited rolling history. Retain dates already observed
 // without saving submission content, event bodies, source code, or repositories.
 export function saveActivity(item, snapshot) {
-  const { days, ...metrics } = snapshot;
+  const { days, rounds, historyFailed, practiceFailed, ...metrics } = snapshot;
+  if (rounds) {
+    item.rounds = mergeRounds(item.rounds, rounds);
+    if (!historyFailed) item.historyAt = metrics.at;
+    item.historyFailed = historyFailed;
+    item.practiceFailed = !!practiceFailed;
+  }
+  if (practiceFailed) return;
   const today = kitDay(metrics.at);
   item.practiceDays = normalDays(
     [...(item.practiceDays || []), ...days],

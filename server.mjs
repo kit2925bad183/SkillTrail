@@ -482,6 +482,11 @@ async function handle(req, res, b, refreshed) {
         publicSources.includes(x.name),
     );
     assert(a && !s.demo, "Use a personal account for live sync.");
+    if (b.handle !== undefined)
+      assert(
+        a.detail === b.handle && a.name === b.name,
+        "This account changed. Reopen it before refreshing.",
+      );
     if (!refreshed) {
       const throttleKey = m.id + "/" + a.name;
       assert(
@@ -494,7 +499,7 @@ async function handle(req, res, b, refreshed) {
           !lastSync.get(sourceKey) || now - lastSync.get(sourceKey) > 2100,
           "That platform is busy. Try again in a few seconds.",
         );
-        lastSync.set(sourceKey, now);
+        lastSync.set(sourceKey, now + (a.name === "Codeforces" ? 2200 : 0));
       }
       lastSync.set(throttleKey, now);
       return { handle: a.detail, name: a.name, member: m.id };
@@ -506,6 +511,12 @@ async function handle(req, res, b, refreshed) {
       "The account changed during refresh. Try again.",
     );
     saveActivity(a, refreshed.activity);
+    if (a.historyFailed || a.practiceFailed)
+      result.message =
+        a.name +
+        " partially refreshed. " +
+        (a.historyFailed ? "Contest history" : "Practice data") +
+        " unavailable. Earlier results were kept.";
   } else if (op === "file") {
     const userView = view(d, m);
     assert(
@@ -567,6 +578,7 @@ async function handle(req, res, b, refreshed) {
       );
     }
     result = act(d, m, b);
+    if (op === "studentResults") return result;
     if (op === "import" && b.preview)
       return b.packed ? { ...result, roster: b.rows } : result;
     if (result.store) {
@@ -686,7 +698,10 @@ async function runApi(req, res, data) {
     data.streakDay !== kitDay()
   )
     delete data.rev;
-  if (["load", "config"].includes(data.op) || (!auth && data.op === "login"))
+  if (
+    ["load", "config", "studentResults"].includes(data.op) ||
+    (!auth && data.op === "login")
+  )
     return handle(req, res, data);
   let refreshed;
   // Check access again before committing a snapshot. A slow external site must
@@ -706,6 +721,7 @@ async function runApi(req, res, data) {
       "sync",
       "lesson",
       "practiceDay",
+      "recordResults",
       "platformOpen",
       "study",
       "quizAnswer",

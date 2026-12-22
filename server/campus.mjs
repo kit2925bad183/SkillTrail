@@ -1,3 +1,4 @@
+import { manualResults } from "./results.mjs";
 import { learnerStreaks, recordPractice, setCheckIn } from "./streaks.mjs";
 import { destination } from "./platforms.mjs";
 import { catalog } from "./library.mjs";
@@ -393,6 +394,9 @@ function eventView(d, m, e) {
   return {
     ...base,
     mine: student(m) ? getResponse(e, m) : undefined,
+    onRoster: student(m)
+      ? !!participant(e, m) || (!frozen && rows.some((x) => x.member === m.id))
+      : undefined,
     eligible: canNudge(d, m, e),
     attendance:
       !student(m) && !e.cancelled && !e.draft && e.ends <= Date.now()
@@ -544,14 +548,29 @@ export function view(d, m) {
           lessons: Object.keys(x.lessons || {}).length,
           profiles: (itemIndex.get(x.id) || [])
             .filter((i) => i.kind === "Account")
-            .map(({ name, detail, link, opens, lastOpened, sync }) => ({
-              name,
-              detail,
-              link,
-              opens,
-              lastOpened,
-              sync,
-            })),
+            .map(
+              ({
+                name,
+                detail,
+                link,
+                opens,
+                lastOpened,
+                sync,
+                rounds,
+                entries,
+                historyAt,
+              }) => ({
+                publicCount: rounds?.length || 0,
+                personalCount: entries?.length || 0,
+                historyAt,
+                name,
+                detail,
+                link,
+                opens,
+                lastOpened,
+                sync,
+              }),
+            ),
         })),
     streaks: student(m)
       ? learnerStreaks(d, m, itemIndex.get(m.id) || [])
@@ -596,7 +615,9 @@ export function view(d, m) {
             studentIds.has(i.member) &&
             ["Project", "Account", "Achievement"].includes(i.kind)),
       )
-      .map(({ practiceDays, ...item }) => item),
+      .map(({ practiceDays, rounds, entries, ...item }) =>
+        item.member === m.id ? { ...item, rounds, entries } : item,
+      ),
     inbox: d.inbox
       .filter(
         (i) =>
@@ -941,6 +962,51 @@ export function act(d, m, b) {
       consent(m, waOn);
       break;
     }
+    case "studentResults": {
+      // Fetch large histories only for the selected learner, under the
+      // same class/department rules as the connection report.
+      assert(!learner && who?.active && student(who) && inClass(d, m, who));
+      return {
+        profiles: myItems(d, who)
+          .filter((i) => i.kind === "Account")
+          .map(
+            ({
+              name,
+              detail,
+              rounds,
+              entries,
+              sync,
+              historyAt,
+              historyFailed,
+              practiceFailed,
+              opens,
+            }) => ({
+              name,
+              detail,
+              rounds,
+              entries,
+              sync,
+              historyAt,
+              historyFailed,
+              practiceFailed,
+              opens,
+            }),
+          ),
+      };
+    }
+    case "recordResults": {
+      assert(learner);
+      const profile = myItems(d, m).find(
+        (i) => i.id === b.id && i.kind === "Account",
+      );
+      const count = manualResults(profile, b, now, assert, id);
+      result.message = b.remove
+        ? "Personal result removed"
+        : count
+          ? count + (count === 1 ? " result added" : " results added")
+          : "These results are already saved";
+      break;
+    }
     case "item": {
       assert(learner || ((ad || te) && b.kind === "Account"));
       const kind = text(b.kind);
@@ -978,6 +1044,11 @@ export function act(d, m, b) {
       }
       if (!obj) d.items.push((obj = { id: id(), kind, member: m.id, at: now }));
       if (kind === "Account" && (obj.detail !== detail || obj.name !== name)) {
+        delete obj.rounds;
+        delete obj.entries;
+        delete obj.historyAt;
+        delete obj.historyFailed;
+        delete obj.practiceFailed;
         delete obj.practiceDays;
         delete obj.opens;
         delete obj.lastOpened;

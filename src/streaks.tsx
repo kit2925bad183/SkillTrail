@@ -91,12 +91,11 @@ function streakLabel(r: Obj) {
     : count(r.current);
 }
 export function Streaks({ compact = false }: { compact?: boolean }) {
-  const { d, id, go, open, busy, act } = useApp();
-  const [expanded, expand] = useState(id || ""),
-    [working, setWorking] = useState("");
+  const { d, id, go, open, busy, act, syncProfile, checks } = useApp();
+  const [expanded, expand] = useState(id || "");
   const focus = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (!compact && id && focus.current)
+    if (!compact && id && !id.startsWith("results:") && focus.current)
       focus.current.scrollIntoView({ block: "center" });
   }, [id, compact]);
   if (!d.streaks) return null;
@@ -178,14 +177,6 @@ export function Streaks({ compact = false }: { compact?: boolean }) {
       r.name + (active ? " · Practice logged" : " · Check-in removed"),
     );
   }
-  async function refresh(r: Obj) {
-    setWorking(r.id);
-    try {
-      await act("sync", { id: r.id }, r.name + " activity updated");
-    } finally {
-      setWorking("");
-    }
-  }
   return (
     <Card
       title="Practice streaks"
@@ -201,6 +192,8 @@ export function Streaks({ compact = false }: { compact?: boolean }) {
       </p>
       {rows.map((r) => {
         const a = d.items.find((x) => x.member === d.me.id && x.id === r.id);
+        const working =
+          a && checks[a.id + "/" + a.name + "/" + a.detail] === "Checking…";
         const known = r.source !== "public" || !!r.refreshed;
         const manual = r.source === "manual",
           campus = r.source === "campus",
@@ -292,12 +285,12 @@ export function Streaks({ compact = false }: { compact?: boolean }) {
                 ) : (
                   <button
                     className="linebtn"
-                    disabled={busy}
-                    onClick={() => refresh(r)}
+                    disabled={busy || working || !a}
+                    onClick={() => a && syncProfile(a)}
                     aria-label={"Refresh " + r.name + " activity"}
                   >
                     <RefreshCw size={15} />
-                    {working === r.id ? "Checking…" : "Refresh"}
+                    {working ? "Checking…" : "Refresh"}
                   </button>
                 )}
                 {!campus && !manual && (

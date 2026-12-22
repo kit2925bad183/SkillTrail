@@ -1,3 +1,4 @@
+import { ratedRounds, codeforcesRounds } from "./results.mjs";
 import { Validation } from "./campus.mjs";
 import {
   dayMs,
@@ -32,7 +33,7 @@ export async function snapshot(name, handle, request = fetch, at = Date.now()) {
       today,
     );
   }
-  try {
+  async function practice() {
     if (name === "GitHub") {
       const base = "https://api.github.com/users/" + encodeURIComponent(handle);
       const info = await get(base);
@@ -105,12 +106,19 @@ export async function snapshot(name, handle, request = fetch, at = Date.now()) {
         new URLSearchParams({ handle, from: "1", count: "1000" }),
     );
     if (status !== "OK" || !Array.isArray(result)) throw Error();
-    const accepted = result.filter((x) => x.verdict === "OK");
+    const accepted = result.filter(
+      (x) =>
+        x.verdict === "OK" &&
+        x.creationTimeSeconds > 0 &&
+        x.creationTimeSeconds * 1000 <= at,
+    );
     if (accepted.some((x) => !Number.isSafeInteger(x.creationTimeSeconds)))
       throw Error();
     return {
       at,
       window: result.length,
+      limited: result.length >= 1000,
+      rounds: codeforcesRounds(result, handle, at),
       solved: new Set(
         accepted.map(
           (x) =>
@@ -119,10 +127,48 @@ export async function snapshot(name, handle, request = fetch, at = Date.now()) {
       ).size,
       days: dates(accepted.map((x) => x.creationTimeSeconds * 1000)),
     };
-  } catch {
+  }
+  async function contestHistory() {
+    if (name === "GitHub") return [];
+    // Codeforces limits requests to one per two seconds. The server
+    // reserves both request slots before starting a refresh.
+    if (name === "Codeforces" && request === fetch)
+      await new Promise((done) => setTimeout(done, 2150));
+    const endpoint =
+      name === "Codeforces"
+        ? "https://codeforces.com/api/user.rating?" +
+          new URLSearchParams({ handle })
+        : "https://atcoder.jp/users/" +
+          encodeURIComponent(handle) +
+          "/history/json";
+    return ratedRounds(name, handle, await get(endpoint), at);
+  }
+  const [activity, history] = await Promise.allSettled([
+    practice(),
+    contestHistory(),
+  ]);
+  if (
+    activity.status === "rejected" &&
+    (name === "GitHub" ||
+      history.status === "rejected" ||
+      !history.value.length)
+  ) {
     throw new Validation(
       name +
         " did not return public activity for that handle. Check the username or try later. Your previous snapshot is unchanged.",
     );
   }
+  const data =
+    activity.status === "fulfilled"
+      ? activity.value
+      : { at, days: [], practiceFailed: true };
+  if (name === "GitHub") return data;
+  return {
+    ...data,
+    rounds: [
+      ...(history.status === "fulfilled" ? history.value : []),
+      ...(data.rounds || []),
+    ],
+    historyFailed: history.status === "rejected",
+  };
 }

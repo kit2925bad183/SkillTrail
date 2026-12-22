@@ -1,3 +1,4 @@
+import { publicSources } from "../server/streaks.mjs";
 import { Hub, LibraryPage } from "./learning";
 
 import { Tour } from "./tour";
@@ -99,6 +100,57 @@ function App() {
   const serial = useRef(0),
     timer = useRef(0),
     saving = useRef(false);
+  const [checks, setChecks] = useState<Record<string, string>>({});
+  useEffect(() => setChecks({}), [d?.me.id]);
+  // A slow provider must not block the class dashboard or overwrite an
+  // unrelated action. Merge only this handle's snapshot, then poll normally.
+  async function syncProfile(profile: Obj) {
+    if (!d || d.demo || !publicSources.includes(profile.name)) return;
+    const actor = d.me.id,
+      { id, name, detail: handle } = profile;
+    const matches = (x: Obj) =>
+      x.member === actor &&
+      x.id === id &&
+      x.name === name &&
+      x.detail === handle;
+    const key = id + "/" + name + "/" + handle;
+    if (checks[key] === "Checking…") return;
+    const status = (msg: string) =>
+      setChecks((old) => ({ ...old, [key]: msg }));
+    status("Checking…");
+    try {
+      const r = await api("sync", { actor, id, name, handle });
+      const fresh = r.data?.items?.find(matches);
+      if (!fresh) throw Error("Reopen the portal to check this account.");
+      set((old) => {
+        if (!old || old.me.id !== actor || !old.items.some(matches)) return old;
+        const items = old.items.map((x) =>
+          matches(x)
+            ? {
+                ...x,
+                sync: fresh.sync,
+                rounds: fresh.rounds,
+                historyAt: fresh.historyAt,
+                historyFailed: fresh.historyFailed,
+                practiceFailed: fresh.practiceFailed,
+              }
+            : x,
+        );
+        const streaks = old.streaks && {
+          ...old.streaks,
+          rows: old.streaks.rows.map((row: Obj) =>
+            row.id === id
+              ? r.data.streaks?.rows.find((t: Obj) => t.id === id) || row
+              : row,
+          ),
+        };
+        return { ...old, items, streaks, rev: undefined };
+      });
+      status(r.message || "");
+    } catch (error: any) {
+      status(error.message || "Unable to refresh this account.");
+    }
+  }
   function note(s: string) {
     T(s);
     clearTimeout(timer.current);
@@ -318,6 +370,8 @@ function App() {
     close,
     busy,
     note,
+    checks,
+    syncProfile,
     act,
     exit: () => exit(),
   };
@@ -405,7 +459,7 @@ function Content() {
   return <College />;
 }
 export function Dialog({ kind, x }: { kind: string; x: Obj }) {
-  const { d, close, open, go, act, exit, busy } = useApp();
+  const { d, close, open, go, act, exit, busy, syncProfile } = useApp();
   const [q, search] = useState("");
   const [platform, select] = useState(x.name || "CodeChef");
   const [handle, setHandle] = useState(x.detail || "");
@@ -415,6 +469,23 @@ export function Dialog({ kind, x }: { kind: string; x: Obj }) {
     if (r.error) {
       err(r.error);
       return;
+    }
+    if (op === "item" && v.kind === "Account" && isStudent(d.me)) {
+      const saved = r.data?.items.find(
+        (i: Obj) =>
+          i.kind === "Account" && i.member === d.me.id && i.name === v.name,
+      );
+      if (saved) {
+        go("Platform Hub", "results:" + saved.id);
+        if (
+          !x.id ||
+          x.name !== saved.name ||
+          x.detail !== saved.detail ||
+          !saved.sync
+        )
+          void syncProfile(saved);
+        return;
+      }
     }
     if (r.invites) open("Private invitations", { list: r.invites });
     else close();
@@ -606,20 +677,35 @@ export function Dialog({ kind, x }: { kind: string; x: Obj }) {
     inside = (
       <Form
         submit={acc ? "Save profile" : "Save"}
-        onSave={(v) =>
-          commit(
+        onSave={(v) => {
+          if (
+            acc &&
+            x.id &&
+            (v.name !== x.name || v.detail.trim() !== x.detail) &&
+            !confirm(
+              "Changing this account clears its public history, personal results and streaks. KIT records will remain. Continue?",
+            )
+          )
+            return;
+          return commit(
             "item",
             { ...v, id: x.id, kind, due: instant(v.due) },
             acc ? "Platform account saved" : "Saved",
-          )
-        }
+          );
+        }}
         extra={
           x.id ? (
             <button
               className="danger"
               type="button"
               onClick={() => {
-                if (confirm("Remove this item?"))
+                if (
+                  confirm(
+                    acc
+                      ? "Unlink this profile and delete its personal results, public history and streaks? KIT records will remain."
+                      : "Remove this item?",
+                  )
+                )
                   commit("remove", { id: x.id }, "Item removed");
               }}
             >
@@ -635,8 +721,19 @@ export function Dialog({ kind, x }: { kind: string; x: Obj }) {
         {acc ? (
           <>
             <p>
-              Add your public username. A link is self-reported until
-              independently verified.
+              {isStudent(d.me) && publicSources.includes(platform) && !d.demo
+                ? "Saving sends your public username to " +
+                  (platform === "AtCoder"
+                    ? "AtCoder and AtCoder Problems"
+                    : platform) +
+                  " to load public " +
+                  (platform === "GitHub"
+                    ? "pushes and repositories."
+                    : "contest and practice results.")
+                : isStudent(d.me)
+                  ? "Save a public username. You can add past results in Platform Hub."
+                  : "Save a public username to access your profile."}{" "}
+              Use only your own account.
             </p>
             <Field
               label="Platform"

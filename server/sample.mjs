@@ -62,6 +62,27 @@ export function sampleCampus(tour = false) {
       at: now,
       practiceDays: days([10, 7, 5, 4, 3, 2, 1, 0]),
       sync: { at: now, solved: 18, window: 23, tracked: true },
+      historyAt: now,
+      rounds: [
+        {
+          id: "sample-a",
+          at: now - 5 * 86400000,
+          title: "Sample Div. 3 round",
+          rank: 831,
+          rating: 1372,
+          delta: 48,
+          solved: 4,
+        },
+        {
+          id: "sample-b",
+          at: now - 12 * 86400000,
+          title: "Sample Educational Round",
+          rank: 1205,
+          rating: 1324,
+          delta: 15,
+          solved: 3,
+        },
+      ],
     },
     {
       id: id(),
@@ -71,6 +92,15 @@ export function sampleCampus(tour = false) {
       detail: "sample_learner",
       at: now,
       practiceDays: days([9, 8, 7, 3, 1, 0]),
+      entries: [
+        {
+          id: id(),
+          at: now - 9 * 86400000,
+          title: "Sample Weekly Contest",
+          rank: 1502,
+          solved: 2,
+        },
+      ],
     },
   );
   // Show example progress only in the isolated, non-delivering preview.
