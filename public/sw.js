@@ -72,7 +72,10 @@ self.addEventListener("fetch", (event) => {
   const request = event.request;
   if (request.method !== "GET") return;
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin || url.search) return;
+  // Earlier owner bookmarks used a public numeric release marker. Serve the
+  // same shell for those visits while still excluding all auth parameters.
+  const releaseBookmark = url.pathname === "/setup" && /^\?release=\d{1,6}$/.test(url.search);
+  if (url.origin !== self.location.origin || (url.search && !releaseBookmark)) return;
   if (shell && request.mode !== "navigate" && shell.files[url.pathname]) {
     event.respondWith(
       cached(url.pathname).then((hit) => hit || fetch(request)),

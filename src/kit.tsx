@@ -1,4 +1,5 @@
 import { Streaks } from "./streaks";
+import { EmailSetup } from "./emailSetup";
 import { RoleAction } from "./learning";
 import { useState } from "react";
 import {
@@ -225,6 +226,7 @@ export function RoleLinks() {
           </p>
         </div>
       </section>
+      <EmailSetup url={d.emailProject} />
       <div className="portalGrid">
         {roles.map((role, i) => {
           const url = location.origin + portalPath(role, d.roleLinks);
@@ -235,7 +237,13 @@ export function RoleLinks() {
             student
               ? "If you received a register number and temporary password, sign in with those first. Otherwise choose Activate account."
               : "For a new account, select Activate account and use your assigned email.",
-            "Use your private invitation and follow the verification steps. For future visits, open this link and sign in with your personal password. Never share your verification code.",
+            "If you have a private invitation code, enter it in the invitation field. Never use it as a password.",
+            ...(d.cloud
+              ? [
+                  "Select Send email code. Check your inbox and spam, then type the digits into SkillTrail and submit within four minutes. If you receive only a link, contact the college owner. Never share your verification code.",
+                ]
+              : []),
+            "For future visits, open this portal and sign in with your personal password.",
           ].join("\n");
           async function copy(value: string, what: string) {
             try {

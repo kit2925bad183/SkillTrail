@@ -259,19 +259,28 @@ test("Built worker only caches release-pinned public assets and serves the same 
     });
     return result;
   };
-  for (const path of ["/", "/student.platform", "/s/synthetic_role", "/setup"])
+  for (const path of [
+    "/",
+    "/student.platform",
+    "/s/synthetic_role",
+    "/setup",
+    "/setup?release=2",
+  ])
     assert.equal(await visit(path), assets.get("/index.html"));
   for (const path of [
     "/api",
     "/api?manifest=test",
     "/healthz",
     "/setup?code=x",
+    "/setup?release=2&code=x",
+    "/setup?release=private",
+    "/s/private?release=2",
     "/s/test?token=x",
     "https://other.invalid/",
   ])
     assert.equal(visit(path), undefined);
   assert.equal(visit("/setup", "POST"), undefined);
-  assert.deepEqual(reads, Array(4).fill("/index.html"));
+  assert.deepEqual(reads, Array(5).fill("/index.html"));
   const file = Object.keys(manifest.files).find((path) => path.endsWith(".js"));
   assert.equal(await visit(file, "GET", "cors"), assets.get(file));
 });

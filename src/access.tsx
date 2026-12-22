@@ -14,6 +14,7 @@ import {
 import { prepareSetup, renderHost } from "./boot";
 import { api, Logo, Form, Field, brand, type Obj } from "./core";
 import { InstallButton } from "./install";
+import { EmailSetup } from "./emailSetup";
 import {
   codeLifetimeMs,
   resendDelayMs,
@@ -236,7 +237,8 @@ export function Access({
       document.removeEventListener("visibilitychange", tick);
     };
   }, [deadline]);
-  const resendLocked = seconds > (codeLifetimeMs - resendDelayMs) / 1000;
+  const resendSeconds = seconds - (codeLifetimeMs - resendDelayMs) / 1000;
+  const resendLocked = resendSeconds > 0;
   const learner = ["Student", "Class Rep"].includes(cfg.role);
   const signin = mode === "Sign in",
     setup = mode === "Set up a college",
@@ -343,7 +345,7 @@ export function Access({
           {signin
             ? learner
               ? "Enter your register number or college email. On your first visit, use the temporary password from your teacher."
-              : "Use the college email assigned to this role."
+              : "New here? Select Activate account below. Use your personal password after activation."
             : setup
               ? "Use your administrator email. Choose a personal SkillTrail password that differs from your Google password."
               : join
@@ -487,7 +489,9 @@ export function Access({
                   {wait
                     ? "Requesting…"
                     : deadline
-                      ? "Resend email code"
+                      ? resendLocked
+                        ? "Resend in " + resendSeconds + "s"
+                        : "Resend email code"
                       : "Send email code"}
                 </button>
               )}
@@ -553,6 +557,27 @@ export function Access({
                     ? "Submit the form before the timer ends. Only the latest code works."
                     : "You have 4 minutes to enter the code and submit this form."}{" "}
                   Never share your code.
+                  <details className="mailGuide">
+                    <summary>Missing a code or received a link?</summary>
+                    <div className="mailSteps">
+                      <span>
+                        Check your email address and Spam. Use only the newest
+                        email. Wait one minute before requesting another code.
+                      </span>
+                      <span>
+                        If the email only says “Accept invitation” or “Sign in”,
+                        leave the link unopened. Ask the college owner to check
+                        the email templates.
+                      </span>
+                      {join && (
+                        <span>
+                          Enter any private invitation in the invitation field
+                          above. It cannot be used as your password or email
+                          code.
+                        </span>
+                      )}
+                    </div>
+                  </details>
                 </div>
               )}
             </>
@@ -601,6 +626,7 @@ export function Access({
             </button>
           )}
         </Form>
+        {cfg.setupKey && <EmailSetup url={cfg.auth?.url} />}
         {signin && (
           <>
             <div className="centerhint">

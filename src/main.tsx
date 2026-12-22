@@ -180,10 +180,7 @@ function App() {
     if (setupEntry && !secret) return;
     let active = true;
     const request = new AbortController();
-    const limit = window.setTimeout(
-      () => request.abort(),
-      secret ? 35_000 : 75_000,
-    );
+    const limit = window.setTimeout(() => request.abort(), 110_000);
     E("");
     loaded(false);
     openPortal(secret, !!invite, request.signal)
@@ -308,7 +305,12 @@ function App() {
       </InstallProvider>
     );
   const ctx = {
-    d: { ...d, channels: cfg.channels, cloud: !!cfg.auth },
+    d: {
+      ...d,
+      channels: cfg.channels,
+      cloud: !!cfg.auth,
+      emailProject: d.roleLinks ? cfg.auth?.url : undefined,
+    },
     go,
     page,
     id,

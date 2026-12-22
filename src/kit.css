@@ -760,6 +760,49 @@ img.plogo {
   line-height: 1.5;
   color: var(--mute);
 }
+.mailGuide {
+  padding: 0;
+  margin: 16px 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.codeHelp .mailGuide {
+  margin: 8px 0 0;
+}
+.mailGuide summary {
+  margin: 0;
+}
+.mailSteps {
+  display: grid;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 14px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.mailSteps [role=status]:empty {
+  display: none;
+}
+.mailSteps ul {
+  padding-left: 20px;
+  margin: 0;
+}
+.mailSteps svg {
+  vertical-align: middle;
+}
+.mailSteps code {
+  display: block;
+  margin-top: 6px;
+  background: var(--back);
+  border-radius: 8px;
+  padding: 10px;
+  user-select: all;
+  white-space: pre-wrap;
+}
 .login input[autocomplete="one-time-code"]:not(:placeholder-shown) {
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.12em;

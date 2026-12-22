@@ -1,7 +1,7 @@
 // Public, credential-free proof that the same endpoint as the sign-in form
 // is responding. A gateway can return HTTP 200 with its own HTML page.
 export async function waitForServer(signal: AbortSignal) {
-  const until = Date.now() + 55_000;
+  const until = Date.now() + 90_000;
   while (!signal.aborted && navigator.onLine !== false && Date.now() < until) {
     const probe = new AbortController();
     const cancel = () => probe.abort();
