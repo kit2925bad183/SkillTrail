@@ -1,3 +1,4 @@
+import { changePractice } from "./practice-map.mjs";
 import { manualResults } from "./results.mjs";
 import { learnerStreaks, recordPractice, setCheckIn } from "./streaks.mjs";
 import { destination } from "./platforms.mjs";
@@ -469,6 +470,30 @@ function population(d, m) {
     ).size,
   };
 }
+const publicMetrics = (sync) => {
+  if (!sync) return sync;
+  const { projects, languages, topics, ...metrics } = sync;
+  return metrics;
+};
+function sheetTotals(c, students) {
+  const pupilSets = students
+    .filter((x) => x.classId === c.id && x.account)
+    .map(
+      (x) =>
+        new Set((x.notebook || []).filter((q) => q.solved).map((q) => q.url)),
+    );
+  return c.sheets.map((s) => {
+    const counts = pupilSets.map(
+      (set) => s.questions.filter((q) => set.has(q.url)).length,
+    );
+    return {
+      id: s.id,
+      learners: counts.length,
+      started: counts.filter(Boolean).length,
+      finished: counts.filter((n) => n === s.questions.length).length,
+    };
+  });
+}
 export function view(d, m) {
   assert(m?.active, "Your access has changed. Sign in again.");
   const {
@@ -495,6 +520,9 @@ export function view(d, m) {
       let rows = list.filter((x) => x.classId === c.id);
       return {
         ...c,
+        ...(c.sheets?.length && !student(m)
+          ? { sheetTotals: sheetTotals(c, students) }
+          : {}),
         staff: staffFor(d, c),
         staffNames: Object.fromEntries(
           Object.entries(staffFor(d, c)).map(([role, id]) => [
@@ -568,7 +596,7 @@ export function view(d, m) {
                 link,
                 opens,
                 lastOpened,
-                sync,
+                sync: publicMetrics(sync),
               }),
             ),
         })),
@@ -616,7 +644,9 @@ export function view(d, m) {
             ["Project", "Account", "Achievement"].includes(i.kind)),
       )
       .map(({ practiceDays, rounds, entries, ...item }) =>
-        item.member === m.id ? { ...item, rounds, entries } : item,
+        item.member === m.id
+          ? { ...item, rounds, entries }
+          : { ...item, sync: publicMetrics(item.sync) },
       ),
     inbox: d.inbox
       .filter(
@@ -710,6 +740,12 @@ export function act(d, m, b) {
     return r;
   }
   switch (op) {
+    case "classSheet":
+    case "weeklyTarget":
+    case "saveProblem":
+    case "forgetProblem":
+    case "importProblems":
+      return changePractice(d, m, b, now) || {};
     case "class": {
       assert(canCreateClass(m, text(b.department, 75), d));
       let c = {
@@ -985,7 +1021,7 @@ export function act(d, m, b) {
               detail,
               rounds,
               entries,
-              sync,
+              sync: publicMetrics(sync),
               historyAt,
               historyFailed,
               practiceFailed,

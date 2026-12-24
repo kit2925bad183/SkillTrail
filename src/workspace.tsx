@@ -1,7 +1,7 @@
 import { Charts, RollCall } from "./reports";
 import { InstallButton } from "./install";
 import { FacultyFields } from "./kit";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import {
   BookOpen,
   UserPlus,
@@ -30,7 +30,19 @@ import {
   History,
   Bookmark,
 } from "lucide-react";
-import { Roster } from "./roster";
+const Roster = lazy(() =>
+  import("./roster")
+    .then((m) => ({ default: m.Roster }))
+    .catch(() => ({
+      default: () => (
+        <Card title="Bulk import couldn’t load">
+          <button className="linebtn" onClick={() => location.reload()}>
+            Reload bulk import
+          </button>
+        </Card>
+      ),
+    })),
+);
 import {
   Card,
   Title,
@@ -980,7 +992,12 @@ export function College() {
       </>
     );
   }
-  if (page === "Bulk import" && d.adminTools.canCreate) return <Roster />;
+  if (page === "Bulk import" && d.adminTools.canCreate)
+    return (
+      <Suspense fallback={<p role="status">Opening bulk import…</p>}>
+        <Roster />
+      </Suspense>
+    );
   return null;
 }
 import { destination } from "../server/platforms.mjs";

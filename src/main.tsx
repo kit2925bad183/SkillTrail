@@ -63,9 +63,31 @@ import { EmailReturn, readEmailReturn } from "./emailReturn";
 import { InstallProvider } from "./install";
 import { openPortal } from "./boot";
 
+import { problemPage } from "../server/problem-page.mjs";
+const SkillMap = React.lazy(() =>
+  import("./skill-map")
+    .then((m) => ({ default: m.SkillMap }))
+    .catch(() => ({
+      default: () => (
+        <Card title="Skill Map couldn’t load">
+          <p>
+            Check your internet connection and reload this page to get the
+            latest version.
+          </p>
+          <button className="linebtn" onClick={() => location.reload()}>
+            Reload Skill Map
+          </button>
+        </Card>
+      ),
+    })),
+);
 const emailReturn = readEmailReturn();
 // Installing the worker never requests notification permission.
-if (window.isSecureContext && "serviceWorker" in navigator) {
+if (
+  window.isSecureContext &&
+  "serviceWorker" in navigator &&
+  !location.pathname.startsWith("/preview/")
+) {
   try {
     sessionStorage.removeItem("skilltrail-recovery");
   } catch {
@@ -82,7 +104,11 @@ const initialSecret = initialHash.startsWith("owner=")
   ? initialHash.slice(6)
   : "";
 const invite = initialHash.startsWith("join=") ? initialHash.slice(5) : "";
-if (initialSecret || invite) history.replaceState({}, "", location.pathname);
+let quickProblem = initialHash.startsWith("question=")
+  ? problemPage(new URLSearchParams(initialHash).get("question"))?.url
+  : "";
+if (initialSecret || invite || quickProblem)
+  history.replaceState({}, "", location.pathname);
 function App() {
   const [secret, setSecret] = useState(initialSecret);
   const [cfg, setCfg] = useState<Obj>({ setupKey: secret, invite }),
@@ -183,7 +209,10 @@ function App() {
       history.replaceState({}, "", "/s/" + r.data.roleLinks.Administrator);
     enter(true);
     setCfg((c) => ({ ...c, invite: "", setup: false }));
-    go(initialHash === "Inbox" ? "Inbox" : "Overview");
+    if (quickProblem && isStudent(r.data.me))
+      go("Skill Map", "capture/" + quickProblem);
+    else go(initialHash === "Inbox" ? "Inbox" : "Overview");
+    quickProblem = "";
     if (r.recovery) open("Save your recovery key", { key: r.recovery });
   }
   async function exit(expired = false) {
@@ -255,6 +284,11 @@ function App() {
           if (r.data) {
             set(r.data);
             enter(true);
+            if (quickProblem && isStudent(r.data.me)) {
+              go("Skill Map", "capture/" + quickProblem);
+              quickProblem = "";
+              return;
+            }
             const hash = decodeURIComponent(initialHash);
             const p = hash === "Coding profiles" ? "Platform Hub" : hash;
             if (
@@ -403,6 +437,12 @@ function App() {
 }
 function Content() {
   const { page, d, open, id } = useApp();
+  if (page === "Skill Map")
+    return (
+      <React.Suspense fallback={<p role="status">Opening Skill Map…</p>}>
+        <SkillMap key={id} />
+      </React.Suspense>
+    );
   if (page === "Leaderboard") return <Leaderboard />;
   if (page === "Sign-in links") return <RoleLinks />;
   if (page === "Quiz studio") return <Studio key={d.me.id} />;

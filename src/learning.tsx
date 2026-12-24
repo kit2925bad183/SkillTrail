@@ -594,7 +594,7 @@ function Tracking() {
   );
 }
 export function Hub() {
-  const { d, open } = useApp(),
+  const { d, open, go } = useApp(),
     canLink =
       isStudent(d.me) || ["Teacher", "Administrator"].includes(d.me.role);
   const [report, show] = useState(!isStudent(d.me));
@@ -610,6 +610,9 @@ export function Hub() {
               : "Save your public usernames and open practice, contests and courses."
         }
       >
+        <button className="linebtn" onClick={() => go("Skill Map")}>
+          <Layers /> Skill Map
+        </button>
         {canLink && !report && (
           <button className="primary" onClick={() => open("Account")}>
             Link a profile

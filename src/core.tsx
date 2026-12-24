@@ -1,5 +1,5 @@
 import { readReply } from "./connection";
-import { Crown, KeyRound, MessageCircle } from "lucide-react";
+import { Map as MapIcon, Crown, KeyRound, MessageCircle } from "lucide-react";
 import React, {
   useState,
   useRef,
@@ -88,6 +88,7 @@ export const useApp = () => useContext(Context);
 export const icons: Record<string, any> = {
   Overview: LayoutDashboard,
   Leaderboard: Crown,
+  "Skill Map": MapIcon,
   "Sign-in links": KeyRound,
   "Quiz studio": BrainCircuit,
   "My profile": UserRound,
@@ -182,6 +183,7 @@ export function menu(role: string, owner = false) {
             ];
   return [
     "Overview",
+    "Skill Map",
     "Course library",
     "Quiz studio",
     "Leaderboard",

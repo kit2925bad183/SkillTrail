@@ -58,6 +58,10 @@ An administrator can delete other accounts in this college. Invitations expire a
 
 New classes require a different teacher for each position. A department is established by the administrator or by assigning its name to an HoD. Faculty invitations can be selected during setup. Activate both before use. If a teacher is removed, assign a replacement through Classes. Prior installations with only one teacher need to fill their second position.
 
+## Skill Map
+
+Open **Skill Map** from Overview, the main menu or Platform Hub. On mobile, tap **More** to see the menu. The [Skill Map guide](docs/SKILL-MAP.md) covers all seven roles, practice sheets, private portfolios, activity sources and the optional Quick Save browser extension.
+
 ## Platform Hub
 
 Students and class representatives start in **All in one**. Use **Coding platforms**, **Hackathons** or **Courses** for one section at a time. **Profiles & streaks** holds the account directory and calendars. Linking a profile opens its **Activity & results** view.

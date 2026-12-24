@@ -63,6 +63,10 @@ export function learnerStreaks(campus, member, items, at = Date.now()) {
     (i) =>
       i.kind === "Account" && i.member === member.id && names.includes(i.name),
   );
+  const activity = (days) => ({
+    ...summarize(days, today),
+    calendar: normalDays(days, today).filter((n) => n > today - 365),
+  });
   return {
     today,
     rows: [
@@ -70,13 +74,13 @@ export function learnerStreaks(campus, member, items, at = Date.now()) {
         id: "kit",
         name: "SkillTrail",
         source: "campus",
-        ...summarize(campusDays(campus, member), today),
+        ...activity(campusDays(campus, member)),
       },
       ...linked.map((i) => ({
         id: i.id,
         name: i.name,
         source: publicSources.includes(i.name) ? "public" : "manual",
-        ...summarize(i.practiceDays || [], today),
+        ...activity(i.practiceDays || []),
         refreshed: i.sync?.tracked ? i.sync.at : null,
       })),
     ],

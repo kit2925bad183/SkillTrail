@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "SkillTrail Quick Save",
+  "version": "1.0.0",
+  "description": "Open a supported practice question in the KIT SkillTrail student portal for review.",
+  "permissions": ["activeTab"],
+  "action": {
+    "default_title": "Save to SkillTrail",
+    "default_popup": "popup.html"
+  }
+}

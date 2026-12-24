@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>SkillTrail</title>
+    <style>
+      body {
+        font: 15px/1.5 system-ui;
+        width: 260px;
+        margin: 20px;
+        color: #153354;
+      }
+      button {
+        border: 0;
+        padding: 12px;
+        background: #4d41be;
+        border-radius: 8px;
+        color: white;
+        cursor: pointer;
+      }
+      button:disabled {
+        display: none;
+      }
+      h2 {
+        margin: 0;
+        color: #007763;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>SkillTrail</h2>
+    <p id="status">Open a supported coding question first.</p>
+    <button disabled>Review in Skill Map</button>
+    <script src="popup.js"></script>
+  </body>
+</html>

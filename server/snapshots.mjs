@@ -7,6 +7,15 @@ import {
   normalDays,
   publicSources,
 } from "./streaks.mjs";
+function breakdown(labels) {
+  const counts = new Map();
+  for (const label of labels) {
+    if (typeof label !== "string" || label.length > 60 || !label.trim())
+      continue;
+    counts.set(label, (counts.get(label) || 0) + 1);
+  }
+  return [...counts].sort((a, b) => b[1] - a[1]).slice(0, 10);
+}
 export async function snapshot(name, handle, request = fetch, at = Date.now()) {
   if (
     !/^[\w.-]{1,64}$/.test(handle) ||
@@ -44,6 +53,7 @@ export async function snapshot(name, handle, request = fetch, at = Date.now()) {
       )
         throw Error();
       const pushes = [];
+      const projects = new Set();
       let events = 0;
       for (let page = 1; page <= 3; page++) {
         const rows = await get(
@@ -60,13 +70,23 @@ export async function snapshot(name, handle, request = fetch, at = Date.now()) {
             continue;
           const time = Date.parse(event.created_at);
           if (!Number.isFinite(time)) throw Error();
-          if (time >= at - 30 * dayMs && time <= at) pushes.push(time);
+          if (time >= at - 30 * dayMs && time <= at) {
+            pushes.push(time);
+            const full = event.repo?.name;
+            if (
+              typeof full === "string" &&
+              /^[a-zA-Z0-9-]{1,39}\/[\w.-]{1,100}$/.test(full) &&
+              !/^\.{1,2}$/.test(full.split("/")[1])
+            )
+              projects.add(full);
+          }
         }
         if (rows.length < 100) break;
       }
       return {
         at,
         repositories: info.public_repos,
+        projects: [...projects].slice(0, 12),
         pushes: pushes.length,
         window: events,
         days: dates(pushes),
@@ -114,17 +134,25 @@ export async function snapshot(name, handle, request = fetch, at = Date.now()) {
     );
     if (accepted.some((x) => !Number.isSafeInteger(x.creationTimeSeconds)))
       throw Error();
+    const unique = new Map();
+    for (const { problem } of accepted) {
+      unique.set(
+        (problem.contestId ?? problem.name) + "-" + problem.index,
+        problem,
+      );
+    }
     return {
       at,
       window: result.length,
       limited: result.length >= 1000,
       rounds: codeforcesRounds(result, handle, at),
-      solved: new Set(
-        accepted.map(
-          (x) =>
-            (x.problem.contestId ?? x.problem.name) + "-" + x.problem.index,
+      solved: unique.size,
+      languages: breakdown(accepted.map((a) => a.programmingLanguage)),
+      topics: breakdown(
+        [...unique.values()].flatMap((p) =>
+          Array.isArray(p.tags) ? p.tags : [],
         ),
-      ).size,
+      ),
       days: dates(accepted.map((x) => x.creationTimeSeconds * 1000)),
     };
   }

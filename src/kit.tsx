@@ -525,6 +525,14 @@ export function StudentHub() {
           <CalendarDays size={18} />
           {when(Date.now())}
         </button>
+        <button className="linebtn" onClick={() => go("Skill Map")}>
+          <Target /> Skill Map
+          {(d.me.notebook || []).filter(
+            (q: Obj) => q.review && q.review <= d.streaks?.today,
+          ).length > 0
+            ? " · Review due"
+            : ""}
+        </button>
       </Title>
       <RoleAction />
       <div className="hubGrid">
