@@ -66,11 +66,17 @@
   font-size: 13px;
   gap: 5px;
 }
-@media (max-width: 460px) {
+.autoRow .autoControls {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+@media (max-width: 670px) {
   .autoRow div {
     flex-basis: calc(100% - 50px);
   }
-  .autoRow .linebtn {
-    margin-left: 42px;
+  .autoRow .autoControls {
+    margin-left: 0;
   }
 }

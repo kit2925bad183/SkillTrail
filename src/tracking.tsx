@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Radio, ChevronDown, Pause, Play } from "lucide-react";
+import { Radio, ChevronDown, Pause, Play, RefreshCw } from "lucide-react";
 import { useApp, api, isStudent, when, type Obj } from "./core";
 import { PlatformLogo } from "./kit";
 import { publicSources } from "../server/streaks.mjs";
@@ -7,7 +7,7 @@ import { contestSources } from "../server/platforms.mjs";
 import "./tracking.css";
 
 export function TrackingPanel() {
-  const { d, act, busy } = useApp();
+  const { d, act, busy, syncProfile, checks } = useApp();
   const [health, set] = useState<Obj>();
   const [error, fail] = useState("");
   const student = isStudent(d.me),
@@ -81,13 +81,15 @@ export function TrackingPanel() {
         <p>
           {running
             ? "The server checks the queue every minute, even with the app closed."
-            : "When active, the server checks the queue every minute, even with the app closed."}
+            : "When active, the server checks the queue every minute, even with the app closed."}{" "}
           Profiles refresh in batches. Busy platforms can take longer. Public
           results stay separate from KIT attendance.
         </p>
         {student &&
           profiles.map((a) => {
             const direct = publicSources.includes(a.name);
+            const message = checks[a.id + "/" + a.name + "/" + a.detail];
+            const checking = message === "Checking…";
             const last = Math.max(a.sync?.at || 0, a.historyAt || 0),
               next = a.tracking?.next;
             const status = a.paused
@@ -113,38 +115,58 @@ export function TrackingPanel() {
                     {a.name} · @{a.detail}
                   </strong>
                   <small>
-                    {status}
+                    {checking ? "Checking…" : status}
                     {last ? " · Last update " + when(last, true) + " IST" : ""}
                   </small>
+                  {message && !checking && (
+                    <small role="status">{message}</small>
+                  )}
                   {!a.paused && next > Date.now() && (
-                    <small>Eligible again {when(next, true)} IST</small>
+                    <small>
+                      {a.tracking?.failures ? "Retry from " : "Eligible again "}
+                      {when(next, true)} IST
+                    </small>
                   )}
                 </div>
-                <button
-                  type="button"
-                  className="linebtn"
-                  disabled={busy}
-                  aria-label={
-                    (a.paused ? "Resume " : "Pause ") + a.name + " tracking"
-                  }
-                  onClick={async () => {
-                    fail("");
-                    const r = await act(
-                      "tracking",
-                      {
-                        id: a.id,
-                        handle: a.detail,
-                        name: a.name,
-                        paused: !a.paused,
-                      },
-                      a.paused ? "Tracking resumed" : "Tracking paused",
-                    );
-                    if (r.error) fail(r.error);
-                  }}
-                >
-                  {a.paused ? <Play size={15} /> : <Pause size={15} />}
-                  {a.paused ? "Resume" : "Pause"}
-                </button>
+                <section className="autoControls">
+                  {direct && (
+                    <button
+                      type="button"
+                      className="linebtn"
+                      aria-label={"Check " + a.name + " now"}
+                      disabled={busy || checking}
+                      onClick={() => void syncProfile(a)}
+                    >
+                      <RefreshCw size={15} />
+                      Check now
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="linebtn"
+                    disabled={busy || checking}
+                    aria-label={
+                      (a.paused ? "Resume " : "Pause ") + a.name + " tracking"
+                    }
+                    onClick={async () => {
+                      fail("");
+                      const r = await act(
+                        "tracking",
+                        {
+                          id: a.id,
+                          handle: a.detail,
+                          name: a.name,
+                          paused: !a.paused,
+                        },
+                        a.paused ? "Tracking resumed" : "Tracking paused",
+                      );
+                      if (r.error) fail(r.error);
+                    }}
+                  >
+                    {a.paused ? <Play size={15} /> : <Pause size={15} />}
+                    {a.paused ? "Resume" : "Pause"}
+                  </button>
+                </section>
               </div>
             );
           })}
@@ -165,7 +187,7 @@ export function TrackingPanel() {
         )}
         {admin && batch && (
           <small>
-            Last batch · {when(batch.at, true)} IST · {batch.updated} refreshed
+            Last batch · {when(batch.at, true)} IST · {batch.updated} refreshed{" "}
             · {batch.partial} partial · {batch.failed} to retry ·{" "}
             {batch.accepted} reminders accepted by providers
           </small>
