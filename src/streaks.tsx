@@ -111,7 +111,10 @@ export function Streaks({ compact = false }: { compact?: boolean }) {
         title="Practice streaks"
         cls="streakPreview"
         action={
-          <button className="text" onClick={() => go("Platform Hub")}>
+          <button
+            className="text"
+            onClick={() => go("Platform Hub", "profiles")}
+          >
             View all <ChevronRight size={16} />
           </button>
         }

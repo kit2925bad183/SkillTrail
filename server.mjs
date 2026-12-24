@@ -157,6 +157,7 @@ function scope(state, s) {
 }
 import { kitDay, publicSources, saveActivity } from "./server/streaks.mjs";
 import { snapshot } from "./server/snapshots.mjs";
+import { contestSchedule } from "./server/schedule.mjs";
 async function handle(req, res, b, refreshed) {
   const now = Date.now();
   const cookie = cookieId(req);
@@ -435,6 +436,10 @@ async function handle(req, res, b, refreshed) {
     }
   }
   const { d, m } = scope(state, s);
+  if (op === "contestSchedule") {
+    assert(!s.demo && ["Student", "Class Rep"].includes(m.role));
+    return contestSchedule();
+  }
   const originalOwner = s.demo ? null : ownerId(state);
   if (op === "load" && !s.demo)
     return {
@@ -699,7 +704,7 @@ async function runApi(req, res, data) {
   )
     delete data.rev;
   if (
-    ["load", "config", "studentResults"].includes(data.op) ||
+    ["load", "config", "studentResults", "contestSchedule"].includes(data.op) ||
     (!auth && data.op === "login")
   )
     return handle(req, res, data);

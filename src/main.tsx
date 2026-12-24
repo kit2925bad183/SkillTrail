@@ -402,13 +402,13 @@ function App() {
   );
 }
 function Content() {
-  const { page, d, open } = useApp();
+  const { page, d, open, id } = useApp();
   if (page === "Leaderboard") return <Leaderboard />;
   if (page === "Sign-in links") return <RoleLinks />;
   if (page === "Quiz studio") return <Studio key={d.me.id} />;
   if (page === "Overview") return <Home />;
   if (page === "Platform Hub") return <Hub />;
-  if (page === "Course library") return <LibraryPage />;
+  if (page === "Course library") return <LibraryPage key={id} />;
   if (page === "Projects")
     return (
       <>

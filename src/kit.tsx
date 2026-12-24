@@ -1,3 +1,4 @@
+import { siteName } from "./history";
 import { Streaks } from "./streaks";
 import { EmailSetup } from "./emailSetup";
 import { RoleAction } from "./learning";
@@ -33,6 +34,7 @@ import {
 } from "lucide-react";
 import { destination } from "../server/platforms.mjs";
 export function PlatformLogo({ name }: { name: string }) {
+  name = siteName(name);
   const id = name.toLowerCase().replace(/\s/g, "");
   const ext = ["codolio", "skillindia", "nptel"].includes(id)
     ? "ico"
@@ -65,7 +67,10 @@ export function Platforms({ mini = false }: { mini?: boolean }) {
       title={mini ? "My platforms" : "Platform directory"}
       action={
         mini ? (
-          <button className="text" onClick={() => go("Platform Hub")}>
+          <button
+            className="text"
+            onClick={() => go("Platform Hub", "profiles")}
+          >
             View all <ChevronRight size={16} />
           </button>
         ) : (
@@ -513,6 +518,9 @@ export function StudentHub() {
   return (
     <>
       <Title title={"Welcome back, " + m.name.split(" ")[0]} sub={className(c)}>
+        <button className="primary" onClick={() => go("Platform Hub")}>
+          <Code2 /> Platform Hub <ArrowRight />
+        </button>
         <button className="linebtn" onClick={() => go("Calendar")}>
           <CalendarDays size={18} />
           {when(Date.now())}
@@ -533,7 +541,11 @@ export function StudentHub() {
           <button
             onClick={() => (next ? go("Discover", next.id) : go("Quiz studio"))}
           >
-            {next ? "View contest" : "Start practice"}
+            {next
+              ? next.type === "Coding contest"
+                ? "View contest"
+                : "View event"
+              : "Start practice"}
             <ArrowRight size={18} />
           </button>
         </section>

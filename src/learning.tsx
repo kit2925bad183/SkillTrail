@@ -1,6 +1,6 @@
-import { Results, StudentResults } from "./results";
+import { StudentResults } from "./results";
+import { LearnerHub } from "./opportunities";
 import { campusHistory, totals } from "./history";
-import { Streaks } from "./streaks";
 import { useState } from "react";
 import {
   ArrowRight,
@@ -82,11 +82,16 @@ export function RoleAction() {
   );
 }
 export function LibraryPage() {
-  const { d, go, act, busy } = useApp(),
+  const { d, go, act, busy, id } = useApp(),
     learner = isStudent(d.me),
     done = d.me.lessons || {},
     tasks: Obj[] = [...d.studio.assignments].sort((a, b) => a.due - b.due);
-  const [current, pick] = useState(""),
+  const target = catalog.find((c) => c.id === id);
+  const [current, pick] = useState(() =>
+      target
+        ? (target.lessons.find((l) => !done[l.id]) || target.lessons[0]).id
+        : "",
+    ),
     [answer, write] = useState(""),
     [feedback, tell] = useState(""),
     [tab, change] = useState("Common courses");
@@ -601,7 +606,7 @@ export function Hub() {
           report
             ? "Review student accounts and study progress within your classes."
             : isStudent(d.me)
-              ? "Review past contests, compare platforms and track your practice."
+              ? "Compare coding results, register for events and continue learning."
               : "Save your public usernames and open practice, contests and courses."
         }
       >
@@ -625,16 +630,12 @@ export function Hub() {
       )}
       {report ? (
         <Tracking />
+      ) : isStudent(d.me) ? (
+        <LearnerHub />
       ) : (
         <>
-          {isStudent(d.me) && (
-            <>
-              <Results />
-              <Streaks />
-            </>
-          )}
           <Platforms />
-          {!isStudent(d.me) && <Info />}
+          <Info />
         </>
       )}
     </>

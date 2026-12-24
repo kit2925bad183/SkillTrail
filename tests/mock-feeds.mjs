@@ -2,6 +2,23 @@
 // network traffic is permitted in this integration test.
 globalThis.fetch = async (address, options) => {
   const url = new URL(address);
+  if (url.href === "https://contest-hive.vercel.app/api/all") {
+    const now = Date.now();
+    return Response.json({
+      ok: true,
+      lastUpdated: new Date(now).toISOString(),
+      data: {
+        codechef: [
+          {
+            title: "Public round",
+            url: "https://www.codechef.com/START100",
+            startTime: new Date(now + 60000).toISOString(),
+            endTime: new Date(now + 120000).toISOString(),
+          },
+        ],
+      },
+    });
+  }
   const match = /^\/users\/(learner[0-7])(\/events\/public)?$/.exec(
     url.pathname,
   );

@@ -69,6 +69,7 @@ test("Single KIT setup, account isolation, private role links, session revocatio
     student = client(),
     other = client(),
     outsider = client();
+  assert.equal((await outsider("contestSchedule")).expired, true);
   const password = "This is for isolated tests only.";
   const setup = {
     setupKey,
@@ -96,6 +97,7 @@ test("Single KIT setup, account isolation, private role links, session revocatio
   assert.equal((await owner("config", { setupKey })).ownerEmail, undefined);
   links = ownerSetup.data.roleLinks;
   assert.equal((await client("Administrator")("config")).ownerEmail, undefined);
+  await owner("contestSchedule", {}, true);
   assert.equal(Object.keys(links).length, 7);
   assert.equal(new Set(Object.values(links)).size, 7);
   for (const [role, token] of Object.entries(links)) {
@@ -230,6 +232,12 @@ test("Single KIT setup, account isolation, private role links, session revocatio
     group.map(async ({ send, name, email }, i) => {
       const signed = await send("login", { email, password });
       assert.equal(signed.data.me.name, name);
+      const calendar = await send("contestSchedule", {
+        actor: signed.data.me.id,
+      });
+      assert.equal(calendar.events[0].platform, "CodeChef");
+      assert.equal(calendar.events[0].title, "Public round");
+      assert(!calendar.data && !calendar.events[0].mine);
       await send("lesson", { id: "c-1", answer: "3" });
       await send("item", {
         kind: "Account",

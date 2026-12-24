@@ -58,6 +58,16 @@ An administrator can delete other accounts in this college. Invitations expire a
 
 New classes require a different teacher for each position. A department is established by the administrator or by assigning its name to an HoD. Faculty invitations can be selected during setup. Activate both before use. If a teacher is removed, assign a replacement through Classes. Prior installations with only one teacher need to fill their second position.
 
+## Platform Hub
+
+Students and class representatives start in **All in one**. Use **Coding platforms**, **Hackathons** or **Courses** for one section at a time. **Profiles & streaks** holds the account directory and calendars. Linking a profile opens its **Activity & results** view.
+
+- **Coding platforms** shows total contests attended, known problems solved in those contests and the next scheduled round in IST. Select a platform card or use the dropdown for that platform alone. Expand **Past contests** for dates, sources, solves, ranks and ratings when available.
+- These personal totals include verified KIT coding contests, public rounds and self-reported results. Entries matching by platform, title and India date are combined across sources. A matching official contest link also connects a KIT event with a public result. Preference goes to KIT, then public, then personal records. Different names or dates can still produce separate entries. A dash means the solve count is unavailable. Activity & results retains the original records. Only KIT verification contributes contest points to the leaderboard.
+- Published class events appear alongside public dates from [Contest Hive](https://contest-hive.github.io/docs/platforms/all) for CodeChef, LeetCode, Codeforces, AtCoder, HackerRank and HackerEarth when available. The server fetches one common calendar without sending student details. Results are cached for ten minutes per server process. A failed refresh labels earlier dates and discards feeds over a day old. The local tour uses only sample events. Public listings do not create class rosters or reminders.
+- **Register** opens the organizer’s page where a link is provided. Check eligibility and deadlines there. For a class event, **Confirm at KIT** records your registration and optional reminder. For events without a link, register with the organizer first and then confirm through **Register**. A saved response never grants attendance.
+- **Hackathons** includes KIT hackathons and project competitions plus links to Unstop and Devfolio. **Courses** includes published courses and certifications, eight common courses with saved lesson progress, personal courses from the Skill passport, and links to Skill India and NPTEL.
+
 ## Platform history
 
 Students and class representatives can open **Platform Hub → Activity & results**. Choose **All platforms** for a combined timeline or select one platform to see its own totals. Use the event search, result filter and **CSV** button to export matching records across all pages.
@@ -71,7 +81,7 @@ Linking or changing a student profile starts a background lookup for Codeforces,
 
 ## Practice streaks
 
-Students and class representatives can open **Overview → Practice streaks → View all** or **Platform Hub**. Save a public username in the platform directory. The dashboard shows up to four leading streaks. Select a platform in the hub for its current streak, personal best and 14-day calendar. Green marks show active dates. The rightmost day is today in India.
+Students and class representatives can open **Overview → Practice streaks → View all** or **Platform Hub → Profiles & streaks**. Save a public username in the platform directory. The dashboard shows up to four leading streaks. Select a platform in the hub for its current streak, personal best and 14-day calendar. Green marks show active dates. The rightmost day is today in India.
 
 | Activity | What counts | How to update |
 | --- | --- | --- |

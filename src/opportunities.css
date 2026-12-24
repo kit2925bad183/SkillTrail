@@ -1,0 +1,571 @@
+.oppNav,
+.oppBlock {
+  container: opportunities / inline-size;
+  --shade: color-mix(in srgb, var(--accent) 8%, var(--paper));
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 3px 12px #24345105;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.oppNav {
+  display: flex;
+  gap: 5px;
+  padding: 6px;
+  flex-wrap: wrap;
+  border-radius: 16px;
+}
+.oppNav button {
+  flex: 1 1 auto;
+  font-size: 14px;
+  font-weight: bold;
+  padding: 11px 10px;
+  color: var(--mute);
+  border-radius: 11px;
+  gap: 7px;
+}
+.oppNav button svg,
+.oppHeader h2 > svg {
+  color: var(--accent);
+}
+.oppNav button:hover,
+.oppSources a:hover,
+.oppCompare button:hover,
+.oppBooks button:hover {
+  background: color-mix(in srgb, var(--accent) 10%, var(--paper));
+  border-color: var(--accent);
+}
+.oppNav button[aria-pressed="true"],
+.oppNav button[aria-pressed="true"] svg {
+  background: var(--accent);
+  color: white;
+}
+.oppBlock {
+  padding: clamp(15px, 1.7vw, 28px);
+  background:
+    linear-gradient(115deg, var(--shade), transparent 48%) top/100% 130px
+      no-repeat,
+    var(--paper);
+}
+.oppBlock small {
+  font-size: 13px;
+  line-height: 1.42;
+}
+.oppBlock .text,
+.oppBlock a,
+.oppDetails {
+  font-weight: bold;
+  font-size: 14px;
+}
+.oppBlock .text {
+  min-height: 34px;
+}
+.oppHeader,
+.oppFoot,
+.oppHeading,
+.oppSources,
+.oppHeader h2,
+.oppSources a,
+.oppCompare span,
+.oppNumbers span:not(.plogo) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.oppHeader,
+.oppHeading,
+.oppFoot {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.oppHeader {
+  margin-bottom: 16px;
+}
+.oppHeader select {
+  width: auto;
+  min-width: min(194px, 100%);
+  font-size: 14px;
+  font-weight: 700;
+  min-height: 40px;
+  padding: 8px 12px;
+}
+.oppHeader h2 > svg {
+  background: color-mix(in srgb, var(--accent) 12%, var(--paper));
+  padding: 9px;
+  border-radius: 12px;
+  width: 40px;
+  height: 40px;
+  stroke-width: 2.1;
+}
+.oppHeader h2 > span:not(.plogo) {
+  color: var(--mute);
+  border-radius: 50px;
+  font-size: 13px;
+  background: var(--paper);
+  padding: 4px 9px;
+  border: 1px solid var(--line);
+}
+.oppSources {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.oppSources a {
+  color: var(--ink);
+  gap: 7px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  border-radius: 11px;
+  padding: 6px 10px;
+  text-decoration: none;
+}
+.oppSources a svg {
+  color: var(--mute);
+}
+.oppSources .plogo {
+  border: 0;
+  width: 29px;
+  height: 29px;
+  border-radius: 8px;
+}
+.oppSources .plogo img {
+  width: 23px;
+  height: 23px;
+}
+.oppNumbers {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 1fr 1fr 1.6fr;
+}
+.oppNumbers > button,
+.oppNext {
+  padding: 18px 20px;
+  gap: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  text-align: left;
+  border-radius: 16px;
+}
+.oppNumbers > button {
+  background: color-mix(in srgb, #168c74 9%, var(--paper));
+  border: 1px solid color-mix(in srgb, #168c74 18%, var(--paper));
+}
+.oppNumbers > button:nth-child(2) {
+  background: color-mix(in srgb, #586bee 9%, var(--paper));
+  border-color: color-mix(in srgb, #586bee 18%, var(--paper));
+}
+.oppNumbers > button:hover {
+  border-color: var(--teal);
+}
+.oppNumbers span:not(.plogo) {
+  font-weight: bold;
+  font-size: 14px;
+  gap: 6px;
+}
+.oppNumbers > button svg {
+  color: var(--teal);
+}
+.oppNumbers > button:nth-child(2) svg {
+  color: #5362c5;
+}
+.oppNumbers b {
+  font-size: 34px;
+  letter-spacing: -1px;
+  line-height: 1.05;
+}
+.oppNumbers small {
+  margin: 0;
+}
+.oppNext {
+  color: white;
+  background:
+    radial-gradient(
+      circle at 100% -6%,
+      #65d2ff20 0 16%,
+      transparent 16.4% 23%,
+      #71d2ff13 23.3% 30%,
+      transparent 30.3%
+    ),
+    linear-gradient(115deg, #102e52, #2249a3);
+}
+.oppNext > span {
+  color: #c9e6ff;
+}
+.oppNext > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: auto 0;
+}
+.oppNext strong {
+  display: block;
+  font-size: 18px;
+  line-height: 1.22;
+  letter-spacing: -0.025em;
+}
+.oppNext small {
+  color: #e2edff;
+  margin-top: 5px;
+}
+.oppList {
+  padding: 0;
+  margin: 10px 0 0;
+  list-style: none;
+}
+.oppList li {
+  display: grid;
+  grid-template-columns: auto minmax(170px, 1.6fr) minmax(190px, 1fr) minmax(
+      136px,
+      auto
+    );
+  align-items: center;
+  gap: 14px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.oppList .plogo,
+.oppCompare .plogo {
+  border-color: color-mix(in srgb, var(--accent) 22%, var(--paper));
+}
+.oppTitle,
+.oppList a.oppTitle {
+  display: block;
+  text-align: left;
+  color: var(--ink);
+  line-height: 1.32;
+  font-size: 16px;
+  font-weight: bold;
+}
+.oppTitle:hover strong,
+.oppDetails:hover {
+  text-decoration: underline;
+}
+.oppTitle small,
+.oppCompare small,
+.oppBooks small {
+  font-weight: 400;
+}
+.oppTime strong {
+  font-size: 14px;
+}
+.oppAction {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+}
+.oppAction a.oppRegister,
+.oppRegister {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 10px;
+  background: var(--accent, var(--teal));
+  padding: 10px 14px;
+  min-height: 40px;
+  color: white;
+  font-size: 14px;
+  font-weight: bold;
+  text-decoration: none;
+}
+.oppRegister:hover {
+  filter: brightness(1.12);
+}
+.oppStatus {
+  font-size: 13px;
+  color: var(--mute);
+  font-weight: 700;
+}
+.oppDetails {
+  color: var(--teal);
+  font-size: 13px;
+  text-align: right;
+}
+.oppFoot {
+  margin-top: 12px;
+}
+.oppFoot small {
+  margin: 0;
+  flex: 1 1 300px;
+}
+.oppFoot small a {
+  font-size: inherit;
+}
+.oppMore {
+  margin-top: 8px;
+}
+.oppNote {
+  margin-top: 14px;
+}
+.oppSingle,
+.oppHeading {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.oppHeading {
+  margin-bottom: 10px;
+}
+.oppEmpty {
+  font-size: 14px;
+  padding: 14px 0 0;
+}
+.oppCompare,
+.oppBooks {
+  display: grid;
+  gap: 11px;
+  grid-template-columns: repeat(3, 1fr);
+}
+.oppCompare button,
+.oppBooks button {
+  padding: 14px;
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--paper));
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--accent) 4%, var(--paper));
+  text-align: left;
+}
+.oppCompare button {
+  display: block;
+}
+.oppCompare span > svg {
+  margin-left: auto;
+  color: var(--mute);
+}
+.oppCompare b {
+  display: block;
+  margin-top: 10px;
+  font-size: 14px;
+}
+.oppCompare .plogo {
+  height: 37px;
+  width: 37px;
+  border-radius: 10px;
+}
+.oppCompare .plogo img {
+  height: 24px;
+  width: 24px;
+}
+.oppBooks {
+  grid-template-columns: repeat(4, 1fr);
+}
+.oppBooks button {
+  justify-content: flex-start;
+  gap: 12px;
+}
+.oppBooks button > div {
+  flex: 1;
+}
+.oppBooks button > span {
+  color: white;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 5px;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  font-weight: bold;
+  border-radius: 11px;
+}
+.oppBooks progress {
+  display: block;
+  width: 100%;
+  height: 5px;
+  margin-top: 8px;
+  border: none;
+  background: var(--line);
+  border-radius: 5px;
+  overflow: hidden;
+  accent-color: var(--accent);
+}
+.oppBooks progress::-webkit-progress-bar {
+  background: var(--line);
+}
+.oppBooks progress::-webkit-progress-value {
+  background: var(--accent);
+}
+[data-theme="dark"] .oppNav button:not([aria-pressed="true"]) svg,
+[data-theme="dark"] .oppHeader h2 > svg,
+[data-theme="dark"] .oppNumbers > button:nth-child(2) svg {
+  color: color-mix(in srgb, var(--accent) 42%, white);
+}
+@container opportunities (width < 945px) {
+  .oppNav button {
+    flex: 1 1 30%;
+  }
+  .oppBooks {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .oppNumbers > button,
+  .oppNext {
+    padding: 15px;
+  }
+}
+@container opportunities (width < 745px) {
+  .oppNumbers {
+    grid-template-columns: 1fr 1fr;
+  }
+  .oppNext {
+    grid-column: 1/-1;
+  }
+  .oppList li {
+    grid-template-columns: auto 1fr auto;
+    gap: 6px 11px;
+  }
+  .oppList .plogo {
+    grid-row: 1/3;
+  }
+  .oppTime {
+    grid-column: 2;
+  }
+  .oppAction {
+    grid-column: 3;
+    grid-row: 1/3;
+  }
+  .oppCompare {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@container opportunities (width < 530px) {
+  .oppNav button {
+    flex: 1 1 44%;
+    font-size: 13px;
+    gap: 6px;
+    padding: 10px 5px;
+    justify-content: flex-start;
+    padding-left: 10px;
+  }
+  .oppHeader h2 {
+    font-size: 19px;
+  }
+  .oppHeader select {
+    width: 100%;
+  }
+  .oppNumbers {
+    gap: 8px;
+  }
+  .oppNumbers > button,
+  .oppNext {
+    padding: 13px;
+  }
+  .oppNumbers span:not(.plogo) {
+    font-size: 13px;
+    line-height: 1.28;
+  }
+  .oppNumbers b {
+    font-size: 29px;
+  }
+  .oppCompare,
+  .oppBooks {
+    grid-template-columns: 1fr;
+  }
+  .oppList li {
+    grid-template-columns: auto 1fr;
+    align-items: start;
+  }
+  .oppList .plogo {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+  }
+  .oppAction {
+    grid-column: 2;
+    grid-row: 3;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .oppTitle,
+  .oppList a.oppTitle {
+    font-size: 15px;
+  }
+  .oppTime strong {
+    font-size: 13px;
+  }
+  .oppTime small {
+    margin-top: 0;
+  }
+  .oppRegister,
+  .oppAction a.oppRegister {
+    padding: 8px 12px;
+  }
+  .oppBooks button {
+    padding: 11px;
+  }
+  .oppCompare button {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0 9px;
+  }
+  .oppCompare span {
+    grid-column: 1/-1;
+  }
+  .oppCompare b,
+  .oppCompare small {
+    grid-column: 1/-1;
+  }
+  .oppCompare b {
+    margin-top: 6px;
+  }
+  .oppSources a {
+    padding: 5px 8px;
+    font-size: 13px;
+    gap: 4px;
+  }
+}
+.oppPast {
+  margin-top: 15px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.oppPast summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 2;
+}
+.oppPast summary::marker {
+  color: var(--teal);
+}
+.oppPast ul {
+  list-style: none;
+  padding: 0;
+  margin: 4px 0;
+}
+.oppPast li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.oppPast li .grow {
+  flex: 1 1 200px;
+}
+.oppPast li b {
+  font-size: 14px;
+}
+.oppPast li .plogo {
+  width: 36px;
+  height: 36px;
+}
+.oppPast li .plogo img {
+  width: 23px;
+  height: 23px;
+}
+.oppPast .oppTitle {
+  font-size: 15px;
+}
+.oppAction dialog {
+  text-align: left;
+}
+.eventRegister .oppRegister {
+  background: #007666;
+}
+.oppBlock .oppAction dialog a {
+  color: var(--teal);
+}

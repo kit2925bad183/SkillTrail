@@ -1,4 +1,5 @@
 import { CompetitionUpload } from "./competitions";
+import { Registration } from "./opportunities";
 import { UploadCloud } from "lucide-react";
 import { PlatformLogo } from "./kit";
 import { platforms as platformList } from "./core";
@@ -1028,6 +1029,15 @@ export function Events() {
                 {e.deadline > now && !e.cancelled && (
                   <small>Register by {when(e.deadline, true)}</small>
                 )}
+                {learner &&
+                  !e.cancelled &&
+                  !e.draft &&
+                  e.deadline > now &&
+                  e.mine?.status !== "Registered" && (
+                    <div className="row eventRegister">
+                      <Registration event={e} now={now} />
+                    </div>
+                  )}
                 <div className="row between">
                   <button className="text" onClick={() => go("Discover", e.id)}>
                     View details <ChevronRight />
