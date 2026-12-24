@@ -89,13 +89,11 @@ Use a small test class before inviting real students. Confirm account activation
 
 ## Verify practice streaks
 
-Use an invited test student. Open **Platform Hub**, link a CodeChef or LeetCode username, log today's practice, then reload and undo it. Check that **Overview** updates in the same account. For the [public activity feeds](README.md#practice-streaks), test **Refresh** with a known public handle and compare dates in India time. No additional database table, scheduled job or provider token is needed for streaks. Sample activity stays in the isolated preview.
+Use an invited test student. Open **Platform Hub**, link a CodeChef or LeetCode username, log today's practice, then reload and undo it. Check that **Overview** updates in the same account. For the [public activity feeds](README.md#practice-streaks), test **Refresh** with a known public handle and compare dates in India time. Manual streak refresh works without scheduling. Sample activity stays in the isolated preview.
 
 ## Contest reminders
 
-A deployed site needs one scheduled request per minute to process 30-minute alerts. Send an authenticated GET request to `https://YOUR-DOMAIN/api` with an `Authorization` header containing `Bearer ` followed by the private `CRON_SECRET`. Store this header in a trusted scheduler's secret settings. Do not put it in the URL.
-
-[Vercel Hobby cron](https://vercel.com/docs/cron-jobs/usage-and-pricing) permits daily jobs only. Use a trusted external scheduler for that plan. On a plan that supports minute schedules, run `node tools/enable-cron.mjs --minute-plan` locally, review and commit the resulting `vercel.json` and redeploy. Use one scheduler per database. Delivery requires the selected providers and recipient preferences. Verify actual delivery with a test event.
+The KIT Vercel deployment uses [Supabase Cron](https://supabase.com/docs/guides/cron/quickstart) with [the production instructions](VERCEL-SETUP.txt) and [the scheduled job](db/tracking-clock.sql). One request per minute processes eligible public profiles and automatic class contest reminders. Provider configuration and preferences control external delivery. Check the last successful run in **Platform Hub**. Avoid adding a second scheduler to the same database.
 
 ## Troubleshooting
 

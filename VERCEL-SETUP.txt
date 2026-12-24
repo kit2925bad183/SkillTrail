@@ -41,20 +41,37 @@ The student route is /student.platform. All other role links are private.
 Use only the newest numeric code. The form expires in four minutes.
 Keep the Render service until the migration has been confirmed.
 
-5. AUTOMATIC REMINDERS
-The production scheduler must request GET /api every minute with the
-Authorization header set to Bearer followed by a space and CRON_SECRET.
-Use either a trusted external scheduler with custom headers or the
-built-in minute cron on a compatible Vercel plan. Do not place credentials
-in a URL. On a plan allowing minute cron, run the following in the source
-folder before deployment to add the schedule to vercel.json.
+5. AUTOMATIC TRACKING AND 30-MINUTE REMINDERS
+The KIT production deployment uses Supabase Cron and pg_net. After the
+matching release is live, apply db/tracking-clock.sql once to the same
+private project used by skill-trail-theta.vercel.app. The job sends a
+POST to that fixed domain every minute. The one-time ticket expires
+after 55 seconds and cannot be reused. Use one scheduler per database.
+Do not enable a Vercel cron alongside this job. The older authenticated
+GET endpoint handles the general delivery queue only.
 
-node tools/enable-cron.mjs --minute-plan
+Check Platform Hub for the last successful run. In Supabase Cron, check
+skilltrail-tracking-v1 and confirm HTTP 200 separately with this query.
 
-Vercel Hobby allows daily cron only. The default vercel.json deliberately
-leaves minute scheduling unconfigured. Use a supported scheduler if you
-need unattended 30-minute reminders. A local running Windows server
-checks automatically every 15 seconds. Use a single scheduler per database.
+select n.created, n.status_code, n.timed_out
+from public.skilltrail_records r
+join net._http_response n on n.id = r.revision / 2
+where r.key = 'tracking-ticket-v1';
+
+To stop future calls without deleting records or extensions, run
+select cron.unschedule('skilltrail-tracking-v1');
+The function is private. Never publish a ticket, key or request header.
+Monitor function usage, egress, cron history and email provider limits.
+The scheduled call only dispatches automatic event alerts. Other notices
+stay in the existing workflow. Public schedule listings do not create
+class alerts. Publish the event for eligible KIT classes first.
+
+Optional CodeChef and LeetCode public contest results
+Sign in at https://clist.by/api/v4/doc/ and obtain campus API access.
+In Vercel production settings add CLIST_USERNAME and CLIST_API_KEY as
+server variables. Redeploy. Never prefix them with VITE_ or NEXT_PUBLIC_.
+Students use their public platform handles and never supply a password
+or API key. If the integration is absent, personal imports still work.
 
 6. TEST BEFORE INVITING THE COLLEGE
 Use a test department, two teachers and a few approved test emails.

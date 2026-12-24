@@ -1,3 +1,4 @@
+import { resolveProfile, contestSources } from "../server/platforms.mjs";
 import { publicSources } from "../server/streaks.mjs";
 import { Hub, LibraryPage } from "./learning";
 
@@ -155,6 +156,7 @@ function App() {
             ? {
                 ...x,
                 sync: fresh.sync,
+                tracking: fresh.tracking,
                 rounds: fresh.rounds,
                 historyAt: fresh.historyAt,
                 historyFailed: fresh.historyFailed,
@@ -721,7 +723,8 @@ export function Dialog({ kind, x }: { kind: string; x: Obj }) {
           if (
             acc &&
             x.id &&
-            (v.name !== x.name || v.detail.trim() !== x.detail) &&
+            (v.name !== x.name ||
+              resolveProfile(v.name, v.detail, v.link)?.handle !== x.detail) &&
             !confirm(
               "Changing this account clears its public history, personal results and streaks. KIT records will remain. Continue?",
             )
@@ -766,12 +769,16 @@ export function Dialog({ kind, x }: { kind: string; x: Obj }) {
                   (platform === "AtCoder"
                     ? "AtCoder and AtCoder Problems"
                     : platform) +
-                  " to load public " +
+                  " to automatically update public " +
                   (platform === "GitHub"
                     ? "pushes and repositories."
                     : "contest and practice results.")
                 : isStudent(d.me)
-                  ? "Save a public username. You can add past results in Platform Hub."
+                  ? contestSources.includes(platform)
+                    ? d.clist
+                      ? "SkillTrail will check this handle on CLIST for public contest results. Practice stays manual."
+                      : "This profile will use CLIST for public contests when the college connects it. You can pause checks in Platform Hub."
+                    : "Save a public username. You can add past results in Platform Hub."
                   : "Save a public username to access your profile."}{" "}
               Use only your own account.
             </p>
@@ -783,14 +790,16 @@ export function Dialog({ kind, x }: { kind: string; x: Obj }) {
               options={platforms}
             />
             <Field
-              label="Username"
+              label="Username or profile link"
               name="detail"
               value={handle}
               onChange={(e: any) => setHandle(e.target.value)}
-              placeholder="Your public username"
+              placeholder="Paste a public profile URL or type a username"
+              optional
             />
             <small>
-              {platform} · @{handle || "username"}
+              {platform} · @
+              {resolveProfile(platform, handle)?.handle || "username"}
             </small>
             <Field
               label="Public link (optional)"

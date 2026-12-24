@@ -1,7 +1,7 @@
 import { changePractice } from "./practice-map.mjs";
 import { manualResults } from "./results.mjs";
 import { learnerStreaks, recordPractice, setCheckIn } from "./streaks.mjs";
-import { destination } from "./platforms.mjs";
+import { destination, resolveProfile } from "./platforms.mjs";
 import { catalog } from "./library.mjs";
 import { consent } from "./whatsapp.mjs";
 import { studyView, study } from "./lessons.mjs";
@@ -1043,6 +1043,22 @@ export function act(d, m, b) {
           : "These results are already saved";
       break;
     }
+    case "tracking": {
+      const a = myItems(d, m).find(
+        (x) => x.id === b.id && x.kind === "Account",
+      );
+      assert(
+        learner &&
+          a &&
+          a.name === b.name &&
+          a.detail === b.handle &&
+          typeof b.paused === "boolean",
+        "Reopen your own linked profile to change tracking.",
+      );
+      a.paused = b.paused;
+      a.tracking = { version: id() };
+      break;
+    }
     case "item": {
       assert(learner || ((ad || te) && b.kind === "Account"));
       const kind = text(b.kind);
@@ -1056,21 +1072,21 @@ export function act(d, m, b) {
           "Course",
         ].includes(kind),
       );
-      const name = text(b.name, 120),
-        detail = text(b.detail, 650, false);
+      const name = text(b.name, 120);
+      let detail = text(b.detail, 650, false),
+        url = link(b.link);
       let obj = d.items.find(
         (x) => x.member === m.id && x.id === b.id && x.kind === kind,
       );
       if (b.id) assert(obj);
       if (kind === "Account") {
+        const match = resolveProfile(name, detail, url);
         assert(
-          /^[a-zA-Z0-9_.-]{1,64}$/.test(detail) && !/^\.{1,2}$/.test(detail),
-          "Enter a username without a URL.",
+          match,
+          "Enter a username or a matching HTTPS public profile link for this platform.",
         );
-        assert(
-          destination(name, detail, link(b.link)),
-          "Choose a supported platform. Use its public profile URL for this username without extra parameters, or leave the URL blank.",
-        );
+        detail = match.handle;
+        url = match.link;
         assert(
           !myItems(d, m).some(
             (x) => x.id !== b.id && x.kind === kind && x.name === name,
@@ -1090,12 +1106,14 @@ export function act(d, m, b) {
         delete obj.lastOpened;
         delete obj.sync;
         delete obj.syncError;
+        obj.tracking = { version: id() };
+        delete obj.paused;
       }
       Object.assign(obj, {
         name,
         detail,
         tags: text(b.tags, 250, false),
-        link: link(b.link),
+        link: url,
         progress: integer(b.progress),
         due: date(b.due),
       });

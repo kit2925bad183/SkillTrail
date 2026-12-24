@@ -1,0 +1,76 @@
+.autoPanel {
+  --signal: #a26a16;
+  background: color-mix(in srgb, var(--signal) 6%, var(--paper));
+  border: 1px solid color-mix(in srgb, var(--signal) 22%, var(--paper));
+  border-radius: 16px;
+  margin: 0 0 16px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.autoPanel[data-running="true"] {
+  --signal: var(--teal);
+}
+.autoPanel summary,
+.autoRow {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 14px 18px;
+}
+.autoPanel summary {
+  cursor: pointer;
+  list-style: none;
+}
+.autoPanel summary::-webkit-details-marker {
+  display: none;
+}
+.autoPanel summary > svg {
+  color: var(--signal);
+  flex: none;
+}
+.autoPanel[open] summary > svg:last-child {
+  transform: rotate(180deg);
+}
+.autoPanel summary div,
+.autoRow div {
+  flex: 1;
+  min-width: 0;
+}
+.autoPanel small {
+  display: block;
+  line-height: 1.45;
+  margin-top: 4px;
+  font-size: 13px;
+}
+.autoBody {
+  padding: 0 18px 16px;
+}
+.autoBody p {
+  margin: 0 0 10px;
+  line-height: 1.55;
+}
+.autoRow {
+  border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+  padding: 12px 0;
+  flex-wrap: wrap;
+}
+.autoRow .plogo,
+.autoRow img,
+.autoRow > svg {
+  width: 30px;
+  height: 30px;
+}
+.autoRow .linebtn {
+  width: auto;
+  padding: 7px 10px;
+  font-size: 13px;
+  gap: 5px;
+}
+@media (max-width: 460px) {
+  .autoRow div {
+    flex-basis: calc(100% - 50px);
+  }
+  .autoRow .linebtn {
+    margin-left: 42px;
+  }
+}

@@ -12,12 +12,17 @@ export function channels() {
         : "",
   };
 }
-export function claim(d, t = Date.now()) {
+export function claim(
+  d,
+  t = Date.now(),
+  { contestOnly = false, limit = 200 } = {},
+) {
   if (d.demo) return [];
   const jobs = [],
     config = channels();
   const notices = new Map(d.inbox.map((n) => [n.id, n]));
   for (const j of d.jobs) {
+    if (contestOnly && !notices.get(j.notice)?.automatic) continue;
     if (j.status === "sending" && j.lease <= t) j.status = "queued";
     if (j.status !== "queued" || j.due > t) continue;
     const m = member(d, j.member),
@@ -44,7 +49,9 @@ export function claim(d, t = Date.now()) {
           !d.classes.some((c) => e.audience.includes(c.id) && scopes(m, c)) ||
           (auto
             ? r?.status === "Declined" ||
-              (n.deadline === e.deadline && r?.status === "Registered")
+              (n.deadline !== e.starts &&
+                n.deadline === e.deadline &&
+                r?.status === "Registered")
             : !r?.remind ||
               (n.revision
                 ? r.status !== "Registered"
@@ -62,7 +69,7 @@ export function claim(d, t = Date.now()) {
         ? portalPath(m.role, d.portals) + "#Inbox"
         : "";
     jobs.push({ j, m, n, inbox });
-    if (jobs.length >= 200) break;
+    if (jobs.length >= limit) break;
   }
   return jobs;
 }
@@ -135,13 +142,33 @@ async function dispatch({ j, m, n, inbox }) {
     }
   }
 }
-export async function sendBatch(jobs, t = Date.now(), send = dispatch) {
+export async function sendBatch(
+  jobs,
+  t = Date.now(),
+  send = dispatch,
+  stopStartingAt = Infinity,
+) {
   let index = 0;
   await Promise.all(
     Array.from({ length: Math.min(8, jobs.length) }, async () => {
       while (index < jobs.length) {
         const job = jobs[index++],
           j = job.j;
+        // Leave room in a serverless invocation for provider timeouts and
+        // saving the receipts. Unstarted work is eligible on the next tick.
+        if (Date.now() >= stopStartingAt) {
+          j.status = "queued";
+          j.attempt--;
+          continue;
+        }
+        if (
+          stopStartingAt !== Infinity &&
+          job.n?.deadline &&
+          Date.now() >= job.n.deadline
+        ) {
+          j.status = "skipped";
+          continue;
+        }
         try {
           await send(job);
           j.status = "accepted";

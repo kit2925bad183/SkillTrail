@@ -1,0 +1,297 @@
+import { timingSafeEqual } from "node:crypto";
+import { addNotice, hash, id } from "./campus.mjs";
+import { contestAlerts } from "./kit.mjs";
+import { claim, sendBatch } from "./notifications.mjs";
+import { contestSources, resolveProfile } from "./platforms.mjs";
+import { clistReady, contestSnapshot } from "./contest-source.mjs";
+import { snapshot } from "./snapshots.mjs";
+import { mergeRounds } from "./results.mjs";
+import { publicSources, saveActivity } from "./streaks.mjs";
+
+const minute = 60000,
+  healthKey = "tracking-health-v1",
+  ticketKey = "tracking-ticket-v1";
+const interval = {
+  Codeforces: 15,
+  AtCoder: 15,
+  GitHub: 30,
+  CodeChef: 30,
+  LeetCode: 30,
+};
+const group = (name) => (contestSources.includes(name) ? "CLIST" : name);
+const caps = { Codeforces: 2, AtCoder: 2, GitHub: 1, CLIST: 2 };
+const validProfile = (a, clist) =>
+  a.kind === "Account" &&
+  !a.paused &&
+  (publicSources.includes(a.name) ||
+    (clist && contestSources.includes(a.name))) &&
+  resolveProfile(a.name, a.detail)?.handle === a.detail;
+function learner(d, member) {
+  return d.members.find(
+    (m) =>
+      m.id === member &&
+      m.active &&
+      m.account &&
+      ["Student", "Class Rep"].includes(m.role),
+  );
+}
+function stamp(a) {
+  return [
+    a.member,
+    a.id,
+    a.name,
+    a.detail,
+    a.tracking?.version,
+    a.historyAt,
+    a.sync?.at,
+  ].join("/");
+}
+export function recordRefresh(a, data) {
+  if (data.contestOnly) {
+    a.rounds = mergeRounds(a.rounds, data.rounds);
+    a.historyAt = data.at;
+    a.historyFailed = false;
+  } else saveActivity(a, data);
+  const partial = !!(data.historyFailed || data.practiceFailed);
+  a.tracking = {
+    version: id(),
+    attempted: data.at,
+    partial,
+    next: data.at + (partial ? 10 : interval[a.name]) * minute,
+  };
+}
+export function plan(d, now, health = {}, clist = false) {
+  let wake = now + 60 * minute;
+  const sources = new Map();
+  if (!d || d.demo) return { wake, groups: [] };
+  const eligible = new Set(
+    d.members
+      .filter(
+        (m) =>
+          m.active && m.account && ["Student", "Class Rep"].includes(m.role),
+      )
+      .map((m) => m.id),
+  );
+  for (const a of d.items) {
+    if (!eligible.has(a.member) || !validProfile(a, clist)) continue;
+    const source = group(a.name);
+    const last = Math.max(a.historyAt || 0, a.sync?.at || 0);
+    const due =
+      a.tracking?.next ?? (last ? last + interval[a.name] * minute : a.at || 0);
+    const ready = Math.max(
+      due,
+      source === "GitHub" ? health.githubAfter || 0 : 0,
+    );
+    wake = Math.min(wake, ready);
+    if (ready > now) continue;
+    if (!sources.has(source)) sources.set(source, []);
+    sources.get(source).push({
+      id: a.id,
+      member: a.member,
+      handle: a.detail,
+      name: a.name,
+      stamp: stamp(a),
+      due,
+    });
+  }
+  for (const e of d.events) {
+    if (
+      e.cancelled ||
+      e.draft ||
+      e.starts <= now ||
+      !["Coding contest", "Hackathon", "Project competition"].includes(e.type)
+    )
+      continue;
+    for (const time of [e.starts, e.deadline])
+      if (time > now) wake = Math.min(wake, time - 30 * minute);
+  }
+  const automatic = new Set(
+    d.inbox.filter((n) => n.automatic).map((n) => n.id),
+  );
+  if (
+    d.jobs.some(
+      (j) =>
+        automatic.has(j.notice) && ["queued", "sending"].includes(j.status),
+    )
+  )
+    wake = now;
+  return {
+    wake,
+    groups: [...sources].map(([source, tasks]) =>
+      tasks.sort((a, b) => a.due - b.due).slice(0, caps[source]),
+    ),
+  };
+}
+
+export async function useTicket(db, header, now = Date.now()) {
+  if (!/^SkillTrail [a-f0-9]{64}$/.test(header || "")) return false;
+  const row = await db.get(ticketKey),
+    value = row?.value;
+  if (
+    !/^[a-f0-9]{64}$/.test(value?.digest || "") ||
+    !Number.isSafeInteger(value.at) ||
+    now - value.at > 55000 ||
+    value.at > now + 5000 ||
+    !timingSafeEqual(
+      Buffer.from(hash(header.slice(11))),
+      Buffer.from(value.digest),
+    )
+  )
+    return false;
+  try {
+    await db.save(ticketKey, { used: now }, row.revision);
+    return true;
+  } catch (error) {
+    if (error.retryable) return false;
+    throw error;
+  }
+}
+
+export async function trackingStatus(db, admin = false) {
+  const h = (await db.get(healthKey))?.value;
+  return {
+    at: h?.at || 0,
+    recent: !!h?.at && Date.now() - h.at < 180000,
+    clist: clistReady(),
+    ...(admin ? { lastBatch: h?.batch || null } : {}),
+  };
+}
+async function update(db, fn) {
+  for (let i = 0; ; i++) {
+    const snap = await db.get("campus");
+    const d = snap?.value.campuses?.[0];
+    if (!d || d.demo || snap.value.campuses.length !== 1) return {};
+    const before = JSON.stringify(d);
+    const result = fn(d);
+    const changed = before !== JSON.stringify(d);
+    try {
+      if (changed) await db.save("campus", snap.value, snap.revision);
+      return { d, rev: snap.revision + Number(changed), result };
+    } catch (e) {
+      if (!e.retryable || i >= 3) throw e;
+    }
+  }
+}
+export async function runClock(
+  db,
+  {
+    now = Date.now(),
+    load = snapshot,
+    contests = contestSnapshot,
+    clist = clistReady(),
+    deliver = (jobs, at) => sendBatch(jobs, at, undefined, Date.now() + 14000),
+    wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+  } = {},
+) {
+  const row = await db.get(healthKey),
+    h = row?.value || {};
+  // Unchanged, idle campuses need only a revision read. A new link or event
+  // changes that revision and wakes the worker on the next tick.
+  const save = () =>
+    db.save(healthKey, { ...h, at: now, clist }, row?.revision || 0);
+  if (
+    h.clist === clist &&
+    h.wake > now &&
+    h.rev != null &&
+    (await db.revision("campus")) === h.rev
+  )
+    return save();
+
+  const initial = await update(db, (d) => {
+    for (const e of d.events)
+      if (!e.draft && !e.cancelled) contestAlerts(d, e, now, addNotice);
+    return claim(d, Math.max(now, Date.now()), {
+      contestOnly: true,
+      limit: 96,
+    });
+  });
+  const jobs = initial.result || [];
+  const { groups, wake } = plan(initial.d, now, h, clist);
+  h.rev = initial.rev;
+  h.wake = wake;
+  if (!jobs.length && !groups.length) return save();
+
+  async function refresh(tasks) {
+    const results = [];
+    for (const task of tasks) {
+      if (results.length)
+        await wait(
+          task.name === "Codeforces"
+            ? 2200
+            : task.name === "AtCoder"
+              ? 1100
+              : 500,
+        );
+      if (task.name === "GitHub") h.githubAfter = now + 5 * minute;
+      const read = contestSources.includes(task.name) ? contests : load;
+      try {
+        results.push({
+          task,
+          data: await read(task.name, task.handle, fetch, now),
+        });
+      } catch {
+        results.push({ task });
+      }
+    }
+    return results;
+  }
+  // Reserve delivery before network I/O. Never repeat external work when
+  // merging through a concurrent campus revision change.
+  const [sent, ...batches] = await Promise.all([
+    jobs.length ? deliver(jobs, now) : [],
+    ...groups.map(refresh),
+  ]);
+  const done = await update(db, (d) => {
+    let updated = 0,
+      failed = 0,
+      partial = 0;
+    for (const { task, data } of batches.flat()) {
+      const a = d.items.find(
+        (x) => x.id === task.id && x.member === task.member,
+      );
+      if (
+        !a ||
+        !validProfile(a, clist) ||
+        stamp(a) !== task.stamp ||
+        !learner(d, a.member)
+      )
+        continue;
+      if (data) {
+        recordRefresh(a, data);
+        if (a.tracking.partial) partial++;
+        else updated++;
+      } else {
+        failed++;
+        const failures = Math.min(6, (a.tracking?.failures || 0) + 1);
+        a.tracking = {
+          version: id(),
+          attempted: now,
+          failures,
+          next: now + Math.min(120, 5 * 2 ** (failures - 1)) * minute,
+        };
+      }
+    }
+    for (const result of sent) {
+      const job = d.jobs.find(
+        (j) =>
+          j.id === result.id &&
+          j.lease === result.lease &&
+          j.status === "sending",
+      );
+      if (job) Object.assign(job, result);
+    }
+    return {
+      at: now,
+      updated,
+      failed,
+      partial,
+      accepted: sent.filter((j) => j.status === "accepted").length,
+    };
+  });
+  // Recheck after external work, even if another request added a reminder
+  // or changed a link while these requests were in flight.
+  h.batch = done.result;
+  h.rev = done.rev;
+  h.wake = now;
+  await save();
+}

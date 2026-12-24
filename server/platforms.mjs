@@ -60,3 +60,40 @@ export function destination(name, handle = "", link = "") {
   }
   return { root, profile, content: root + resource, label };
 }
+
+// Profile URLs are identifiers. Only a validated handle goes to the fixed API
+// endpoints. Never request a student-supplied URL or store a share token.
+export function resolveProfile(name, input = "", link = "") {
+  const row = directory.find(([n]) => n === name);
+  if (!row) return null;
+  const [, host, prefix] = row;
+  const raw = input.trim();
+  const looksLikeUrl = raw.includes("/");
+  const profile = looksLikeUrl ? raw : !raw ? link : "";
+  let handle = raw.replace(/^@/, "");
+  if (profile) {
+    if (!prefix || /[\\\s]|\.{2}\//.test(profile)) return null;
+    try {
+      const url = new URL(
+        profile.includes("://") ? profile : "https://" + profile,
+      );
+      if (
+        url.protocol !== "https:" ||
+        url.username ||
+        url.password ||
+        url.port ||
+        url.hostname.replace(/^www\./, "") !== host.replace(/^www\./, "") ||
+        !url.pathname.startsWith(prefix)
+      )
+        return null;
+      handle = url.pathname.slice(prefix.length).replace(/\/$/, "");
+    } catch {
+      return null;
+    }
+  }
+  if (!/^[\w.-]{1,64}$/.test(handle) || /^\.{1,2}$/.test(handle)) return null;
+  const site = destination(name, handle, raw ? link : "");
+  if (!site) return null;
+  return { handle, link: profile ? site.profile : link };
+}
+export const contestSources = ["CodeChef", "LeetCode"];

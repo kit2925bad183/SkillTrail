@@ -24,7 +24,7 @@ import {
   Modal,
   api,
 } from "./core";
-import { destination } from "../server/platforms.mjs";
+import { destination, contestSources } from "../server/platforms.mjs";
 import { publicSources } from "../server/streaks.mjs";
 import { PlatformLogo } from "./kit";
 import {
@@ -59,6 +59,13 @@ function profileSummary(a: Obj) {
     );
   if (s?.solved !== undefined)
     return s.solved + " solved · " + s.window + " submissions";
+  if (contestSources.includes(a.name) && a.historyAt)
+    return (
+      (a.rounds?.length || 0) +
+      " CLIST contests · " +
+      (a.entries?.length || 0) +
+      " personal"
+    );
   if (publicSources.includes(a.name))
     return a.historyAt ? "Contest results only" : "Awaiting public data";
   return (a.entries?.length || 0) + " self-reported";
@@ -464,9 +471,12 @@ export function Results({
                   ? "Public contest standings and 30 days of practice via AtCoder Problems."
                   : selected.name === "GitHub"
                     ? "Public pushes over the past 30 days. Pushes do not imply attendance."
-                    : staff
-                      ? "KIT attendance and student-reported results."
-                      : "KIT attendance and personal entries. Use Add results for contests outside KIT."}
+                    : contestSources.includes(selected.name) &&
+                        selected.historyAt
+                      ? "Public ranked contests from CLIST. Practice stays self-reported."
+                      : staff
+                        ? "KIT attendance and student-reported results."
+                        : "KIT attendance and personal entries. Use Add results for contests outside KIT."}
               {selected.historyAt
                 ? " History checked " + when(selected.historyAt, true) + " IST."
                 : ""}

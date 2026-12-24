@@ -1,3 +1,4 @@
+import { TrackingPanel } from "./tracking";
 import { StudentResults } from "./results";
 import { LearnerHub } from "./opportunities";
 import { campusHistory, totals } from "./history";
@@ -619,6 +620,7 @@ export function Hub() {
           </button>
         )}
       </Title>
+      {!d.demo && <TrackingPanel />}
       {canLink && !isStudent(d.me) && (
         <div className="hubTabs">
           <button aria-pressed={report} onClick={() => show(true)}>

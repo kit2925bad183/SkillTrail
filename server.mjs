@@ -155,7 +155,14 @@ function scope(state, s) {
 
   return { d, m };
 }
-import { kitDay, publicSources, saveActivity } from "./server/streaks.mjs";
+import { kitDay, publicSources } from "./server/streaks.mjs";
+import {
+  recordRefresh,
+  useTicket,
+  runClock,
+  trackingStatus,
+} from "./server/tracking.mjs";
+import { clistReady } from "./server/contest-source.mjs";
 import { snapshot } from "./server/snapshots.mjs";
 import { contestSchedule } from "./server/schedule.mjs";
 async function handle(req, res, b, refreshed) {
@@ -436,6 +443,10 @@ async function handle(req, res, b, refreshed) {
     }
   }
   const { d, m } = scope(state, s);
+  if (op === "trackingStatus") {
+    assert(!s.demo && b.actor === m.id);
+    return trackingStatus(db, m.role === "Administrator");
+  }
   if (op === "contestSchedule") {
     assert(!s.demo && ["Student", "Class Rep"].includes(m.role));
     return contestSchedule();
@@ -445,6 +456,7 @@ async function handle(req, res, b, refreshed) {
     return {
       data: {
         ...view(d, m),
+        clist: !s.demo && clistReady(),
         rev: snap.revision,
         roleLinks: roleLinks(d, m, originalOwner),
         choices: fmt(state.campuses, s).filter((c) => c.role === s.role),
@@ -507,7 +519,12 @@ async function handle(req, res, b, refreshed) {
         lastSync.set(sourceKey, now + (a.name === "Codeforces" ? 2200 : 0));
       }
       lastSync.set(throttleKey, now);
-      return { handle: a.detail, name: a.name, member: m.id };
+      return {
+        handle: a.detail,
+        name: a.name,
+        member: m.id,
+        version: a.tracking?.version,
+      };
     }
     assert(
       refreshed.member === m.id &&
@@ -515,7 +532,11 @@ async function handle(req, res, b, refreshed) {
         refreshed.name === a.name,
       "The account changed during refresh. Try again.",
     );
-    saveActivity(a, refreshed.activity);
+    assert(
+      refreshed.version === a.tracking?.version,
+      "Tracking changed while refreshing. Check the latest result.",
+    );
+    recordRefresh(a, refreshed.activity);
     if (a.historyFailed || a.practiceFailed)
       result.message =
         a.name +
@@ -657,6 +678,7 @@ async function handle(req, res, b, refreshed) {
     ...result,
     data: {
       ...view(d, m),
+      clist: !s.demo && clistReady(),
       rev: op === "load" && !s.demo ? snap.revision : undefined,
       roleLinks: roleLinks(d, m, originalOwner),
       choices: fmt(state.campuses, s).filter(
@@ -704,7 +726,13 @@ async function runApi(req, res, data) {
   )
     delete data.rev;
   if (
-    ["load", "config", "studentResults", "contestSchedule"].includes(data.op) ||
+    [
+      "load",
+      "config",
+      "studentResults",
+      "contestSchedule",
+      "trackingStatus",
+    ].includes(data.op) ||
     (!auth && data.op === "login")
   )
     return handle(req, res, data);
@@ -724,6 +752,7 @@ async function runApi(req, res, data) {
     auth &&
     [
       "sync",
+      "tracking",
       "lesson",
       "practiceDay",
       "weeklyTarget",
@@ -831,6 +860,26 @@ export async function handler(req, res) {
     ) {
       await scheduled();
       res.end("ok");
+      return;
+    }
+    if (
+      serverless &&
+      apiRoute &&
+      req.method === "POST" &&
+      req.headers.authorization?.startsWith("SkillTrail ")
+    ) {
+      res.setHeader("Content-Type", "application/json");
+      if (
+        env.VERCEL_ENV !== "production" ||
+        env.PUBLIC_ORIGIN !== "https://skill-trail-theta.vercel.app" ||
+        !(await useTicket(db, req.headers.authorization))
+      ) {
+        res.statusCode = 403;
+        res.end(JSON.stringify({ error: "Invalid scheduler request." }));
+        return;
+      }
+      await runClock(db);
+      res.end(JSON.stringify({ skilltrailTick: true }));
       return;
     }
     if (apiRoute || serverless) {
