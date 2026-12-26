@@ -1,6 +1,11 @@
 import { changePractice } from "./practice-map.mjs";
 import { manualResults } from "./results.mjs";
-import { learnerStreaks, recordPractice, setCheckIn } from "./streaks.mjs";
+import {
+  publicPeriods,
+  learnerStreaks,
+  recordPractice,
+  setCheckIn,
+} from "./streaks.mjs";
 import { destination, resolveProfile } from "./platforms.mjs";
 import { catalog } from "./library.mjs";
 import { consent } from "./whatsapp.mjs";
@@ -470,10 +475,10 @@ function population(d, m) {
     ).size,
   };
 }
-const publicMetrics = (sync) => {
+const publicMetrics = (sync, details = false) => {
   if (!sync) return sync;
-  const { projects, languages, topics, ...metrics } = sync;
-  return metrics;
+  const { projects, languages, topics, recent, ...metrics } = sync;
+  return details && recent ? { ...metrics, recent } : metrics;
 };
 function sheetTotals(c, students) {
   const pupilSets = students
@@ -587,8 +592,17 @@ export function view(d, m) {
                 rounds,
                 entries,
                 historyAt,
+                paused,
+                tracking,
               }) => ({
+                paused: !!paused,
+                retrying: !!tracking?.failures,
+                partial: !!tracking?.partial,
                 publicCount: rounds?.length || 0,
+                publicPeriods:
+                  historyAt || rounds?.length
+                    ? publicPeriods(rounds)
+                    : undefined,
                 personalCount: entries?.length || 0,
                 historyAt,
                 name,
@@ -1015,13 +1029,18 @@ export function act(d, m, b) {
               historyAt,
               historyFailed,
               practiceFailed,
+              paused,
+              tracking,
               opens,
             }) => ({
+              paused: !!paused,
+              retrying: !!tracking?.failures,
+              partial: !!tracking?.partial,
               name,
               detail,
               rounds,
               entries,
-              sync: publicMetrics(sync),
+              sync: publicMetrics(sync, true),
               historyAt,
               historyFailed,
               practiceFailed,

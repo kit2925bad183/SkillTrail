@@ -1,0 +1,142 @@
+.publicActivity {
+  container: attempts / inline-size;
+  scroll-margin-block: 82px;
+  margin: 16px 0;
+  padding: 16px;
+  background: color-mix(in srgb, var(--teal) 4%, var(--paper));
+  border: 1px solid color-mix(in srgb, var(--teal) 19%, var(--paper));
+  border-radius: 17px;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.publicHead,
+.publicHead strong,
+.activityTiles span,
+.activityProblems > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.publicHead {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.publicHead strong {
+  font-size: 16px;
+}
+.publicHead strong svg,
+.publicTime {
+  color: var(--teal);
+}
+.publicActivity .publicHead select {
+  max-width: 100%;
+  width: auto;
+  padding: 7px 12px;
+  min-height: 38px;
+  border-radius: 10px;
+  font-size: 14px;
+}
+.activityTiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 14px 0 10px;
+}
+.activityTiles > div {
+  --tone: #2d6bc0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--paper);
+  box-shadow: inset 0 3px var(--tone);
+}
+.activityTiles > div:nth-child(2) {
+  --tone: var(--teal);
+}
+.activityTiles > div:nth-child(3) {
+  --tone: #8d61c1;
+}
+.activityTiles > div:nth-child(4) {
+  --tone: #df8d26;
+}
+.activityTiles span {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.activityTiles span svg {
+  flex: none;
+  color: var(--tone);
+}
+.activityTiles b {
+  font-size: 26px;
+  display: block;
+  margin-top: 8px;
+  line-height: 1.1;
+}
+.publicActivity small {
+  font-size: 13px;
+  line-height: 1.45;
+  display: block;
+  color: var(--mute);
+}
+.publicActivity .publicTime {
+  font-weight: 600;
+  margin-top: 6px;
+}
+.activityProblems {
+  font-size: 14px;
+  margin: 8px 0 0;
+}
+.activityProblems summary {
+  cursor: pointer;
+  font-weight: 650;
+  padding: 8px 0;
+  color: var(--teal);
+}
+.activityProblems > div {
+  padding: 10px 0;
+  gap: 12px;
+  flex-wrap: wrap;
+  border-top: 1px solid color-mix(in srgb, var(--mute) 22%, transparent);
+}
+.activityProblems > div > div {
+  flex: 1;
+  min-width: 100px;
+}
+.activityProblems .plogo {
+  width: 32px;
+  height: 32px;
+}
+.activityProblems > div > span:last-child {
+  padding: 5px 10px;
+  background: color-mix(in srgb, #df8d26 13%, var(--paper));
+  font-weight: 600;
+  border-radius: 20px;
+  font-size: 12px;
+}
+.activityProblems > div > span[data-solved="true"] {
+  background: color-mix(in srgb, var(--teal) 11%, var(--paper));
+  color: var(--teal);
+}
+@container attempts (max-width:720px) {
+  .activityTiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container attempts (max-width:370px) {
+  .activityTiles > div {
+    padding: 12px 10px;
+  }
+  .activityTiles span {
+    font-size: 12px;
+  }
+  .activityTiles span svg {
+    display: none;
+  }
+  .activityProblems > div > div {
+    flex-basis: calc(100% - 54px);
+  }
+  .publicActivity .publicHead select {
+    width: 100%;
+  }
+}

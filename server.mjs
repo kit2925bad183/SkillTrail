@@ -536,7 +536,7 @@ async function handle(req, res, b, refreshed) {
       refreshed.version === a.tracking?.version,
       "Tracking changed while refreshing. Check the latest result.",
     );
-    recordRefresh(a, refreshed.activity);
+    recordRefresh(a, refreshed.activity, d.events, m);
     if (a.historyFailed || a.practiceFailed)
       result.message =
         a.name +

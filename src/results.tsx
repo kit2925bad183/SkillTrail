@@ -1,3 +1,4 @@
+import { PublicActivity } from "./public-activity";
 import { useState, useEffect } from "react";
 import {
   ArrowUpRight,
@@ -58,7 +59,13 @@ function profileSummary(a: Obj) {
       s.repositories + " public repos · " + (s.pushes ?? "—") + " recent pushes"
     );
   if (s?.solved !== undefined)
-    return s.solved + " solved · " + s.window + " submissions";
+    return (
+      (s.attempted != null ? s.attempted + " attempted · " : "") +
+      s.solved +
+      " solved · " +
+      s.window +
+      " submissions"
+    );
   if (contestSources.includes(a.name) && a.historyAt)
     return (
       (a.rounds?.length || 0) +
@@ -146,6 +153,12 @@ function ResultRow({
           {row.platform} · {row.dateKind && row.dateKind + " "}
           {dateFormat.format(row.at)}
         </small>
+        {row.attempted != null && (
+          <small>
+            {row.attempted} attempted · {row.submissions}{" "}
+            {row.submissions === 1 ? "submission" : "submissions"}
+          </small>
+        )}
         {row.eventType && (
           <small>
             {row.eventType}
@@ -257,9 +270,6 @@ export function Results({
   const site = choices.includes(selection) ? selection : "";
   const accounts = profiles.filter((a) => !site || site === a.name);
   const selected = site ? accounts[0] : undefined;
-  const solvedFeeds = accounts.filter((a) => a.sync?.solved != null);
-  const solved = solvedFeeds.reduce((sum, a) => sum + a.sync.solved, 0);
-  const submissions = solvedFeeds.reduce((sum, a) => sum + a.sync.window, 0);
   const selectedRows = rows.filter((r) => !site || site === r.platform);
   const numbers = totals(selectedRows);
   function choose(s: string) {
@@ -327,6 +337,8 @@ export function Results({
         "Source",
         "Status",
         "Registration",
+        "Attempted",
+        "Submissions",
         "Solved",
         "Rank",
         "Rating",
@@ -340,6 +352,8 @@ export function Results({
         r.source,
         r.status,
         r.signup,
+        r.attempted,
+        r.submissions,
         r.solved,
         r.rank,
         r.rating,
@@ -392,13 +406,7 @@ export function Results({
           </div>
         ))}
       </div>
-      {!site && !!solvedFeeds.length && (
-        <small className="feedCoverage">
-          <strong>{solved} problems solved</strong> in{" "}
-          {submissions.toLocaleString("en-IN")} recent submissions on{" "}
-          {solvedFeeds.map((a) => a.name).join(" and ")}. Includes practice.
-        </small>
-      )}
+      <PublicActivity profiles={accounts} />
       {!!profiles.length && (
         <div className="profileStrip" aria-label="Connected platforms">
           {!!site && (
@@ -468,7 +476,7 @@ export function Results({
               {selected.name === "Codeforces"
                 ? "Rated rounds and official contest submissions. Solves use the latest 1,000 submissions."
                 : selected.name === "AtCoder"
-                  ? "Public contest standings and 30 days of practice via AtCoder Problems."
+                  ? "Public standings and up to 30 days of AtCoder Problems data. Round counts use submissions inside the contest window."
                   : selected.name === "GitHub"
                     ? "Public pushes over the past 30 days. Pushes do not imply attendance."
                     : contestSources.includes(selected.name) &&
@@ -636,21 +644,39 @@ export function StudentResults({
   const { d } = useApp();
   const [profiles, set] = useState<Obj[]>(),
     [error, warn] = useState("");
-  const accessible = d.platformReport?.some((r: Obj) => r.id === student.id);
+  const report = d.platformReport?.find((r: Obj) => r.id === student.id);
+  const accessible = !!report;
+  // Keep an open report in step with the same scoped profiles the parent polls.
+  const stamp = JSON.stringify(
+    report?.profiles.map((x: Obj) => [
+      x.name,
+      x.detail,
+      x.sync?.at,
+      x.historyAt,
+      x.publicCount,
+      x.personalCount,
+      x.paused,
+      x.retrying,
+      x.partial,
+    ]),
+  );
+
   useEffect(() => {
+    if (!accessible) return;
     const c = new AbortController();
     api("studentResults", { actor: d.me.id, id: student.id }, c.signal)
       .then((r) => {
         if (c.signal.aborted) return;
         if (!r.profiles)
           throw Error("Reopen the portal to load these results.");
+        warn("");
         set(r.profiles);
       })
       .catch((e) => {
         if (!c.signal.aborted) warn(e.message);
       });
     return () => c.abort();
-  }, [student.id, d.me.id]);
+  }, [student.id, d.me.id, accessible, stamp]);
   return (
     <Modal
       wide

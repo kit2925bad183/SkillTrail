@@ -35,6 +35,26 @@ function learner(d, member) {
       ["Student", "Class Rep"].includes(m.role),
   );
 }
+function fastWindow(a, now, events, member) {
+  if (!["Codeforces", "AtCoder"].includes(a.name)) return false;
+  const recent = Math.max(a.sync?.lastActivityAt || 0, a.lastOpened || 0);
+  return (
+    (recent > now - 20 * minute && recent <= now) ||
+    events.some(
+      (e) =>
+        e.type === "Coding contest" &&
+        !e.draft &&
+        !e.cancelled &&
+        e.platform === a.name &&
+        e.audience?.includes(member?.classId) &&
+        e.starts <= now &&
+        e.ends + 20 * minute >= now &&
+        !e.responses?.some(
+          (r) => r.member === a.member && r.status === "Declined",
+        ),
+    )
+  );
+}
 function stamp(a) {
   return [
     a.member,
@@ -46,38 +66,47 @@ function stamp(a) {
     a.sync?.at,
   ].join("/");
 }
-export function recordRefresh(a, data) {
+export function recordRefresh(a, data, events = [], member) {
   if (data.contestOnly) {
     a.rounds = mergeRounds(a.rounds, data.rounds);
     a.historyAt = data.at;
     a.historyFailed = false;
   } else saveActivity(a, data);
   const partial = !!(data.historyFailed || data.practiceFailed);
+  const fast = !partial && fastWindow(a, data.at, events, member);
   a.tracking = {
     version: id(),
+    fast,
     attempted: data.at,
     partial,
-    next: data.at + (partial ? 10 : interval[a.name]) * minute,
+    next: data.at + (partial ? 10 : fast ? 2 : interval[a.name]) * minute,
   };
 }
 export function plan(d, now, health = {}, clist = false) {
   let wake = now + 60 * minute;
   const sources = new Map();
   if (!d || d.demo) return { wake, groups: [] };
-  const eligible = new Set(
+  const eligible = new Map(
     d.members
       .filter(
         (m) =>
           m.active && m.account && ["Student", "Class Rep"].includes(m.role),
       )
-      .map((m) => m.id),
+      .map((m) => [m.id, m]),
   );
   for (const a of d.items) {
     if (!eligible.has(a.member) || !validProfile(a, clist)) continue;
     const source = group(a.name);
     const last = Math.max(a.historyAt || 0, a.sync?.at || 0);
-    const due =
+    const fast =
+      !a.tracking?.partial &&
+      !a.tracking?.failures &&
+      fastWindow(a, now, d.events, eligible.get(a.member));
+    const regular =
       a.tracking?.next ?? (last ? last + interval[a.name] * minute : a.at || 0);
+    // An opened profile or an ongoing class event can shorten the wait,
+    // but can never defeat provider backoff or count as participation.
+    const due = fast && last ? Math.min(regular, last + 2 * minute) : regular;
     const ready = Math.max(
       due,
       source === "GitHub" ? health.githubAfter || 0 : 0,
@@ -91,6 +120,7 @@ export function plan(d, now, health = {}, clist = false) {
       handle: a.detail,
       name: a.name,
       stamp: stamp(a),
+      fast,
       due,
     });
   }
@@ -118,7 +148,9 @@ export function plan(d, now, health = {}, clist = false) {
   return {
     wake,
     groups: [...sources].map(([source, tasks]) =>
-      tasks.sort((a, b) => a.due - b.due).slice(0, caps[source]),
+      tasks
+        .sort((a, b) => a.due - b.due)
+        .slice(0, tasks.some((x) => x.fast) ? 3 : caps[source]),
     ),
   };
 }
@@ -257,7 +289,7 @@ export async function runClock(
       )
         continue;
       if (data) {
-        recordRefresh(a, data);
+        recordRefresh(a, data, d.events, learner(d, a.member));
         if (a.tracking.partial) partial++;
         else updated++;
       } else {

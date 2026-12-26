@@ -82,8 +82,9 @@ export function TrackingPanel() {
           {running
             ? "The server checks the queue every minute, even with the app closed."
             : "When active, the server checks the queue every minute, even with the app closed."}{" "}
-          Profiles refresh in batches. Busy platforms can take longer. Public
-          results stay separate from KIT attendance.
+          Codeforces and AtCoder profiles with recent activity or an assigned
+          contest become eligible every two minutes. Busy queues can take
+          longer. Public results stay separate from KIT attendance.
         </p>
         {student &&
           profiles.map((a) => {
@@ -116,6 +117,9 @@ export function TrackingPanel() {
                   </strong>
                   <small>
                     {checking ? "Checking…" : status}
+                    {a.tracking?.fast && !a.paused && !checking && running
+                      ? " · Faster checks"
+                      : ""}
                     {last ? " · Last update " + when(last, true) + " IST" : ""}
                   </small>
                   {message && !checking && (

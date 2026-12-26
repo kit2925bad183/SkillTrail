@@ -780,7 +780,10 @@ export function Dialog({ kind, x }: { kind: string; x: Obj }) {
                       : "This profile will use CLIST for public contests when the college connects it. You can pause checks in Platform Hub."
                     : "Save a public username. You can add past results in Platform Hub."
                   : "Save a public username to access your profile."}{" "}
-              Use only your own account.
+              Use only your own account.{" "}
+              {isStudent(d.me) && ["Codeforces", "AtCoder"].includes(platform)
+                ? "Staff assigned to your class can see recent public problems, outcomes and counts. You can pause updates in Platform Hub."
+                : ""}
             </p>
             <Field
               label="Platform"

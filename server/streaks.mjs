@@ -126,3 +126,14 @@ export function saveActivity(item, snapshot) {
   );
   item.sync = { ...metrics, tracked: true };
 }
+
+// Only counts go to the class list. Authorized detail views request the
+// selected learner's rounds separately.
+export function publicPeriods(rounds = [], today = kitDay()) {
+  const totals = { day: today, 1: 0, 7: 0, 30: 0 };
+  for (const row of rounds) {
+    const age = today - kitDay(row.at);
+    if (age >= 0) for (const days of [1, 7, 30]) if (age < days) totals[days]++;
+  }
+  return totals;
+}

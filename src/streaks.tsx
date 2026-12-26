@@ -41,6 +41,7 @@ function activityText(x: Obj) {
       (s.pushes !== undefined ? " · " + s.pushes + " recent pushes" : "")
     );
   return (
+    (s.attempted != null ? s.attempted + " attempted · " : "") +
     s.solved +
     " distinct problems solved in " +
     s.window +

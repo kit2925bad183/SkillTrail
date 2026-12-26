@@ -63,9 +63,17 @@ export function codeforcesRounds(rows, handle, now) {
       )
     )
       continue;
-    if (!groups.has(id)) groups.set(id, { at: time, problems: new Set() });
+    if (!groups.has(id))
+      groups.set(id, {
+        at: time,
+        problems: new Set(),
+        attempted: new Set(),
+        submissions: 0,
+      });
     const g = groups.get(id);
     g.at = Math.min(g.at, time);
+    g.submissions++;
+    if (row.problem?.index) g.attempted.add(row.problem.index);
     if (row.verdict === "OK" && row.problem?.index)
       g.problems.add(row.problem.index);
   }
@@ -75,6 +83,8 @@ export function codeforcesRounds(rows, handle, now) {
     at: g.at,
     dateKind: "Submitted",
     solved: g.problems.size,
+    attempted: g.attempted.size,
+    submissions: g.submissions,
   }));
 }
 
@@ -87,9 +97,16 @@ export function mergeRounds(previous = [], recent = []) {
     else if (r.dateKind === "Submitted")
       byId.set(r.id, {
         ...old,
-        at: r.at,
+        at: old.dateKind === "Submitted" ? Math.min(old.at, r.at) : r.at,
         dateKind: r.dateKind,
-        solved: r.solved,
+        // A rolling feed may now contain only the tail of a contest.
+        ...(old.dateKind === "Submitted" && old.at < r.at
+          ? {}
+          : {
+              solved: r.solved,
+              attempted: r.attempted,
+              submissions: r.submissions,
+            }),
       });
     else
       byId.set(r.id, {

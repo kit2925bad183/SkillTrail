@@ -1,3 +1,4 @@
+import { PublicActivity } from "./public-activity";
 import { useEffect, useState, type CSSProperties } from "react";
 import {
   ArrowRight,
@@ -260,6 +261,7 @@ function Previous({
               </div>
               <b>
                 {[
+                  r.attempted != null ? r.attempted + " attempted" : "",
                   r.solved != null ? r.solved + " solved" : "",
                   r.rank ? "Rank #" + total(r.rank) : "",
                   r.rating != null ? "Rating " + r.rating : "",
@@ -507,6 +509,9 @@ function Coding({
           )}
         </div>
       </div>
+      <PublicActivity
+        profiles={profiles.filter((a) => !scope || a.name === scope)}
+      />
       <EventRows key={scope} events={stats.events} now={now} />
       {feed && !next && (!scope || calendars.has(scope)) && (
         <div className="oppFoot">

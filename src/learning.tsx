@@ -1,3 +1,5 @@
+import { PublicActivity } from "./public-activity";
+import { activityLabel } from "./activity";
 import { TrackingPanel } from "./tracking";
 import { StudentResults } from "./results";
 import { LearnerHub } from "./opportunities";
@@ -392,7 +394,12 @@ function Tracking() {
         "Self-reported username",
         "Opens",
         "Last opened (UTC)",
+        "Distinct problems attempted",
         "Problems solved in recent submissions",
+        "Submissions including retries",
+        "Last public activity (UTC)",
+        "Last public check (UTC)",
+        "Tracking status",
         "Public contests",
         "Self-reported results",
         "Public pushes",
@@ -408,8 +415,27 @@ function Tracking() {
           a.detail || "Not linked",
           a.opens || 0,
           a.lastOpened ? new Date(a.lastOpened).toISOString() : "",
+          a.sync?.attempted,
           a.sync?.solved,
-          a.publicCount,
+          a.sync?.solved != null ? a.sync?.window : undefined,
+          a.sync?.lastActivityAt
+            ? new Date(a.sync.lastActivityAt).toISOString()
+            : "",
+          a.sync?.at || a.historyAt
+            ? new Date(
+                Math.max(a.sync?.at || 0, a.historyAt || 0),
+              ).toISOString()
+            : "",
+          a.paused
+            ? "Paused"
+            : a.retrying
+              ? "Retrying"
+              : a.partial
+                ? "Partial"
+                : a.sync || a.historyAt
+                  ? "Checked"
+                  : "No data",
+          a.historyAt || a.publicCount ? a.publicCount : undefined,
           a.personalCount,
           a.sync?.pushes,
           a.sync?.repositories,
@@ -484,6 +510,7 @@ function Tracking() {
           attendance or a solved problem.
         </small>
       </div>
+      <PublicActivity group profiles={rows.flatMap(accounts)} />
       {detail && (
         <StudentResults
           student={detail}
@@ -509,6 +536,7 @@ function Tracking() {
                 <small>
                   {x.lessons} of {steps.length} lessons complete
                 </small>
+                <small>{activityLabel(accounts(x))}</small>
               </span>
             </summary>
             <div className="between resultStaffSummary">
@@ -533,7 +561,18 @@ function Tracking() {
                       {a.name} · {a.detail}
                     </strong>
                     <small>
-                      {a.publicCount || 0} public contests ·{" "}
+                      {a.historyAt || a.publicCount ? a.publicCount : "—"}{" "}
+                      public contests ·{" "}
+                      {a.paused
+                        ? "Tracking paused · "
+                        : a.retrying
+                          ? "Refresh pending · "
+                          : a.partial
+                            ? "Partial refresh · "
+                            : ""}
+                      {a.sync?.attempted != null
+                        ? a.sync.attempted + " attempted · "
+                        : ""}
                       {a.personalCount || 0} personal results ·{" "}
                       {a.lastOpened
                         ? "Opened " + ago(a.lastOpened)
@@ -548,6 +587,12 @@ function Tracking() {
                               " recent submissions") +
                           " · Updated " +
                           ago(a.sync.at)}
+                      {a.sync?.lastActivityAt &&
+                        " · Last public " +
+                          (a.name === "GitHub" ? "push" : "submission") +
+                          " " +
+                          when(a.sync.lastActivityAt, true) +
+                          " IST"}
                     </small>
                   </span>
                   {link && (

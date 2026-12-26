@@ -14,6 +14,8 @@ export type Result = {
   source: "KIT" | "Public" | "Personal";
   status: string;
   dateKind?: string;
+  attempted?: number;
+  submissions?: number;
   solved?: number;
   rank?: number;
   rating?: number;

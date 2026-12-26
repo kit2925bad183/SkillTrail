@@ -1,3 +1,8 @@
+import {
+  activityMetrics,
+  publicSubmissions,
+  enrichAtCoder,
+} from "./activity.mjs";
 import { ratedRounds, codeforcesRounds } from "./results.mjs";
 import { Validation } from "./campus.mjs";
 import {
@@ -7,6 +12,17 @@ import {
   normalDays,
   publicSources,
 } from "./streaks.mjs";
+let calendar;
+async function atCoderCalendar(get, request) {
+  if (request === fetch && calendar?.until > Date.now()) return calendar.data;
+  if (request === fetch) await new Promise((done) => setTimeout(done, 1150));
+  const data = await get(
+    "https://kenkoooo.com/atcoder/resources/contests.json",
+  );
+  if (!Array.isArray(data)) throw Error();
+  if (request === fetch) calendar = { data, until: Date.now() + 3600000 };
+  return data;
+}
 function breakdown(labels) {
   const counts = new Map();
   for (const label of labels) {
@@ -88,37 +104,47 @@ export async function snapshot(name, handle, request = fetch, at = Date.now()) {
         repositories: info.public_repos,
         projects: [...projects].slice(0, 12),
         pushes: pushes.length,
+        lastActivityAt: pushes.length ? Math.max(...pushes) : undefined,
         window: events,
         days: dates(pushes),
       };
     }
     if (name === "AtCoder") {
       const start = ((today - 29) * dayMs - istOffset) / 1000;
-      const rows = await get(
-        "https://kenkoooo.com/atcoder/atcoder-api/v3/user/submissions?" +
-          new URLSearchParams({ user: handle, from_second: String(start) }),
-      );
-      if (!Array.isArray(rows)) throw Error();
-      const accepted = rows.filter(
-        (r) =>
-          r.result === "AC" &&
-          r.user_id === handle &&
-          Number.isSafeInteger(r.epoch_second) &&
-          r.epoch_second >= start &&
-          r.epoch_second * 1000 <= at,
-      );
-      if (
-        rows.some(
-          (x) => x.user_id !== handle || !Number.isSafeInteger(x.epoch_second),
-        )
-      )
+      const feed = (from) =>
+        get(
+          "https://kenkoooo.com/atcoder/atcoder-api/v3/user/submissions?" +
+            new URLSearchParams({ user: handle, from_second: String(from) }),
+        );
+      const rows = await feed(start);
+      if (!Array.isArray(rows) || rows.some((x) => x.user_id !== handle))
         throw Error();
+      const limited = rows.length >= 500;
+      // The feed starts at the oldest requested time. If it fills, also
+      // sample today so active students don't get stuck on an older page.
+      if (limited && rows.every((x) => Number.isSafeInteger(x.id))) {
+        const midnight = (today * dayMs - istOffset) / 1000;
+        const newest = Math.max(...rows.map((r) => r.epoch_second));
+        if (request === fetch)
+          await new Promise((done) => setTimeout(done, 1150));
+        const recent = await feed(Math.max(newest, midnight));
+        if (
+          !Array.isArray(recent) ||
+          recent.some(
+            (x) => x.user_id !== handle || !Number.isSafeInteger(x.id),
+          )
+        )
+          throw Error();
+        rows.push(...recent);
+      }
+      const items = publicSubmissions(rows, handle, at, start);
       return {
         at,
-        window: rows.length,
-        limited: rows.length >= 500,
-        solved: new Set(accepted.map((x) => x.problem_id)).size,
-        days: dates(accepted.map((x) => x.epoch_second * 1000)),
+        limited,
+        ...activityMetrics(items, at),
+        days: dates(items.filter((i) => i.ok).map((i) => i.at)),
+        items,
+        start,
       };
     }
     const { status, result } = await get(
@@ -126,27 +152,20 @@ export async function snapshot(name, handle, request = fetch, at = Date.now()) {
         new URLSearchParams({ handle, from: "1", count: "1000" }),
     );
     if (status !== "OK" || !Array.isArray(result)) throw Error();
-    const accepted = result.filter(
-      (x) =>
-        x.verdict === "OK" &&
-        x.creationTimeSeconds > 0 &&
-        x.creationTimeSeconds * 1000 <= at,
+    const items = publicSubmissions(result, handle, at);
+    const accepted = items.filter((i) => i.ok).map((i) => i.row);
+    const unique = new Map(
+      items.filter((i) => i.ok).map((i) => [i.key, i.row.problem]),
     );
-    if (accepted.some((x) => !Number.isSafeInteger(x.creationTimeSeconds)))
-      throw Error();
-    const unique = new Map();
-    for (const { problem } of accepted) {
-      unique.set(
-        (problem.contestId ?? problem.name) + "-" + problem.index,
-        problem,
-      );
-    }
     return {
       at,
-      window: result.length,
+      ...activityMetrics(items, at),
       limited: result.length >= 1000,
-      rounds: codeforcesRounds(result, handle, at),
-      solved: unique.size,
+      rounds: codeforcesRounds(
+        items.map((i) => i.row),
+        handle,
+        at,
+      ),
       languages: breakdown(accepted.map((a) => a.programmingLanguage)),
       topics: breakdown(
         [...unique.values()].flatMap((p) =>
@@ -186,17 +205,33 @@ export async function snapshot(name, handle, request = fetch, at = Date.now()) {
         " did not return public activity for that handle. Check the username or try later. Your previous snapshot is unchanged.",
     );
   }
-  const data =
+  const { items, start, ...data } =
     activity.status === "fulfilled"
       ? activity.value
       : { at, days: [], practiceFailed: true };
   if (name === "GitHub") return data;
+  let rounds = history.status === "fulfilled" ? history.value : [];
+  if (
+    name === "AtCoder" &&
+    items?.length &&
+    !data.limited &&
+    rounds.some((r) => r.at >= start * 1000) &&
+    items.some((i) => i.contest)
+  ) {
+    try {
+      rounds = enrichAtCoder(
+        rounds,
+        items,
+        await atCoderCalendar(get, request),
+        start,
+      );
+    } catch {
+      /* Keep standings if the optional contest calendar is delayed. */
+    }
+  }
   return {
     ...data,
-    rounds: [
-      ...(history.status === "fulfilled" ? history.value : []),
-      ...(data.rounds || []),
-    ],
+    rounds: [...rounds, ...(data.rounds || [])],
     historyFailed: history.status === "rejected",
   };
 }
