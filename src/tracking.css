@@ -80,3 +80,23 @@
     margin-left: 0;
   }
 }
+
+.clistCheck {
+  display: flex;
+  gap: 10px;
+  margin: 12px 0;
+  border: 1px solid color-mix(in srgb, var(--mute) 22%, transparent);
+  padding: 13px;
+  border-radius: 12px;
+  background: var(--paper);
+}
+.clistCheck svg {
+  flex: none;
+  color: #cb7f16;
+}
+.clistCheck[data-state="connected"] svg {
+  color: var(--teal);
+}
+.clistCheck[data-state="pending"] svg {
+  color: var(--mute);
+}

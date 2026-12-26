@@ -73,6 +73,15 @@ server variables. Redeploy. Never prefix them with VITE_ or NEXT_PUBLIC_.
 Students use their public platform handles and never supply a password
 or API key. If the integration is absent, personal imports still work.
 
+After deployment, open Platform Hub as an administrator and expand Automatic
+updates. CLIST · Connected confirms access to both listings. Each release
+checks the catalogue once on the next scheduled run. Success is cached for
+six hours. Temporary failures retry after ten minutes. Access and settings
+errors retry hourly or on the first scheduled run of a new deployment.
+The private scheduler response also includes X-SkillTrail-CLIST and
+X-SkillTrail-CLIST-At (milliseconds since epoch). The normal heartbeat body
+is unchanged. Never share credentials or the scheduler authorization header.
+
 6. TEST BEFORE INVITING THE COLLEGE
 Use a test department, two teachers and a few approved test emails.
 Confirm sign-in, password reset, class boundaries, an assignment, an early

@@ -885,7 +885,13 @@ export async function handler(req, res) {
         res.end(JSON.stringify({ error: "Invalid scheduler request." }));
         return;
       }
-      await runClock(db);
+      // Only the already-authenticated, single-use scheduler call receives
+      // these two fields. Keep the existing heartbeat body unchanged.
+      const check = await runClock(db);
+      if (check) {
+        res.setHeader("X-SkillTrail-CLIST", check.state);
+        res.setHeader("X-SkillTrail-CLIST-At", String(check.at));
+      }
       res.end(JSON.stringify({ skilltrailTick: true }));
       return;
     }

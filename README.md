@@ -100,6 +100,8 @@ The KIT production schedule runs every minute even when browsers are closed. It 
 
 Optional [CLIST](https://clist.by/api/v4/doc/) integration checks up to two CodeChef and LeetCode handles combined per minute, with a 30-minute target per profile. The campus must configure the API first. CLIST receives the public handle and platform. Only ranked results it indexes can be imported, with overlapping pages of 100 results up to the same 2,000-contest limit. The importer uses explicit problem verdicts when available and leaves ambiguous scores unknown. Daily practice on these sites remains self-reported.
 
+Administrators can open **Platform Hub → Automatic updates → CLIST** to check the connection. A successful check confirms that CLIST accepted an authenticated request and returned both platform listings. Each linked handle must still have a corresponding account and ranked results in CLIST. The check runs independently of account imports and uses no student details. Only the administrator and the authenticated background job receive its status and timestamp.
+
 See [production setup](VERCEL-SETUP.txt) for the Supabase schedule, optional CLIST settings and rollback. The status panel shows a delay if three minutes pass without a successful check. The administrator can also review the last batch. Provider acceptance cannot guarantee inbox placement.
 
 ## Practice streaks

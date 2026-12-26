@@ -3,7 +3,7 @@ import { addNotice, hash, id } from "./campus.mjs";
 import { contestAlerts } from "./kit.mjs";
 import { claim, sendBatch } from "./notifications.mjs";
 import { contestSources, resolveProfile } from "./platforms.mjs";
-import { clistReady, contestSnapshot } from "./contest-source.mjs";
+import { checkClist, clistReady, contestSnapshot } from "./contest-source.mjs";
 import { snapshot } from "./snapshots.mjs";
 import { mergeRounds } from "./results.mjs";
 import { publicSources, saveActivity } from "./streaks.mjs";
@@ -189,13 +189,42 @@ export async function useTicket(db, header, now = Date.now()) {
   }
 }
 
+const deployment = () =>
+  process.env.VERCEL_DEPLOYMENT_ID || process.env.VERCEL_URL || "local";
+function checkSummary(check) {
+  if (!check || check.release !== deployment()) return null;
+  return { state: check.state, at: check.at };
+}
+async function connectionHealth(previous, now, probe) {
+  // Read the shared health record even on idle campuses. A deployment
+  // invalidates old results, including a cached success after key rotation.
+  const cached = checkSummary(previous);
+  const ttl =
+    cached?.state === "connected"
+      ? 360
+      : ["rejected", "denied", "missing", "malformed"].includes(cached?.state)
+        ? 60
+        : 10;
+  if (cached && cached.at <= now && now - cached.at < ttl * minute)
+    return previous;
+  let state;
+  try {
+    state = await probe();
+  } catch {
+    state = "unavailable";
+  }
+  return { state, at: now, release: deployment() };
+}
+
 export async function trackingStatus(db, admin = false) {
   const h = (await db.get(healthKey))?.value;
   return {
     at: h?.at || 0,
     recent: !!h?.at && Date.now() - h.at < 180000,
     clist: clistReady(),
-    ...(admin ? { lastBatch: h?.batch || null } : {}),
+    ...(admin
+      ? { lastBatch: h?.batch || null, clistCheck: checkSummary(h?.clistCheck) }
+      : {}),
   };
 }
 async function update(db, fn) {
@@ -221,6 +250,7 @@ export async function runClock(
     load = snapshot,
     contests = contestSnapshot,
     clist = clistReady(),
+    probe = checkClist,
     deliver = (jobs, at) => sendBatch(jobs, at, undefined, Date.now() + 14000),
     wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
   } = {},
@@ -229,8 +259,20 @@ export async function runClock(
     h = row?.value || {};
   // Unchanged, idle campuses need only a revision read. A new link or event
   // changes that revision and wakes the worker on the next tick.
-  const save = () =>
-    db.save(healthKey, { ...h, at: now, clist }, row?.revision || 0);
+  const checking = connectionHealth(
+    h.clist === clist ? h.clistCheck : null,
+    now,
+    probe,
+  );
+  const save = async () => {
+    const clistCheck = await checking;
+    await db.save(
+      healthKey,
+      { ...h, at: now, clist, clistCheck },
+      row?.revision || 0,
+    );
+    return checkSummary(clistCheck);
+  };
   if (
     h.clist === clist &&
     h.wake > now &&
@@ -342,5 +384,5 @@ export async function runClock(
   h.batch = done.result;
   h.rev = done.rev;
   h.wake = now;
-  await save();
+  return save();
 }

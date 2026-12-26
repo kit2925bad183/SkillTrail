@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { act, demo, hash } from "../server/campus.mjs";
 import { resolveProfile } from "../server/platforms.mjs";
-import { contestSnapshot } from "../server/contest-source.mjs";
+import { checkClist, contestSnapshot } from "../server/contest-source.mjs";
 import {
   plan,
   runClock,
@@ -302,7 +302,14 @@ test("Only eligible automatic contest alerts are reserved once across repeated t
     sendBatch(jobs, at, async ({ m, n }) => {
       accepted.push([m.id, n.automatic]);
     });
-  await runClock(db, { now, deliver });
+  const check = await runClock(db, {
+    now,
+    deliver,
+    probe: async () => {
+      throw new Error("offline");
+    },
+  });
+  assert.equal(check.state, "unavailable");
   assert.equal(accepted.length, 0);
   await runClock(db, { now: now + minute, deliver });
   const total = accepted.length;
@@ -399,4 +406,92 @@ test("A slow batch releases remaining jobs for next minute without spending a re
   );
   assert.equal(job.status, "queued");
   assert.equal(job.attempt, 0);
+});
+
+test("CLIST check authenticates against just the two platform catalogue entries", async () => {
+  const env = { CLIST_USERNAME: " campus ", CLIST_API_KEY: " fake-test-key\n" };
+  let called = 0;
+  const provider = async (raw, options) => {
+    called++;
+    const url = new URL(raw);
+    assert.equal(
+      url.origin + url.pathname,
+      "https://clist.by/api/v4/resource/",
+    );
+    assert.deepEqual(Object.fromEntries(url.searchParams), {
+      format: "json",
+      name__in: "codechef.com,leetcode.com",
+      limit: "2",
+    });
+    assert.equal(options.redirect, "error");
+    assert.equal(options.cache, "no-store");
+    assert.equal(options.headers.Authorization, "ApiKey campus:fake-test-key");
+    return Response.json({
+      objects: [{ name: "leetcode.com" }, { name: "codechef.com" }],
+    });
+  };
+  assert.equal(await checkClist(provider, {}), "missing");
+  assert.equal(
+    await checkClist(provider, { ...env, CLIST_USERNAME: "invalid user" }),
+    "malformed",
+  );
+  assert.equal(called, 0);
+  assert.equal(await checkClist(provider, env), "connected");
+  assert.equal(called, 1);
+  assert.equal(
+    await checkClist(
+      async () => Response.json({ objects: [{ name: "leetcode.com" }] }),
+      env,
+    ),
+    "incomplete",
+  );
+  for (const [status, state] of [
+    [401, "rejected"],
+    [403, "denied"],
+    [429, "limited"],
+    [400, "unexpected"],
+    [503, "unavailable"],
+    [200, "unexpected"],
+  ]) {
+    assert.equal(
+      await checkClist(
+        async () => new Response("private upstream text", { status }),
+        env,
+      ),
+      state,
+    );
+  }
+  assert.equal(
+    await checkClist(async () => {
+      throw Error("private upstream text");
+    }, env),
+    "unavailable",
+  );
+});
+test("Only administrators can see the cached result, which resets on deployment even when profiles are idle", async () => {
+  const original = process.env.VERCEL_DEPLOYMENT_ID;
+  try {
+    process.env.VERCEL_DEPLOYMENT_ID = "first";
+    const db = store(campus([]));
+    let calls = 0;
+    const probe = async () => (++calls === 1 ? "connected" : "limited");
+    const tick = (n) =>
+      runClock(db, { now: now + n * minute, clist: true, probe });
+    const first = { state: "connected", at: now };
+    assert.deepEqual(await tick(0), first);
+    assert.deepEqual(await tick(1), first);
+    assert.deepEqual((await trackingStatus(db, true)).clistCheck, first);
+    assert.equal("clistCheck" in (await trackingStatus(db)), false);
+    assert.equal(calls, 1);
+    process.env.VERCEL_DEPLOYMENT_ID = "second";
+    assert.equal((await trackingStatus(db, true)).clistCheck, null);
+    assert.deepEqual(await tick(2), { state: "limited", at: now + 2 * minute });
+    await tick(11);
+    assert.equal(calls, 2);
+    await tick(12);
+    assert.equal(calls, 3);
+  } finally {
+    if (original === undefined) delete process.env.VERCEL_DEPLOYMENT_ID;
+    else process.env.VERCEL_DEPLOYMENT_ID = original;
+  }
 });

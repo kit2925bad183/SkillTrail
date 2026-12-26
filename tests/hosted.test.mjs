@@ -1,3 +1,4 @@
+import { hash } from "../server/campus.mjs";
 import { mockSupabase } from "./mock-supabase.mjs";
 process.env.DATA_ENCRYPTION_KEY = "9".repeat(64);
 import { test } from "node:test";
@@ -26,8 +27,15 @@ test("Hosted KIT setup, role links, cookies and cron survive a fresh function in
   const mock = mockSupabase(email, records);
   const other = mockSupabase("different@example.org", records);
   let mismatched = false;
-  let reads = 0;
+  let reads = 0,
+    checks = 0;
   t.mock.method(globalThis, "fetch", async (url, opts) => {
+    if (new URL(url).hostname === "clist.by") {
+      checks++;
+      return Response.json({
+        objects: [{ name: "codechef.com" }, { name: "leetcode.com" }],
+      });
+    }
     if (new URL(url).pathname.startsWith("/rest/") && opts.method === "GET")
       reads++;
     return mismatched && new URL(url).pathname === "/auth/v1/verify"
@@ -43,7 +51,7 @@ test("Hosted KIT setup, role links, cookies and cron survive a fresh function in
       for await (const chunk of req) content += chunk;
       req.body = JSON.parse(content);
     }
-    req.headers.host = "kit.example.invalid";
+    req.headers.host = new URL(process.env.PUBLIC_ORIGIN).host;
     return handler(req, res);
   });
   server.listen(0, "127.0.0.1");
@@ -158,4 +166,44 @@ test("Hosted KIT setup, role links, cookies and cron survive a fresh function in
     ).text(),
     "ok",
   );
+
+  // Only a fresh, valid job ticket may trigger a check or read its headers.
+  Object.assign(process.env, {
+    VERCEL_ENV: "production",
+    PUBLIC_ORIGIN: "https://skill-trail-theta.vercel.app",
+    CLIST_USERNAME: "example",
+    CLIST_API_KEY: "only_for_offline_test",
+  });
+  const ticket = "a".repeat(64);
+  records.set("tracking-ticket-v1", {
+    value: { digest: hash(ticket), at: Date.now() },
+    revision: 42,
+  });
+  const tick = () =>
+    external(url, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        authorization: "SkillTrail " + ticket,
+      },
+      body: "{}",
+    });
+  const ok = await tick();
+  assert.equal(ok.status, 200);
+  assert.deepEqual(await ok.json(), { skilltrailTick: true });
+  assert.equal(ok.headers.get("x-skilltrail-clist"), "connected");
+  const at = ok.headers.get("x-skilltrail-clist-at");
+  assert.match(at, /^[0-9]{13}$/);
+  const admin = await send({
+    op: "trackingStatus",
+    actor: loaded.data.me.id,
+    portal,
+  });
+  assert.deepEqual(admin.clistCheck, { state: "connected", at: Number(at) });
+  assert.equal(records.get("tracking-health-v1").value.sealed, 1);
+  const replay = await tick();
+  assert.equal(replay.status, 403);
+  assert.equal(replay.headers.has("x-skilltrail-clist"), false);
+  assert.equal(replay.headers.has("x-skilltrail-clist-at"), false);
+  assert.equal(checks, 1);
 });

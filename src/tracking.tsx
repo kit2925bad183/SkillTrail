@@ -1,11 +1,100 @@
 import { useState, useEffect } from "react";
-import { Radio, ChevronDown, Pause, Play, RefreshCw } from "lucide-react";
+import {
+  CircleCheck,
+  CircleAlert,
+  Clock,
+  Radio,
+  ChevronDown,
+  Pause,
+  Play,
+  RefreshCw,
+} from "lucide-react";
 import { useApp, api, isStudent, when, type Obj } from "./core";
 import { PlatformLogo } from "./kit";
 import { publicSources } from "../server/streaks.mjs";
 import { contestSources } from "../server/platforms.mjs";
 import "./tracking.css";
 
+const connectionNotes: Record<string, [string, string]> = {
+  connected: [
+    "Connected",
+    "CLIST returned both CodeChef and LeetCode. Linked profiles can import ranked contest results.",
+  ],
+  missing: [
+    "Setup needed",
+    "Add CLIST_USERNAME and CLIST_API_KEY to Vercel Production, then redeploy.",
+  ],
+  malformed: [
+    "Check settings",
+    "Use the CLIST username and just the key in separate Vercel Production fields, without quotes or prefixes. Redeploy after saving.",
+  ],
+  rejected: [
+    "Credentials rejected",
+    "Check the username and API key against the same CLIST account. Save both in Vercel Production and redeploy.",
+  ],
+  denied: [
+    "Access denied",
+    "CLIST refused access. Check API permissions and the deployment’s network access.",
+  ],
+  limited: [
+    "Rate limited",
+    "CLIST has reached its request limit. SkillTrail will retry automatically.",
+  ],
+  unexpected: [
+    "Unexpected response",
+    "CLIST returned an unexpected response. SkillTrail will retry automatically.",
+  ],
+  incomplete: [
+    "Partial response",
+    "CLIST answered, but one or both platforms were missing from its catalogue.",
+  ],
+  unavailable: [
+    "Temporarily unavailable",
+    "SkillTrail will retry automatically. Earlier contest results are saved.",
+  ],
+  pending: [
+    "Waiting for check",
+    "The background job will check the connection on its next run.",
+  ],
+  stale: [
+    "Check overdue",
+    "Review the background job. The last CLIST check is out of date.",
+  ],
+};
+
+function ClistConnection({ health }: { health?: Obj }) {
+  const check = health?.clistCheck;
+  const state = health?.unavailable
+    ? "unavailable"
+    : !check
+      ? "pending"
+      : Date.now() - check.at > 7 * 3600000
+        ? "stale"
+        : check.state;
+  const [label, note] = connectionNotes[state] || connectionNotes.unavailable;
+  const Icon =
+    state === "connected"
+      ? CircleCheck
+      : state === "pending"
+        ? Clock
+        : CircleAlert;
+  return (
+    <section
+      className="clistCheck"
+      data-state={state}
+      aria-label="CLIST connection"
+    >
+      <Icon size={20} aria-hidden="true" />
+      <div>
+        <strong role="status">CLIST · {label}</strong>
+        <small>{note}</small>
+        {check?.at && (
+          <small>Last CLIST check · {when(check.at, true)} IST</small>
+        )}
+      </div>
+    </section>
+  );
+}
 export function TrackingPanel() {
   const { d, act, busy, syncProfile, checks } = useApp();
   const [health, set] = useState<Obj>();
@@ -86,6 +175,7 @@ export function TrackingPanel() {
           contest become eligible every two minutes. Busy queues can take
           longer. Public results stay separate from KIT attendance.
         </p>
+        {admin && <ClistConnection health={health} />}
         {student &&
           profiles.map((a) => {
             const direct = publicSources.includes(a.name);
@@ -185,12 +275,6 @@ export function TrackingPanel() {
             : "CodeChef and LeetCode are manual until the college connects CLIST."}{" "}
           Other profiles use personal entries.
         </small>
-        {admin && !d.clist && (
-          <small>
-            For ranked contests, add CLIST_USERNAME and CLIST_API_KEY to the
-            production server and redeploy. Keep these credentials private.
-          </small>
-        )}
         {admin && batch && (
           <small>
             Last batch · {when(batch.at, true)} IST · {batch.updated} refreshed{" "}
