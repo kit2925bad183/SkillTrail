@@ -190,7 +190,8 @@ export async function useTicket(db, header, now = Date.now()) {
 }
 
 const deployment = () =>
-  process.env.VERCEL_DEPLOYMENT_ID || process.env.VERCEL_URL || "local";
+  "catalogue-v2/" +
+  (process.env.VERCEL_DEPLOYMENT_ID || process.env.VERCEL_URL || "local");
 function checkSummary(check) {
   if (!check || check.release !== deployment()) return null;
   return { state: check.state, at: check.at };
@@ -198,14 +199,22 @@ function checkSummary(check) {
 async function connectionHealth(previous, now, probe) {
   // Read the shared health record even on idle campuses. A deployment
   // invalidates old results, including a cached success after key rotation.
+  // Local validation costs no CLIST quota. Repeat it every minute so a
+  // corrected setting is visible even without a new deployment ID.
   const cached = checkSummary(previous);
+  const localIssue = cached && /^(missing|invalid)-/.test(cached.state);
   const ttl =
     cached?.state === "connected"
       ? 360
-      : ["rejected", "denied", "missing", "malformed"].includes(cached?.state)
+      : ["rejected", "denied"].includes(cached?.state)
         ? 60
         : 10;
-  if (cached && cached.at <= now && now - cached.at < ttl * minute)
+  if (
+    cached &&
+    !localIssue &&
+    cached.at <= now &&
+    now - cached.at < ttl * minute
+  )
     return previous;
   let state;
   try {

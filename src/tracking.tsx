@@ -20,13 +20,25 @@ const connectionNotes: Record<string, [string, string]> = {
     "Connected",
     "CLIST returned both CodeChef and LeetCode. Linked profiles can import ranked contest results.",
   ],
-  missing: [
-    "Setup needed",
-    "Add CLIST_USERNAME and CLIST_API_KEY to Vercel Production, then redeploy.",
+  "missing-both": [
+    "Both settings missing",
+    "Set CLIST_USERNAME and CLIST_API_KEY for Production in the Vercel project serving this domain. Save and redeploy.",
   ],
-  malformed: [
-    "Check settings",
-    "Use the CLIST username and just the key in separate Vercel Production fields, without quotes or prefixes. Redeploy after saving.",
+  "missing-username": [
+    "Username missing",
+    "Set CLIST_USERNAME to your CLIST login name in Vercel Production. Save and redeploy.",
+  ],
+  "missing-key": [
+    "API key missing",
+    "Set CLIST_API_KEY in Vercel Production. Save and redeploy. Keep the key private.",
+  ],
+  "invalid-username": [
+    "Check username",
+    "Use only your CLIST login name for CLIST_USERNAME. Save in Vercel Production and redeploy.",
+  ],
+  "invalid-key": [
+    "Check API key",
+    "Use only the key for CLIST_API_KEY, without quotes or prefixes. Save in Vercel Production and redeploy.",
   ],
   rejected: [
     "Credentials rejected",

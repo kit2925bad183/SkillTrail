@@ -430,10 +430,22 @@ test("CLIST check authenticates against just the two platform catalogue entries"
       objects: [{ name: "leetcode.com" }, { name: "codechef.com" }],
     });
   };
-  assert.equal(await checkClist(provider, {}), "missing");
+  assert.equal(await checkClist(provider, {}), "missing-both");
+  assert.equal(
+    await checkClist(provider, { ...env, CLIST_USERNAME: "  " }),
+    "missing-username",
+  );
+  assert.equal(
+    await checkClist(provider, { ...env, CLIST_API_KEY: "" }),
+    "missing-key",
+  );
+  assert.equal(
+    await checkClist(provider, { ...env, CLIST_API_KEY: "ApiKey wrong" }),
+    "invalid-key",
+  );
   assert.equal(
     await checkClist(provider, { ...env, CLIST_USERNAME: "invalid user" }),
-    "malformed",
+    "invalid-username",
   );
   assert.equal(called, 0);
   assert.equal(await checkClist(provider, env), "connected");
@@ -494,4 +506,22 @@ test("Only administrators can see the cached result, which resets on deployment 
     if (original === undefined) delete process.env.VERCEL_DEPLOYMENT_ID;
     else process.env.VERCEL_DEPLOYMENT_ID = original;
   }
+});
+
+test("Missing settings are checked again offline even when the deployment has no identifier", async () => {
+  const db = store(campus([]));
+  const env = {};
+  const probe = () =>
+    checkClist(async () => {
+      throw Error("Unexpected external call");
+    }, env);
+  assert.deepEqual(await runClock(db, { now, clist: false, probe }), {
+    state: "missing-both",
+    at: now,
+  });
+  env.CLIST_USERNAME = "campus";
+  assert.deepEqual(
+    await runClock(db, { now: now + minute, clist: false, probe }),
+    { state: "missing-key", at: now + minute },
+  );
 });

@@ -6,9 +6,17 @@ function credentials(env) {
   return [env.CLIST_USERNAME?.trim() || "", env.CLIST_API_KEY?.trim() || ""];
 }
 
-export function clistReady(env = process.env) {
+function settingsIssue(env) {
   const [user, key] = credentials(env);
-  return /^[\w.+-]{1,100}$/.test(user) && /^[\w.-]{8,256}$/.test(key);
+  if (!user && !key) return "missing-both";
+  if (!user) return "missing-username";
+  if (!key) return "missing-key";
+  if (!/^[\w.+-]{1,100}$/.test(user)) return "invalid-username";
+  if (!/^[\w.-]{8,256}$/.test(key)) return "invalid-key";
+  return null;
+}
+export function clistReady(env = process.env) {
+  return settingsIssue(env) === null;
 }
 
 // Only ever forward server credentials to CLIST. Use the same request
@@ -39,8 +47,8 @@ async function clistList(path, params, request, signal, env) {
 // Check the catalogue only. No student account, submission or roster is
 // used, and no upstream text, credentials or response headers leave here.
 export async function checkClist(request = fetch, env = process.env) {
-  if (!clistReady(env))
-    return credentials(env).every(Boolean) ? "malformed" : "missing";
+  const issue = settingsIssue(env);
+  if (issue) return issue;
   try {
     const hosts = ["codechef.com", "leetcode.com"];
     const platforms = await clistList(

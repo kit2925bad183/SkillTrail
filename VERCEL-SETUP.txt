@@ -76,8 +76,10 @@ or API key. If the integration is absent, personal imports still work.
 After deployment, open Platform Hub as an administrator and expand Automatic
 updates. CLIST · Connected confirms access to both listings. Each release
 checks the catalogue once on the next scheduled run. Success is cached for
-six hours. Temporary failures retry after ten minutes. Access and settings
-errors retry hourly or on the first scheduled run of a new deployment.
+six hours. Temporary failures retry after ten minutes. Access errors retry
+hourly or on a new deployment. Missing or invalid fields are identified
+by name every minute without contacting CLIST. Check the project assigned
+to your live domain if several Vercel projects share this repository.
 The private scheduler response also includes X-SkillTrail-CLIST and
 X-SkillTrail-CLIST-At (milliseconds since epoch). The normal heartbeat body
 is unchanged. Never share credentials or the scheduler authorization header.
