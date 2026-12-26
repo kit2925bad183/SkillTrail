@@ -36,6 +36,7 @@ export async function contestSnapshot(
   request = fetch,
   at = Date.now(),
   env = process.env,
+  cursor,
 ) {
   if (
     !contestSources.includes(name) ||
@@ -75,12 +76,34 @@ export async function contestSnapshot(
       )
       .find(Boolean);
     if (!positive(account?.id)) throw Error();
-    const rows = await list("statistics", {
-      account_id: String(account.id),
-      order_by: "-date",
-      limit: String(resultLimit),
-      with_problems: "true",
-    });
+    // Always check the first page for recent contests. Continue one
+    // overlapping older page per run, using only our fixed CLIST endpoint.
+    const page = (offset) =>
+      list("statistics", {
+        offset: String(offset),
+        account_id: String(account.id),
+        order_by: "-date",
+        limit: "100",
+        with_problems: "true",
+      });
+    const rows = await page(0);
+    const head = rows[0]?.contest_id;
+    let next;
+    if (rows.length === 100) {
+      const shift = cursor
+        ? rows.findIndex((x) => x.contest_id === cursor.head)
+        : -1;
+      const offset = shift < 0 ? 99 : cursor.offset && cursor.offset + shift;
+      next = { head, offset: 0 };
+      if (offset && offset < resultLimit) {
+        const old = await page(offset);
+        if (old.length === 100) {
+          if (old[0].contest_id === head) throw Error();
+          if (offset + 99 < resultLimit) next.offset = offset + 99;
+        }
+        rows.push(...old);
+      }
+    }
     const rounds = [];
     for (const row of rows) {
       if (row.account_id !== account.id || row.handle !== account.handle)
@@ -113,7 +136,13 @@ export async function contestSnapshot(
       });
     }
     if (rows.length && !rounds.length) throw Error();
-    return { at, rounds, contestOnly: true };
+    return {
+      at,
+      rounds,
+      contestOnly: true,
+      contestCursor: next,
+      historyPending: !!next?.offset,
+    };
   } catch {
     throw new Validation(
       "CLIST could not find results right now. Check the exact handle or try later. Saved results are unchanged.",

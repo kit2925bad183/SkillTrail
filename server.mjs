@@ -524,6 +524,7 @@ async function handle(req, res, b, refreshed) {
         name: a.name,
         member: m.id,
         version: a.tracking?.version,
+        context: { index: a.historyIndex, linkedAt: a.linkedAt || a.at },
       };
     }
     assert(
@@ -744,7 +745,13 @@ async function runApi(req, res, data) {
     if (target.expired) return target;
     refreshed = {
       ...target,
-      activity: await snapshot(target.name, target.handle),
+      activity: await snapshot(
+        target.name,
+        target.handle,
+        fetch,
+        Date.now(),
+        target.context,
+      ),
     };
   }
   // Retry only actions with no external side effects after a failed revision check.

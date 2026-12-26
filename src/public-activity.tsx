@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Activity, CheckCheck, Send, Target, Trophy } from "lucide-react";
 import { when, ago, type Obj } from "./core";
 import { PlatformLogo } from "./kit";
-import { activityTotals } from "./activity";
+import { activityTotals, historyYears } from "./activity";
 import { kitDay } from "../server/streaks.mjs";
 import "./activity.css";
 
@@ -13,7 +13,10 @@ export function PublicActivity({
   profiles: Obj[];
   group?: boolean;
 }) {
-  const [period, change] = useState(0);
+  const [selection, change] = useState(0);
+  const years = historyYears(profiles);
+  const period =
+    selection >= 1970 && !years.includes(selection) ? 0 : selection;
   const now = Date.now(),
     today = kitDay(now),
     stats = activityTotals(profiles, period, today);
@@ -21,25 +24,35 @@ export function PublicActivity({
     (a) => a.name === "Codeforces" || a.name === "AtCoder",
   );
   if (!feeds.length && !stats.histories) return null;
-  const recent: Obj[] = group
-    ? []
-    : feeds
-        .filter((a) => !period || (a.sync && kitDay(a.sync.at) === today))
-        .flatMap((a) =>
-          (a.sync?.recent || []).map((r: Obj) => ({
-            ...r,
-            name: a.name,
-            submissions: period
-              ? (r.attempts?.[[1, 7, 30].indexOf(period)] ?? r.submissions)
-              : r.submissions,
-            solved: period
-              ? !!r.lastSolve && kitDay(r.lastSolve) > today - period
-              : r.solved,
-          })),
-        )
-        .filter((r) => !period || kitDay(r.at) > today - period)
-        .sort((a, b) => b.at - a.at)
-        .slice(0, 8);
+  const importing = profiles.filter(
+    (a) => a.sync?.historyPending || a.contestPending,
+  ).length;
+  const capped = profiles.some(
+    (a) =>
+      a.sync?.historyCapped ||
+      a.publicCount >= 2000 ||
+      a.rounds?.length >= 2000,
+  );
+  const recent: Obj[] =
+    group || period < 0 || period >= 1970
+      ? []
+      : feeds
+          .filter((a) => !period || (a.sync && kitDay(a.sync.at) === today))
+          .flatMap((a) =>
+            (a.sync?.recent || []).map((r: Obj) => ({
+              ...r,
+              name: a.name,
+              submissions: period
+                ? (r.attempts?.[[1, 7, 30].indexOf(period)] ?? r.submissions)
+                : r.submissions,
+              solved: period
+                ? !!r.lastSolve && kitDay(r.lastSolve) > today - period
+                : r.solved,
+            })),
+          )
+          .filter((r) => !period || kitDay(r.at) > today - period)
+          .sort((a, b) => b.at - a.at)
+          .slice(0, 8);
   const metrics = [
     { icon: Target, label: "Problems attempted", value: stats.attempted },
     { icon: CheckCheck, label: "Problems solved", value: stats.solved },
@@ -74,11 +87,31 @@ export function PublicActivity({
           onChange={(e) => change(Number(e.target.value))}
         >
           <option value={0}>Available history</option>
+          <option value={-1}>Before linking</option>
+          <option value={-2}>Since linking</option>
           <option value={1}>Today</option>
           <option value={7}>Last 7 days</option>
           <option value={30}>Last 30 days</option>
+          {!!years.length && (
+            <optgroup label="By year (IST)">
+              {years.map((y) => (
+                <option key={y} value={y}>
+                  {y}
+                </option>
+              ))}
+            </optgroup>
+          )}
         </select>
       </div>
+      {period <= 0 && (
+        <small className="scopeHint">
+          {period === -1
+            ? "Activity before each profile was linked to SkillTrail."
+            : period === -2
+              ? "Activity from the time each profile was linked."
+              : "Includes public results from before each profile was linked."}
+        </small>
+      )}
       <div className="activityTiles">
         {metrics.map(({ icon: Icon, label, value }) => (
           <div key={label}>
@@ -101,7 +134,18 @@ export function PublicActivity({
         {group
           ? "Contest entries count one public result per student per contest."
           : "Contest counts use public results only."}{" "}
-        {stats.limited ? "Provider limits may leave gaps. " : ""}
+        {!!importing && (
+          <strong>
+            Earlier results are incomplete for {importing}{" "}
+            {importing === 1 ? "profile" : "profiles"}. Totals may
+            increase.{" "}
+          </strong>
+        )}
+        {capped
+          ? "Import limit reached. Some records may be missing. "
+          : stats.limited && !importing
+            ? "Provider limits may leave gaps. "
+            : ""}
         {stats.unavailable
           ? stats.unavailable +
             (stats.unavailable === 1
@@ -111,10 +155,53 @@ export function PublicActivity({
         {interrupted
           ? "Includes saved data from paused or delayed profiles. "
           : ""}
-        {period
-          ? "Dates follow IST."
-          : "Up to 1,000 recent Codeforces submissions, 30 days of AtCoder activity and 100 contests per profile."}
+        Dates follow IST.
       </small>
+      {!group && period <= 0 && !!feeds.length && (
+        <div className="historyCoverage">
+          {feeds.map((a) => {
+            const linked = a.linkedAt || a.at;
+            const sync = a.sync;
+            return (
+              <div key={a.name}>
+                <PlatformLogo name={a.name} />
+                <div>
+                  <strong>{a.name}</strong>
+                  <small>
+                    {linked
+                      ? "Linked " + when(linked, true) + " IST"
+                      : "Link date unavailable"}
+                  </small>
+                  <small>
+                    {sync?.historyStart
+                      ? "Earliest submission · " +
+                        when(sync.historyStart, true) +
+                        " IST"
+                      : sync?.scanned
+                        ? "No submissions found"
+                        : "Awaiting submission history"}
+                  </small>
+                </div>
+                <span data-pending={!!sync?.historyPending}>
+                  {a.paused
+                    ? "Paused"
+                    : a.retrying || a.tracking?.failures
+                      ? "Retrying"
+                      : sync?.pageFailed || a.practiceFailed || a.historyFailed
+                        ? "Partial"
+                        : sync?.historyCapped
+                          ? "Partial"
+                          : sync?.historyPending
+                            ? "Importing"
+                            : sync?.scanned
+                              ? "Checked"
+                              : "Pending"}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      )}
       {!group && !!stats.last && (
         <small className="publicTime">
           Latest submission · {when(stats.last, true)} IST

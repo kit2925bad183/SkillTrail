@@ -1,5 +1,5 @@
 // Only keep fields needed for the personal record. Never persist raw feeds.
-export const resultLimit = 100;
+export const resultLimit = 2000;
 const int = Number.isSafeInteger;
 const validDate = (time, now) => int(time) && time > 0 && time <= now;
 const title = (value) =>
@@ -48,21 +48,10 @@ export function ratedRounds(name, handle, response, now) {
 
 // Only real contest participation belongs here. Practice, upsolves and
 // virtual submissions still count in the separate practice statistics.
-export function codeforcesRounds(rows, handle, now) {
+export function codeforcesRounds(items, now) {
   const groups = new Map();
-  for (const row of rows) {
-    const id = row.contestId,
-      time = row.creationTimeSeconds * 1000;
-    if (
-      !int(id) ||
-      id <= 0 ||
-      !validDate(time, now) ||
-      row.author?.participantType !== "CONTESTANT" ||
-      !row.author.members?.some(
-        (m) => m.handle?.toLowerCase() === handle.toLowerCase(),
-      )
-    )
-      continue;
+  for (const { contest: id, at: time, key, ok, official } of items) {
+    if (!official || !int(id) || id <= 0 || !validDate(time, now)) continue;
     if (!groups.has(id))
       groups.set(id, {
         at: time,
@@ -73,9 +62,8 @@ export function codeforcesRounds(rows, handle, now) {
     const g = groups.get(id);
     g.at = Math.min(g.at, time);
     g.submissions++;
-    if (row.problem?.index) g.attempted.add(row.problem.index);
-    if (row.verdict === "OK" && row.problem?.index)
-      g.problems.add(row.problem.index);
+    g.attempted.add(key);
+    if (ok) g.problems.add(key);
   }
   return [...groups].map(([id, g]) => ({
     id: String(id),
@@ -181,10 +169,7 @@ export function manualResults(profile, body, now, check, makeId) {
       );
     } else next.push(row);
   }
-  check(
-    next.length <= resultLimit,
-    "Keep up to 100 personal results per profile.",
-  );
+  check(next.length <= 100, "Keep up to 100 personal results per profile.");
   profile.entries = next.sort((a, b) => b.at - a.at);
   return next.length - current.length;
 }

@@ -14,7 +14,9 @@ export function ResultEntry({
   close: (saved?: string) => void;
 }) {
   const { act, busy } = useApp();
-  const [upload, setUpload] = useState(false),
+  const [mode, setMode] = useState("single"),
+    upload = mode === "csv",
+    prior = mode === "prior",
     [rows, setRows] = useState<Obj[]>([]),
     [message, warn] = useState(""),
     [site, choose] = useState(selected || profiles[0].name);
@@ -53,14 +55,16 @@ export function ResultEntry({
       warn(e.message);
     }
   }
-  async function save(values: Obj) {
+  async function save(values: Obj, remove = false) {
     if (!profile || handles.get(profile.id) !== profile.detail)
       throw Error("The profile changed. Reopen this form.");
     const r = await act("recordResults", {
       id: profile.id,
       name: profile.name,
       handle: profile.detail,
-      rows: upload ? rows : [values],
+      ...(prior
+        ? { priorTotals: remove ? null : values }
+        : { rows: upload ? rows : [values] }),
     });
     if (r.error) throw Error(r.error);
     close(site);
@@ -69,12 +73,19 @@ export function ResultEntry({
     <Modal title="Add past results" close={() => close()}>
       <div className="stack">
         <p>
-          Record contests you attended outside KIT. Teachers can see these as
-          self-reported results. They earn no points.
+          Add past contests or record earlier totals for a linked profile.
+          Teachers can see these self-reported results. They earn no KIT points.
         </p>
         <label>
           Linked profile
-          <select value={site} onChange={(e) => choose(e.target.value)}>
+          <select
+            value={site}
+            onChange={(e) => {
+              choose(e.target.value);
+              setRows([]);
+              warn("");
+            }}
+          >
             {profiles.map((a) => (
               <option key={a.id} value={a.name}>
                 {a.name} · @{a.detail}
@@ -83,21 +94,90 @@ export function ResultEntry({
           </select>
         </label>
         <div className="hubTabs">
-          <button aria-pressed={!upload} onClick={() => setUpload(false)}>
+          <button
+            aria-pressed={mode === "single"}
+            onClick={() => setMode("single")}
+          >
             One result
           </button>
-          <button aria-pressed={upload} onClick={() => setUpload(true)}>
+          <button aria-pressed={upload} onClick={() => setMode("csv")}>
             <FileUp size={16} />
             Import CSV
           </button>
+          <button aria-pressed={prior} onClick={() => setMode("prior")}>
+            Earlier totals
+          </button>
         </div>
         <Form
-          key={String(upload)}
-          submit={upload ? "Import results" : "Save result"}
+          key={mode + site}
+          submit={
+            prior
+              ? "Save earlier totals"
+              : upload
+                ? "Import results"
+                : "Save result"
+          }
           blocked={busy || (upload && !rows.length)}
           onSave={save}
         >
-          {upload ? (
+          {prior ? (
+            <>
+              <small>
+                Enter the totals shown on {site} before you linked this profile.
+                Leave unknown values blank. These stay separate from public
+                results to avoid counting the same activity twice.
+              </small>
+              <Field
+                label="As of date (IST)"
+                type="date"
+                name="date"
+                min="1970-01-02"
+                max={local(
+                  profile?.linkedAt || profile?.at || Date.now(),
+                ).slice(0, 10)}
+                value={
+                  profile?.priorTotals?.date ||
+                  local(profile?.linkedAt || profile?.at || Date.now()).slice(
+                    0,
+                    10,
+                  )
+                }
+              />
+              <div className="resultNumbers">
+                {Object.entries({
+                  attempted: "Attempted",
+                  solved: "Solved",
+                  submissions: "Submissions",
+                  contests: "Contests attended",
+                }).map(([key, label]) => (
+                  <Field
+                    key={key}
+                    label={label}
+                    name={key}
+                    type="number"
+                    value={profile?.priorTotals?.[key]}
+                    min={0}
+                    max={9999999}
+                    optional
+                  />
+                ))}
+              </div>
+              {profile?.priorTotals && (
+                <button
+                  type="button"
+                  className="text"
+                  disabled={busy}
+                  onClick={() => {
+                    if (window.confirm("Remove these self-reported totals?"))
+                      void save({}, true).catch((e) => warn(e.message));
+                  }}
+                >
+                  Remove earlier totals
+                </button>
+              )}
+              {message && <p role="alert">{message}</p>}
+            </>
+          ) : upload ? (
             <>
               <button
                 type="button"

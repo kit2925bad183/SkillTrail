@@ -199,7 +199,7 @@ test("GitHub draws a public push calendar across pages, ignoring other activity,
   assert.equal(requests, 3);
   assert(!JSON.stringify(result).includes("Pupil"));
 });
-test("AtCoder uses the correct handle, bounded dates and AC results, preserving the prior record on failure", async () => {
+test("AtCoder includes older AC results for the correct handle, preserving the prior record on failure", async () => {
   const item = { name: "AtCoder", kind: "Account", detail: "sample" };
   const row = (d, result = "AC") => ({
     epoch_second: sec(d),
@@ -214,15 +214,12 @@ test("AtCoder uses the correct handle, bounded dates and AC results, preserving 
       const u = new URL(url);
       assert.equal(u.origin, "https://kenkoooo.com");
       assert.equal(u.searchParams.get("user"), "sample");
-      assert.equal(
-        kitDay(Number(u.searchParams.get("from_second")) * 1000),
-        today - 29,
-      );
+      assert.equal(Number(u.searchParams.get("from_second")), 1);
       return Response.json([row(0), row(0), row(1, "WA"), row(2), row(31)]);
     },
     now,
   );
-  assert.deepEqual(activity.days, [today - 2, today]);
+  assert.deepEqual(activity.days, [today - 31, today - 2, today]);
   saveActivity(item, activity);
   const before = structuredClone(item);
   await assert.rejects(

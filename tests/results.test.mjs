@@ -140,7 +140,7 @@ test("When either feed fails, a partial refresh keeps earlier ranks, dates, and 
     snapshot("Codeforces", username, cfFeed(null, null), now),
     /unchanged/,
   );
-  const data = Array.from({ length: 130 }, (_, i) => ({
+  const data = Array.from({ length: resultLimit + 30 }, (_, i) => ({
     id: String(i),
     at: now - i,
   }));

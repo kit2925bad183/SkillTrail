@@ -70,16 +70,24 @@ export function recordRefresh(a, data, events = [], member) {
   if (data.contestOnly) {
     a.rounds = mergeRounds(a.rounds, data.rounds);
     a.historyAt = data.at;
+    a.contestCursor = data.contestCursor;
     a.historyFailed = false;
   } else saveActivity(a, data);
-  const partial = !!(data.historyFailed || data.practiceFailed);
+  const partial = !!(
+    data.historyFailed ||
+    data.practiceFailed ||
+    data.pageFailed
+  );
   const fast = !partial && fastWindow(a, data.at, events, member);
   a.tracking = {
     version: id(),
     fast,
     attempted: data.at,
     partial,
-    next: data.at + (partial ? 10 : fast ? 2 : interval[a.name]) * minute,
+    next:
+      data.at +
+      (partial ? 10 : data.historyPending ? 1 : fast ? 2 : interval[a.name]) *
+        minute,
   };
 }
 export function plan(d, now, health = {}, clist = false) {
@@ -120,6 +128,8 @@ export function plan(d, now, health = {}, clist = false) {
       handle: a.detail,
       name: a.name,
       stamp: stamp(a),
+      context: { index: a.historyIndex, linkedAt: a.linkedAt || a.at },
+      contestCursor: a.contestCursor,
       fast,
       due,
     });
@@ -259,7 +269,14 @@ export async function runClock(
       try {
         results.push({
           task,
-          data: await read(task.name, task.handle, fetch, now),
+          data: await read(
+            task.name,
+            task.handle,
+            fetch,
+            now,
+            contestSources.includes(task.name) ? undefined : task.context,
+            task.contestCursor,
+          ),
         });
       } catch {
         results.push({ task });

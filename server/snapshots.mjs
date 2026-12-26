@@ -1,14 +1,11 @@
-import {
-  activityMetrics,
-  publicSubmissions,
-  enrichAtCoder,
-} from "./activity.mjs";
+import { activityMetrics, problemCounts, enrichAtCoder } from "./activity.mjs";
+import { historyPages } from "./history-pages.mjs";
 import { ratedRounds, codeforcesRounds } from "./results.mjs";
 import { Validation } from "./campus.mjs";
 import {
   dayMs,
-  istOffset,
   kitDay,
+  kitYear,
   normalDays,
   publicSources,
 } from "./streaks.mjs";
@@ -32,7 +29,13 @@ function breakdown(labels) {
   }
   return [...counts].sort((a, b) => b[1] - a[1]).slice(0, 10);
 }
-export async function snapshot(name, handle, request = fetch, at = Date.now()) {
+export async function snapshot(
+  name,
+  handle,
+  request = fetch,
+  at = Date.now(),
+  context = {},
+) {
   if (
     !/^[\w.-]{1,64}$/.test(handle) ||
     /^\.{1,2}$/.test(handle) ||
@@ -109,76 +112,80 @@ export async function snapshot(name, handle, request = fetch, at = Date.now()) {
         days: dates(pushes),
       };
     }
-    if (name === "AtCoder") {
-      const start = ((today - 29) * dayMs - istOffset) / 1000;
-      const feed = (from) =>
-        get(
-          "https://kenkoooo.com/atcoder/atcoder-api/v3/user/submissions?" +
-            new URLSearchParams({ user: handle, from_second: String(from) }),
+    const cf = name === "Codeforces";
+    const pause = async (ms) => {
+      if (request === fetch)
+        await new Promise((resolve) => setTimeout(resolve, ms));
+    };
+    const { items, ...coverage } = await historyPages({
+      cf,
+      handle,
+      at,
+      index: context.index,
+      pause: async (ms) => {
+        if (cf) await ratingSlot;
+        await pause(ms);
+      },
+      page: async (from) => {
+        if (!cf)
+          return get(
+            "https://kenkoooo.com/atcoder/atcoder-api/v3/user/submissions?" +
+              new URLSearchParams({ user: handle, from_second: String(from) }),
+          );
+        const r = await get(
+          "https://codeforces.com/api/user.status?" +
+            new URLSearchParams({ handle, from: String(from), count: "1000" }),
         );
-      const rows = await feed(start);
-      if (!Array.isArray(rows) || rows.some((x) => x.user_id !== handle))
-        throw Error();
-      const limited = rows.length >= 500;
-      // The feed starts at the oldest requested time. If it fills, also
-      // sample today so active students don't get stuck on an older page.
-      if (limited && rows.every((x) => Number.isSafeInteger(x.id))) {
-        const midnight = (today * dayMs - istOffset) / 1000;
-        const newest = Math.max(...rows.map((r) => r.epoch_second));
-        if (request === fetch)
-          await new Promise((done) => setTimeout(done, 1150));
-        const recent = await feed(Math.max(newest, midnight));
-        if (
-          !Array.isArray(recent) ||
-          recent.some(
-            (x) => x.user_id !== handle || !Number.isSafeInteger(x.id),
-          )
-        )
-          throw Error();
-        rows.push(...recent);
-      }
-      const items = publicSubmissions(rows, handle, at, start);
-      return {
-        at,
-        limited,
-        ...activityMetrics(items, at),
-        days: dates(items.filter((i) => i.ok).map((i) => i.at)),
-        items,
-        start,
+        if (r.status !== "OK") throw Error();
+        return r.result;
+      },
+    });
+    const accepted = items.filter((i) => i.ok);
+    const metrics = activityMetrics(items, at);
+    const years = Map.groupBy(items, (i) => kitYear(i.at));
+    for (const [year, part] of years) {
+      metrics.periods[year] = {
+        ...problemCounts(part),
+        lastActivityAt: part[0].at,
       };
     }
-    const { status, result } = await get(
-      "https://codeforces.com/api/user.status?" +
-        new URLSearchParams({ handle, from: "1", count: "1000" }),
-    );
-    if (status !== "OK" || !Array.isArray(result)) throw Error();
-    const items = publicSubmissions(result, handle, at);
-    const accepted = items.filter((i) => i.ok).map((i) => i.row);
+    if (context.linkedAt) {
+      for (const period of [-1, -2]) {
+        const part = items.filter((i) =>
+          period === -1 ? i.at < context.linkedAt : i.at >= context.linkedAt,
+        );
+        metrics.periods[period] = {
+          ...problemCounts(part),
+          lastActivityAt: part[0]?.at,
+        };
+      }
+    }
+    const data = {
+      at,
+      ...coverage,
+      ...metrics,
+      historyStart: items.at(-1)?.at,
+      scanned: true,
+      days: dates(accepted.map((i) => i.at)),
+    };
+    if (!cf) return { ...data, items, start: 1 };
     const unique = new Map(
-      items.filter((i) => i.ok).map((i) => [i.key, i.row.problem]),
+      accepted.filter((i) => i.row.problem).map((i) => [i.key, i.row.problem]),
     );
     return {
-      at,
-      ...activityMetrics(items, at),
-      limited: result.length >= 1000,
-      rounds: codeforcesRounds(
-        items.map((i) => i.row),
-        handle,
-        at,
-      ),
-      languages: breakdown(accepted.map((a) => a.programmingLanguage)),
+      ...data,
+      rounds: codeforcesRounds(items, at),
+      languages: breakdown(accepted.map((i) => i.row.programmingLanguage)),
       topics: breakdown(
         [...unique.values()].flatMap((p) =>
           Array.isArray(p.tags) ? p.tags : [],
         ),
       ),
-      days: dates(accepted.map((x) => x.creationTimeSeconds * 1000)),
     };
   }
   async function contestHistory() {
     if (name === "GitHub") return [];
-    // Codeforces limits requests to one per two seconds. The server
-    // reserves both request slots before starting a refresh.
+    // Space the Codeforces status, rating and older page requests.
     if (name === "Codeforces" && request === fetch)
       await new Promise((done) => setTimeout(done, 2150));
     const endpoint =
@@ -190,9 +197,10 @@ export async function snapshot(name, handle, request = fetch, at = Date.now()) {
           "/history/json";
     return ratedRounds(name, handle, await get(endpoint), at);
   }
+  const { promise: ratingSlot, resolve: releaseSlot } = Promise.withResolvers();
   const [activity, history] = await Promise.allSettled([
     practice(),
-    contestHistory(),
+    contestHistory().finally(() => releaseSlot()),
   ]);
   if (
     activity.status === "rejected" &&

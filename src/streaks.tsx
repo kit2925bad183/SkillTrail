@@ -25,11 +25,11 @@ const label = (day: number) => dateLabel.format(day * dayMs);
 const count = (n: number) => n + (n === 1 ? " day" : " days");
 const sources: Record<string, string> = {
   Codeforces:
-    "Accepted submissions among your latest 1,000 public submissions on Codeforces.",
+    "Accepted Codeforces submissions, including available activity before linking.",
   GitHub:
     "Public pushes reported by GitHub in up to 300 recent events from the past 30 days. Private activity is excluded. Pushes can take time to appear.",
   AtCoder:
-    "Accepted submissions from the past 30 calendar days via AtCoder Problems, a community service. Refresh sends your public handle to that service.",
+    "Accepted submissions from AtCoder Problems, including earlier practice days. Refresh sends your public handle to that service.",
 };
 function activityText(x: Obj) {
   const s = x?.sync;
@@ -45,7 +45,7 @@ function activityText(x: Obj) {
     s.solved +
     " distinct problems solved in " +
     s.window +
-    " recent submissions" +
+    " public submissions" +
     (s.limited ? " · Partial history" : "")
   );
 }

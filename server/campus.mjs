@@ -589,6 +589,10 @@ export function view(d, m) {
                 opens,
                 lastOpened,
                 sync,
+                contestCursor,
+                priorTotals,
+                linkedAt,
+                at,
                 rounds,
                 entries,
                 historyAt,
@@ -599,9 +603,12 @@ export function view(d, m) {
                 retrying: !!tracking?.failures,
                 partial: !!tracking?.partial,
                 publicCount: rounds?.length || 0,
+                contestPending: !!contestCursor?.offset,
+                priorTotals,
+                linkedAt: linkedAt || at,
                 publicPeriods:
                   historyAt || rounds?.length
-                    ? publicPeriods(rounds)
+                    ? publicPeriods(rounds, undefined, linkedAt || at)
                     : undefined,
                 personalCount: entries?.length || 0,
                 historyAt,
@@ -657,10 +664,23 @@ export function view(d, m) {
             studentIds.has(i.member) &&
             ["Project", "Account", "Achievement"].includes(i.kind)),
       )
-      .map(({ practiceDays, rounds, entries, ...item }) =>
-        item.member === m.id
-          ? { ...item, rounds, entries }
-          : { ...item, sync: publicMetrics(item.sync) },
+      .map(
+        ({
+          practiceDays,
+          historyIndex,
+          contestCursor,
+          rounds,
+          entries,
+          ...item
+        }) =>
+          item.member === m.id
+            ? {
+                ...item,
+                contestPending: !!contestCursor?.offset,
+                rounds,
+                entries,
+              }
+            : { ...item, sync: publicMetrics(item.sync) },
       ),
     inbox: d.inbox
       .filter(
@@ -1024,6 +1044,10 @@ export function act(d, m, b) {
               name,
               detail,
               rounds,
+              contestCursor,
+              priorTotals,
+              linkedAt,
+              at,
               entries,
               sync,
               historyAt,
@@ -1040,6 +1064,9 @@ export function act(d, m, b) {
               detail,
               rounds,
               entries,
+              contestPending: !!contestCursor?.offset,
+              priorTotals,
+              linkedAt: linkedAt || at,
               sync: publicMetrics(sync, true),
               historyAt,
               historyFailed,
@@ -1054,6 +1081,50 @@ export function act(d, m, b) {
       const profile = myItems(d, m).find(
         (i) => i.id === b.id && i.kind === "Account",
       );
+      if (b.priorTotals !== undefined) {
+        assert(
+          profile && profile.name === b.name && profile.detail === b.handle,
+          "Reopen the linked profile.",
+        );
+        if (b.priorTotals === null) {
+          delete profile.priorTotals;
+          result.message = "Earlier totals removed";
+          break;
+        }
+        const { date } = b.priorTotals;
+        const stamp = Date.parse(date + "T00:00:00+05:30");
+        assert(
+          typeof date === "string" &&
+            /^\d{4}-\d{2}-\d{2}$/.test(date) &&
+            stamp > 0 &&
+            stamp <= (profile.linkedAt || profile.at || now) &&
+            new Date(stamp + 19800000).toISOString().slice(0, 10) === date,
+          "Choose a valid date on or before the profile link date.",
+        );
+        const prior = { date };
+        for (const key of ["attempted", "solved", "submissions", "contests"]) {
+          const value = b.priorTotals[key];
+          if (value == null || value === "") continue;
+          assert(
+            ["number", "string"].includes(typeof value) &&
+              /^\d{1,7}$/.test(String(value)),
+            "Use whole numbers from 0 to 9,999,999.",
+          );
+          prior[key] = Number(value);
+        }
+        assert(Object.keys(prior).length > 1, "Enter at least one total.");
+        assert(
+          !(
+            prior.solved > prior.attempted ||
+            prior.attempted > prior.submissions ||
+            prior.solved > prior.submissions
+          ),
+          "Check the totals. Solves cannot exceed attempts, and attempts cannot exceed submissions.",
+        );
+        profile.priorTotals = prior;
+        result.message = "Earlier totals saved as self-reported";
+        break;
+      }
       const count = manualResults(profile, b, now, assert, id);
       result.message = b.remove
         ? "Personal result removed"
@@ -1115,6 +1186,10 @@ export function act(d, m, b) {
       }
       if (!obj) d.items.push((obj = { id: id(), kind, member: m.id, at: now }));
       if (kind === "Account" && (obj.detail !== detail || obj.name !== name)) {
+        obj.linkedAt = now;
+        delete obj.historyIndex;
+        delete obj.priorTotals;
+        delete obj.contestCursor;
         delete obj.rounds;
         delete obj.entries;
         delete obj.historyAt;

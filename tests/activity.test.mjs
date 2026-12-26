@@ -170,7 +170,7 @@ test("AtCoder practice stays separate from official contest attempts inside the 
   assert.equal(data.items, undefined);
   assert.equal(data.recent.length, 3);
 });
-test("A full AtCoder page fetches a recent tail, deduplicates overlapping IDs and labels gaps", async () => {
+test("A full AtCoder page fetches a recent tail, deduplicates overlapping IDs and confirms continuous coverage", async () => {
   const rows = Array.from({ length: 500 }, (_, id) => ({
     id,
     user_id: "kit_01",
@@ -202,7 +202,7 @@ test("A full AtCoder page fetches a recent tail, deduplicates overlapping IDs an
     at,
   );
   assert.equal(data.window, 501);
-  assert.equal(data.limited, true);
+  assert.equal(data.limited, false);
   assert.equal(data.attempted, 2);
   assert.equal(data.solved, 1);
 });

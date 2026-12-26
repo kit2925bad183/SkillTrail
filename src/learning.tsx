@@ -395,7 +395,7 @@ function Tracking() {
         "Opens",
         "Last opened (UTC)",
         "Distinct problems attempted",
-        "Problems solved in recent submissions",
+        "Distinct problems solved",
         "Submissions including retries",
         "Last public activity (UTC)",
         "Last public check (UTC)",
@@ -405,6 +405,19 @@ function Tracking() {
         "Public pushes",
         "Public repositories",
         "Lessons completed",
+        "Profile linked (UTC)",
+        "Attempts before linking",
+        "Solved before linking",
+        "Contests before linking",
+        "Attempts since linking",
+        "Solved since linking",
+        "Contests since linking",
+        "Earlier submissions",
+        "Self-reported as of",
+        "Self-reported prior attempts",
+        "Self-reported prior solves",
+        "Self-reported prior submissions",
+        "Self-reported prior contests",
       ],
       ...rows.flatMap((x) =>
         (accounts(x).length ? accounts(x) : [{} as Obj]).map((a) => [
@@ -440,6 +453,25 @@ function Tracking() {
           a.sync?.pushes,
           a.sync?.repositories,
           x.lessons,
+          a.linkedAt ? new Date(a.linkedAt).toISOString() : "",
+          a.sync?.periods?.[-1]?.attempted,
+          a.sync?.periods?.[-1]?.solved,
+          a.publicPeriods?.[-1],
+          a.sync?.periods?.[-2]?.attempted,
+          a.sync?.periods?.[-2]?.solved,
+          a.publicPeriods?.[-2],
+          a.sync?.historyCapped
+            ? "Partial"
+            : a.sync?.historyPending
+              ? "Importing"
+              : a.sync?.scanned
+                ? "Checked"
+                : "",
+          a.priorTotals?.date,
+          a.priorTotals?.attempted,
+          a.priorTotals?.solved,
+          a.priorTotals?.submissions,
+          a.priorTotals?.contests,
         ]),
       ),
     ]);
@@ -584,7 +616,7 @@ function Tracking() {
                             : a.sync.solved +
                               " solved in " +
                               a.sync.window +
-                              " recent submissions") +
+                              " public submissions") +
                           " · Updated " +
                           ago(a.sync.at)}
                       {a.sync?.lastActivityAt &&

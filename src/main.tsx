@@ -782,7 +782,7 @@ export function Dialog({ kind, x }: { kind: string; x: Obj }) {
                   : "Save a public username to access your profile."}{" "}
               Use only your own account.{" "}
               {isStudent(d.me) && ["Codeforces", "AtCoder"].includes(platform)
-                ? "Staff assigned to your class can see recent public problems, outcomes and counts. You can pause updates in Platform Hub."
+                ? "SkillTrail imports earlier public activity too. Staff assigned to your class can see recent problems, outcomes and totals. You can pause updates in Platform Hub."
                 : ""}
             </p>
             <Field

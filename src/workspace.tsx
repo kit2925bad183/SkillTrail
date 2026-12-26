@@ -1024,7 +1024,7 @@ export function Info() {
                       ? i.sync.solved +
                         " distinct solved in " +
                         i.sync.window +
-                        " recent submissions · " +
+                        " public submissions · " +
                         ago(i.sync.at)
                       : "Self-reported username"}
                 </small>
@@ -1055,9 +1055,8 @@ export function Info() {
           );
         })}
       <small>
-        Codeforces supports a manual refresh of up to 1,000 recent public
-        submissions. GitHub shows public repositories. AtCoder uses the AtCoder
-        Problems feed. Opens count link clicks only. Other sites provide links.
+        Codeforces and AtCoder import public submissions from before and after
+        linking. GitHub shows public repositories. Opens count link clicks only.
       </small>
     </Card>
   );

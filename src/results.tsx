@@ -26,7 +26,7 @@ import {
   api,
 } from "./core";
 import { destination, contestSources } from "../server/platforms.mjs";
-import { publicSources } from "../server/streaks.mjs";
+import { publicSources, kitYear } from "../server/streaks.mjs";
 import { PlatformLogo } from "./kit";
 import {
   allResults,
@@ -152,6 +152,10 @@ function ResultRow({
         <small>
           {row.platform} · {row.dateKind && row.dateKind + " "}
           {dateFormat.format(row.at)}
+          {account &&
+            row.source !== "KIT" &&
+            row.at < (account.linkedAt || account.at) &&
+            " · Before linking"}
         </small>
         {row.attempted != null && (
           <small>
@@ -281,11 +285,22 @@ export function Results({
   useEffect(() => {
     if (!staff && linked) choose(linked.name);
   }, [id, linked?.name, staff]);
+  const linkDates = new Map<string, number>(
+    accounts.map((a) => [a.name, a.linkedAt || a.at]),
+  );
+  const years = Array.from(
+    new Set(selectedRows.map((r) => kitYear(r.at))),
+  ).sort((a, b) => b - a);
   const shown = selectedRows.filter(
     (r) =>
       (!filter ||
         r.source === filter ||
+        String(kitYear(r.at)) === filter ||
         r.status === filter ||
+        (r.source !== "KIT" &&
+          linkDates.has(r.platform) &&
+          ((filter === "Before" && r.at < linkDates.get(r.platform)!) ||
+            (filter === "Since" && r.at >= linkDates.get(r.platform)!))) ||
         (filter === "Review" &&
           r.source === "KIT" &&
           !["Attended", "Not attended"].includes(r.status))) &&
@@ -343,6 +358,7 @@ export function Results({
         "Rank",
         "Rating",
         "Rating change",
+        "Profile period",
       ],
       ...shown.map((r) => [
         r.platform,
@@ -358,6 +374,11 @@ export function Results({
         r.rank,
         r.rating,
         r.delta,
+        r.source === "KIT" || !linkDates.get(r.platform)
+          ? ""
+          : r.at < linkDates.get(r.platform)!
+            ? "Before linking"
+            : "Since linking",
       ]),
     ]);
   }
@@ -407,6 +428,37 @@ export function Results({
         ))}
       </div>
       <PublicActivity profiles={accounts} />
+      {accounts.some((a) => a.priorTotals) && (
+        <section className="publicActivity" aria-label="Earlier totals">
+          <strong>Earlier totals · Self-reported</strong>
+          <small>Shown separately from imported contests and KIT points.</small>
+          <div className="historyCoverage">
+            {accounts
+              .filter((a) => a.priorTotals)
+              .map((a) => {
+                const p = a.priorTotals;
+                return (
+                  <div key={a.name}>
+                    <PlatformLogo name={a.name} />
+                    <div>
+                      <strong>
+                        {a.name} · {p.date}
+                      </strong>
+                      <small>
+                        {p.attempted ?? "—"} attempted · {p.solved ?? "—"}{" "}
+                        solved
+                      </small>
+                      <small>
+                        {p.submissions ?? "—"} submissions · {p.contests ?? "—"}{" "}
+                        contests
+                      </small>
+                    </div>
+                  </div>
+                );
+              })}
+          </div>
+        </section>
+      )}
       {!!profiles.length && (
         <div className="profileStrip" aria-label="Connected platforms">
           {!!site && (
@@ -474,9 +526,9 @@ export function Results({
             )}
             <small>
               {selected.name === "Codeforces"
-                ? "Rated rounds and official contest submissions. Solves use the latest 1,000 submissions."
+                ? "Includes earlier rated rounds and official contest submissions. Practice counts toward problem totals only."
                 : selected.name === "AtCoder"
-                  ? "Public standings and up to 30 days of AtCoder Problems data. Round counts use submissions inside the contest window."
+                  ? "Includes earlier standings and AtCoder Problems history. Round counts use submissions inside the contest window."
                   : selected.name === "GitHub"
                     ? "Public pushes over the past 30 days. Pushes do not imply attendance."
                     : contestSources.includes(selected.name) &&
@@ -484,7 +536,7 @@ export function Results({
                       ? "Public ranked contests from CLIST. Practice stays self-reported."
                       : staff
                         ? "KIT attendance and student-reported results."
-                        : "KIT attendance and personal entries. Use Add results for contests outside KIT."}
+                        : "Use Add results → Earlier totals for past problems and contests, or Import CSV for individual results."}
               {selected.historyAt
                 ? " History checked " + when(selected.historyAt, true) + " IST."
                 : ""}
@@ -551,12 +603,23 @@ export function Results({
             }}
           >
             <option value="">All records</option>
+            <option value="Before">Before linking</option>
+            <option value="Since">Since linking</option>
             <option value="KIT">KIT events</option>
             <option value="Attended">KIT attended</option>
             <option value="Not attended">KIT absent</option>
             <option value="Review">KIT unresolved</option>
             <option value="Public">Public results</option>
             <option value="Personal">Self-reported</option>
+            {!!years.length && (
+              <optgroup label="By year (IST)">
+                {years.map((y) => (
+                  <option key={y} value={y}>
+                    {y}
+                  </option>
+                ))}
+              </optgroup>
+            )}
           </select>
           <button
             className="linebtn"
@@ -655,6 +718,7 @@ export function StudentResults({
       x.historyAt,
       x.publicCount,
       x.personalCount,
+      x.priorTotals,
       x.paused,
       x.retrying,
       x.partial,

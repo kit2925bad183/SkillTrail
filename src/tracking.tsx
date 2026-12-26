@@ -101,13 +101,15 @@ export function TrackingPanel() {
                   ? "Provider unavailable · saved results kept"
                   : a.tracking?.partial
                     ? "Partial update"
-                    : !running
-                      ? "Waiting for scheduler"
-                      : !next || next <= Date.now()
-                        ? "Queued"
-                        : direct
-                          ? "Automatic"
-                          : "CLIST contests";
+                    : a.sync?.historyPending
+                      ? "Importing earlier submissions"
+                      : !running
+                        ? "Waiting for scheduler"
+                        : !next || next <= Date.now()
+                          ? "Queued"
+                          : direct
+                            ? "Automatic"
+                            : "CLIST contests";
             return (
               <div key={a.id} className="autoRow">
                 <PlatformLogo name={a.name} />
@@ -176,8 +178,8 @@ export function TrackingPanel() {
           })}
         {error && <p role="alert">{error}</p>}
         <small>
-          Codeforces and AtCoder check for contests and practice. GitHub tracks
-          public pushes.{" "}
+          Codeforces and AtCoder import past contests and practice, then check
+          for updates. GitHub tracks public pushes.{" "}
           {d.clist
             ? "CLIST checks CodeChef and LeetCode contest standings only."
             : "CodeChef and LeetCode are manual until the college connects CLIST."}{" "}

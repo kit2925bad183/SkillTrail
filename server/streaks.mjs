@@ -7,6 +7,7 @@ export const dayMs = 86400000;
 export const istOffset = 19800000;
 export const kitDay = (time = Date.now()) =>
   Math.floor((time + istOffset) / dayMs);
+export const kitYear = (time) => new Date(time + istOffset).getUTCFullYear();
 export const historyDays = 14;
 
 export function normalDays(days, today = kitDay()) {
@@ -111,7 +112,8 @@ export function setCheckIn(item, body, at) {
 // Public APIs return a limited rolling history. Retain dates already observed
 // without saving submission content, event bodies, source code, or repositories.
 export function saveActivity(item, snapshot) {
-  const { days, rounds, historyFailed, practiceFailed, ...metrics } = snapshot;
+  const { days, rounds, historyFailed, practiceFailed, index, ...metrics } =
+    snapshot;
   if (rounds) {
     item.rounds = mergeRounds(item.rounds, rounds);
     if (!historyFailed) item.historyAt = metrics.at;
@@ -119,6 +121,8 @@ export function saveActivity(item, snapshot) {
     item.practiceFailed = !!practiceFailed;
   }
   if (practiceFailed) return;
+  if (index) item.historyIndex = index;
+  else if (metrics.scanned) delete item.historyIndex;
   const today = kitDay(metrics.at);
   item.practiceDays = normalDays(
     [...(item.practiceDays || []), ...days],
@@ -129,9 +133,15 @@ export function saveActivity(item, snapshot) {
 
 // Only counts go to the class list. Authorized detail views request the
 // selected learner's rounds separately.
-export function publicPeriods(rounds = [], today = kitDay()) {
+export function publicPeriods(rounds = [], today = kitDay(), linkedAt) {
   const totals = { day: today, 1: 0, 7: 0, 30: 0 };
+  if (linkedAt) {
+    totals[-1] = rounds.filter((r) => r.at < linkedAt).length;
+    totals[-2] = rounds.length - totals[-1];
+  }
   for (const row of rounds) {
+    const year = kitYear(row.at);
+    totals[year] = (totals[year] || 0) + 1;
     const age = today - kitDay(row.at);
     if (age >= 0) for (const days of [1, 7, 30]) if (age < days) totals[days]++;
   }
