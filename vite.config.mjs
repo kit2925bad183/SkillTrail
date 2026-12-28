@@ -13,7 +13,7 @@ function buildShell() {
       (m) => m[1],
     ),
     "/brand/mark-128.png",
-    "/brand/skilltrail-lockup.png",
+    "/brand/campus-flight.webp",
     "/brand/kit.webp",
     "/brand/fonts/DMSans_400Regular.ttf",
     "/brand/fonts/DMSans_700Bold.ttf",
@@ -35,7 +35,16 @@ function buildShell() {
 
 export default defineConfig({
   server: { proxy: { "/api": "http://127.0.0.1:4178" } },
-  build: { target: "es2022" },
+  build: {
+    target: "es2022",
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          framework: ["react", "react-dom/client", "react/jsx-runtime"],
+        },
+      },
+    },
+  },
   plugins: [
     {
       name: "skilltrail-public-shell",

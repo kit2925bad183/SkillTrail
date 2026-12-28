@@ -1,7 +1,8 @@
 import { siteName } from "./history";
 import { Streaks } from "./streaks";
 import { EmailSetup } from "./emailSetup";
-import { RoleAction } from "./learning";
+import { StudyPlan } from "./learning";
+import { RankCup } from "./awards";
 import { useState } from "react";
 import {
   useApp,
@@ -487,7 +488,7 @@ export function Metrics() {
         ["Registrations", "registered", CalendarDays],
         ["Contests attended", "attended", Trophy],
         ["Problems solved", "problems", Code2],
-        ["Quiz solved", "solved", Target],
+        ["Quiz answers correct", "solved", Target],
       ].map(([label, k, I]: any, i) => (
         <button
           key={k}
@@ -517,13 +518,12 @@ export function StudentHub() {
     staff = c?.staffNames;
   return (
     <>
-      <Title title={"Welcome back, " + m.name.split(" ")[0]} sub={className(c)}>
+      <Title
+        title={"Welcome back, " + m.name.split(" ")[0]}
+        sub={[className(c), when(Date.now())].filter(Boolean).join("   ·   ")}
+      >
         <button className="primary" onClick={() => go("Platform Hub")}>
           <Code2 /> Platform Hub <ArrowRight />
-        </button>
-        <button className="linebtn" onClick={() => go("Calendar")}>
-          <CalendarDays size={18} />
-          {when(Date.now())}
         </button>
         <button className="linebtn" onClick={() => go("Skill Map")}>
           <Target /> Skill Map
@@ -534,7 +534,6 @@ export function StudentHub() {
             : ""}
         </button>
       </Title>
-      <RoleAction />
       <div className="hubGrid">
         <section className="kitHero">
           <div className="eyeline">
@@ -558,10 +557,8 @@ export function StudentHub() {
           </button>
         </section>
         <button className="rankPeek" onClick={() => go("Leaderboard")}>
-          <div className="between">
-            <span>COLLEGE RANK</span>
-            <Trophy />
-          </div>
+          <RankCup />
+          <span>College rank</span>
           <strong>{my < 0 ? "—" : "#" + (my + 1)}</strong>
           <div>
             {d.ranks.list[my]?.points || 0} points · {d.ranks.list.length}{" "}
@@ -573,14 +570,22 @@ export function StudentHub() {
         </button>
       </div>
       <Metrics />
-      <Streaks compact />
+      <div className="hubGrid daily">
+        <Streaks compact />
+        <StudyPlan />
+      </div>
       <div className="hubGrid">
         <Card
           title="Upcoming events"
           action={
-            <button className="text" onClick={() => go("Discover")}>
-              Discover all <ArrowRight size={16} />
-            </button>
+            <div className="row">
+              <button className="text" onClick={() => go("Calendar")}>
+                <CalendarDays size={16} /> Calendar
+              </button>
+              <button className="text" onClick={() => go("Discover")}>
+                Discover all <ArrowRight size={16} />
+              </button>
+            </div>
           }
         >
           {list.slice(0, 4).map((e) => (

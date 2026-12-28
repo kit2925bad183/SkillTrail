@@ -43,7 +43,6 @@ import { Platforms } from "./kit";
 import { Info } from "./workspace";
 const steps = catalog.flatMap((c) => c.lessons);
 const roleActions: Record<string, [any, string, string, string]> = {
-  Student: [BookOpen, "My study plan", "Course library", "Continue learning"],
   "Class Rep": [Flag, "Class check-in", "Members", "View classmates"],
   Teacher: [
     GraduationCap,
@@ -57,31 +56,104 @@ const roleActions: Record<string, [any, string, string, string]> = {
   Administrator: [Shield, "Access management", "People", "Manage accounts"],
 };
 export function RoleAction() {
-  const { d, go } = useApp(),
-    [Icon, label, to, action] = roleActions[d.me.role],
-    due = d.studio.assignments.filter(
-      (x: Obj) => !x.done && x.due > Date.now(),
-    ).length;
+  const { d, go } = useApp();
+  const [Icon, label, to, action] = roleActions[d.me.role];
   return (
     <button className="roleAction" onClick={() => go(to)}>
       <span>
-        <Icon size={22} />
+        <Icon /> {d.me.role}
       </span>
-      <div className="grow">
-        <strong>{label}</strong>
-        <small>
-          {d.me.role === "Student"
-            ? Object.keys(d.me.lessons || {}).length +
-              " of " +
-              steps.length +
-              " lessons complete · " +
-              due +
-              " open assignments"
-            : action}
-        </small>
-      </div>
-      <ArrowRight size={18} />
+      <strong>{label}</strong>
+      <b>
+        {action} <ArrowRight size={16} />
+      </b>
     </button>
+  );
+}
+export function StudyPlan() {
+  const { d, go } = useApp();
+  const done = d.me.lessons || {};
+  const count = steps.filter((step) => done[step.id]).length;
+  const next =
+    catalog.find(
+      (c) =>
+        c.lessons.some((l) => !done[l.id]) && c.lessons.some((l) => done[l.id]),
+    ) || catalog.find((c) => c.lessons.some((l) => !done[l.id]));
+  const lesson = next?.lessons.find((l) => !done[l.id]);
+  const due = d.studio.assignments
+    .filter((a: Obj) => !a.done && a.due > Date.now())
+    .sort((a: Obj, b: Obj) => a.due - b.due);
+  const percent = Math.round((count * 100) / steps.length);
+  return (
+    <Card
+      title="My study plan"
+      cls="studyPlan"
+      action={
+        <button className="text" onClick={() => go("Course library")}>
+          Library <ArrowRight size={16} />
+        </button>
+      }
+    >
+      <div className="planProgress">
+        <span className="planRing">
+          <svg
+            viewBox="0 0 68 68"
+            aria-hidden="true"
+            fill="none"
+            strokeWidth="6"
+          >
+            <circle cx="34" cy="34" r="30" stroke="var(--line)" />
+            {percent > 0 && (
+              <circle
+                cx="34"
+                cy="34"
+                r="30"
+                stroke="var(--jade)"
+                strokeDasharray={percent + " 100"}
+                pathLength="100"
+                strokeLinecap="round"
+              />
+            )}
+          </svg>
+          {percent}%
+        </span>
+        <div>
+          <strong>
+            {count} of {steps.length} lessons
+          </strong>
+          <small>
+            {next ? "Next up · " + next.name : "All lessons complete"}
+          </small>
+        </div>
+      </div>
+      <button
+        className="planLesson"
+        onClick={() => go("Course library", next?.id || "")}
+      >
+        <BookOpen />
+        <span className="grow">{lesson?.title || "Review your courses"}</span>
+        <ArrowRight />
+      </button>
+      {due.length ? (
+        <button
+          className="planDeadline"
+          onClick={() => go("Quiz studio", due[0].id)}
+        >
+          <span className="grow">
+            <small>
+              {due.length === 1
+                ? "Assignment"
+                : "Next of " + due.length + " assignments"}
+            </small>
+            <strong>{due[0].title}</strong>
+            <small>Due {when(due[0].due, true)} IST</small>
+          </span>
+          <ArrowRight />
+        </button>
+      ) : (
+        <p>No assignments due.</p>
+      )}
+    </Card>
   );
 }
 export function LibraryPage() {
@@ -256,7 +328,24 @@ export function LibraryPage() {
                 Read a worked example, predict the result and check your answer.
               </p>
             </div>
-            <BookOpen size={58} />
+            <svg
+              className="paperPlane"
+              aria-hidden="true"
+              viewBox="0 0 184 103"
+              fill="none"
+            >
+              <path
+                stroke="#ffe3a2"
+                strokeWidth="1.5"
+                strokeDasharray="5 5"
+                d="M1 80C37 109 75 64 42 62S37 129 105 70"
+              />
+              <path fill="#fcffeb" d="M58 40 179 3 121 53Z" />
+              <path fill="#65c8af" d="m86 46 93-43-73 74Z" />
+              <path fill="#187888" d="m104 51 2 26 73-74Z" />
+              <path fill="#aeffe3" d="m104 51 75-48-38 81Z" />
+              <path fill="#ffc461" d="m105 52 1 25 9-16Z" />
+            </svg>
           </section>
           <div className="libGrid">
             {catalog.map((c) => {
@@ -266,6 +355,7 @@ export function LibraryPage() {
                 <button
                   key={c.id}
                   className="courseBook"
+                  style={{ "--subject": c.color } as React.CSSProperties}
                   onClick={() =>
                     choose(
                       (c.lessons.find((x) => !done[x.id]) || c.lessons[0]).id,
@@ -273,7 +363,9 @@ export function LibraryPage() {
                   }
                 >
                   <div className="between">
-                    <b style={{ background: c.color }}>{c.badge}</b>
+                    <b className="bookMark" aria-hidden="true">
+                      {c.badge}
+                    </b>
                     <small>
                       {c.lessons.length} lessons
                       {quiz

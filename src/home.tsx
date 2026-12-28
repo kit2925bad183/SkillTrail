@@ -455,27 +455,29 @@ export function Home() {
             : ""}
         </button>
       </Title>
-      <RoleAction />
-      <Stats
-        data={[
-          [cr ? "Class members" : "Students", total, "On the roster", Users],
-          [
-            local ? "Complete profiles" : "Classes",
-            local ? done : d.classes.length,
-            local ? total - done + " still in progress" : "Assigned sections",
-            School,
-          ],
-          ["Platform Hub", linked, "Students with linked accounts", CodeXml],
-          [
-            ad ? "Pending invites" : "Events",
-            ad
-              ? d.members.filter((m) => m.active && !m.joined).length
-              : d.events.filter((e) => !e.draft && !e.cancelled).length,
-            ad ? "Awaiting sign-up" : "Published for your scope",
-            ad ? Shield : CalendarDays,
-          ],
-        ]}
-      />
+      <div className="staffIntro">
+        <RoleAction />
+        <Stats
+          data={[
+            [cr ? "Class members" : "Students", total, "On the roster", Users],
+            [
+              local ? "Complete profiles" : "Classes",
+              local ? done : d.classes.length,
+              local ? total - done + " still in progress" : "Assigned sections",
+              School,
+            ],
+            ["Students linked", linked, "With a platform account", CodeXml],
+            [
+              ad ? "Pending invites" : "Events",
+              ad
+                ? d.members.filter((m) => m.active && !m.joined).length
+                : d.events.filter((e) => !e.draft && !e.cancelled).length,
+              ad ? "Awaiting sign-up" : "Published for your scope",
+              ad ? Shield : CalendarDays,
+            ],
+          ]}
+        />
+      </div>
       <Metrics />
       {cr && <Streaks compact />}
       <StudioLink />

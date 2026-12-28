@@ -315,11 +315,6 @@ select:focus {
 .launch:active {
   transform: scale(0.97);
 }
-.launch .animatedLockup {
-  display: block;
-  width: min(88vw, 410px, 65svh);
-  height: auto;
-}
 .access {
   padding: 24px 17px;
   background:

@@ -36,6 +36,7 @@ import {
   Shell,
   Empty,
   Avatar,
+  PageMark,
   menu,
   useApp,
   platforms,
@@ -63,6 +64,7 @@ import "./learning.css";
 import { EmailReturn, readEmailReturn } from "./emailReturn";
 import { InstallProvider } from "./install";
 import { openPortal } from "./boot";
+import "./flight.css";
 
 import { problemPage } from "../server/problem-page.mjs";
 const SkillMap = React.lazy(() =>
@@ -606,36 +608,49 @@ export function Dialog({ kind, x }: { kind: string; x: Obj }) {
       </div>
     );
   } else if (kind === "Search") {
-    let entries = [
-      ...menu(d.me.role, !!d.roleLinks || d.demo).map((n) => ({
-        title: n,
-        page: n,
+    const matches = [
+      ...menu(d.me.role, !!d.roleLinks || d.demo).map((page) => ({
+        title: page,
+        page,
         id: "",
       })),
       ...d.events.map((e) => ({ title: e.title, page: "Discover", id: e.id })),
-    ];
+    ].filter((entry) =>
+      entry.title.toLowerCase().includes(q.trim().toLowerCase()),
+    );
     inside = (
-      <>
+      <div className="searchResults">
         <input
+          type="search"
           placeholder="Search pages and events"
           aria-label="Search pages and events"
           value={q}
           onChange={(e) => search(e.target.value)}
+          onKeyDown={(e) => {
+            if (
+              e.key === "Enter" &&
+              !e.nativeEvent.isComposing &&
+              matches.length
+            )
+              go(matches[0].page, matches[0].id);
+          }}
         />
-        {entries
-          .filter((a) => a.title.toLowerCase().includes(q.toLowerCase()))
-          .slice(0, 15)
-          .map((e) => (
-            <button
-              key={e.id || e.title}
-              className="listrow"
-              onClick={() => go(e.page, e.id)}
-            >
-              <span className="grow">{e.title}</span>
-              <ChevronRight />
-            </button>
-          ))}
-      </>
+        {matches.length === 0 && (
+          <p role="status">No matching pages or events. Try another name.</p>
+        )}
+        {matches.slice(0, 30).map((e) => (
+          <button
+            key={e.id || e.title}
+            className="listrow"
+            onClick={() => go(e.page, e.id)}
+          >
+            <PageMark page={e.page} />
+            <span className="grow">{e.title}</span>
+            {e.id && <small>Event</small>}
+            <ChevronRight />
+          </button>
+        ))}
+      </div>
     );
   } else if (kind === "Notice") {
     title = x.title;

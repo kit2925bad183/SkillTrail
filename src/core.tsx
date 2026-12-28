@@ -99,11 +99,11 @@ export const icons: Record<string, any> = {
   Discover: Compass,
   "My events": Bookmark,
   Calendar: CalendarDays,
-  Teams: Trophy,
+  Teams: Users,
   Reviews: FileCheck2,
   Students: GraduationCap,
   Reports: ChartColumn,
-  Classes: Library,
+  Classes: Landmark,
   People: Users,
   "Bulk import": FileSpreadsheet,
   Announcements: Megaphone,
@@ -113,7 +113,7 @@ export const icons: Record<string, any> = {
   Members: Users,
   Mentoring: MessagesSquare,
   Audit: ScrollText,
-  "Course library": Library,
+  "Course library": BookOpen,
 };
 import { names as platforms } from "../server/platforms.mjs";
 export { platforms };
@@ -237,9 +237,12 @@ export function Title({
 }) {
   return (
     <div className="heading">
-      <div>
-        <h1>{title}</h1>
-        {sub && <p>{sub}</p>}
+      <div className="headingTitle">
+        {Object.hasOwn(icons, title) && <PageMark page={title} />}
+        <div>
+          <h1>{title}</h1>
+          {sub && <p>{sub}</p>}
+        </div>
       </div>
       <div className="row actions">{children}</div>
     </div>
@@ -394,6 +397,7 @@ export function Modal({
   useEffect(() => {
     let dlg = ref.current!;
     dlg.showModal();
+    dlg.querySelector<HTMLInputElement>(".searchResults input")?.focus();
     return () => dlg.close();
   }, []);
   return (
@@ -533,6 +537,58 @@ export function Form({
     </form>
   );
 }
+// Use the same authorised page list for the sidebar, mobile shortcuts and search.
+function sections(links: string[]) {
+  const groups: [string, string[]][] = [
+    [
+      "Workspace",
+      [
+        "Overview",
+        "Classes",
+        "People",
+        "Students",
+        "Members",
+        "Bulk import",
+        "Reviews",
+        "Reports",
+        "Announcements",
+        "Audit",
+        "Sign-in links",
+      ],
+    ],
+    [
+      "Progress",
+      ["Platform Hub", "Skill Map", "Leaderboard", "My profile", "Passport"],
+    ],
+    [
+      "Learning",
+      ["Course library", "Quiz studio", "Practice", "Projects", "Mentoring"],
+    ],
+    ["Events", ["Discover", "Calendar", "My events", "Teams"]],
+  ];
+  const remaining = new Set(links);
+  const visible = groups
+    .map(([label, pages]) => ({
+      label,
+      pages: pages.filter((page) => remaining.delete(page)),
+    }))
+    .filter((group) => group.pages.length);
+  if (visible[0]?.pages.length === 1 && visible[1]?.label === "Progress") {
+    visible[0].pages.push(...visible.splice(1, 1)[0].pages);
+  }
+  if (remaining.size) visible.push({ label: "More", pages: [...remaining] });
+  return visible;
+}
+
+export function PageMark({ page }: { page: string }) {
+  const Icon = icons[page] || Compass;
+  return (
+    <span className="pageMark" data-symbol={page} aria-hidden="true">
+      <Icon />
+    </span>
+  );
+}
+
 export function Nav({
   active,
   choose,
@@ -547,16 +603,17 @@ export function Nav({
   return (
     <>
       {links.map((n) => {
-        let I = icons[n];
         return (
           <button
             key={n}
             data-nav={n}
+            title={n}
+            aria-label={n}
             aria-current={active === n ? "page" : undefined}
             onClick={() => choose(n)}
           >
-            <I size={20} />
-            {n}
+            <PageMark page={n} />
+            <span>{n}</span>
             {n === "Inbox" && unread > 0 && <b className="num">{unread}</b>}
           </button>
         );
@@ -576,27 +633,77 @@ export function Shell({
   const { d, page, go, open, exit } = useApp(),
     m = d.me;
   const [show, drawer] = useState(false),
-    [small, shrink] = useState(false);
+    [small, shrink] = useState(false),
+    [mobile, setMobile] = useState(
+      () => matchMedia("(max-width: 1050px)").matches,
+    );
+  const toggleButton = useRef<HTMLButtonElement>(null);
+  const rail = useRef<HTMLElement>(null);
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    const width = matchMedia("(max-width: 1050px)");
+    const resize = () => {
+      setMobile(width.matches);
+      drawer(false);
+    };
+    width.addEventListener("change", resize);
+    return () => width.removeEventListener("change", resize);
+  }, []);
+  useEffect(() => {
+    if (show) {
+      const current = rail.current?.querySelector<HTMLButtonElement>(
+        '[aria-current="page"]',
+      );
+      (
+        current || rail.current?.querySelector<HTMLButtonElement>(".closeNav")
+      )?.focus();
+    } else if (wasOpen.current && !document.querySelector("dialog[open]")) {
+      // Restore focus after React removes inert from the main toolbar.
+      toggleButton.current?.focus({ preventScroll: true });
+    }
+    wasOpen.current = show;
+  }, [show]);
+  useEffect(() => {
+    document.title = page + " · SkillTrail";
+    if (!mobile)
+      rail.current
+        ?.querySelector('nav [aria-current="page"]')
+        ?.scrollIntoView({ block: "nearest" });
+    return () => {
+      document.title = "SkillTrail";
+    };
+  }, [page, mobile]);
   const links = menu(m.role, !!d.roleLinks || d.demo),
     n = d.inbox.filter((o) => !o.read).length;
+  const shortcuts = isStudent(m)
+    ? ["Overview", "Quiz studio", "Discover", "Inbox", "More"]
+    : ["Overview", "Classes", "Reports", "Inbox", "More"];
   function choose(p: string) {
     drawer(false);
     go(p);
   }
   useEffect(() => {
     function key(e: KeyboardEvent) {
-      if (e.key === "Escape") drawer(false);
-      if ((e.ctrlKey || e.metaKey) && e.key === "k") {
+      if (e.key === "Escape" && show) {
+        drawer(false);
+      }
+      if (
+        (e.ctrlKey || e.metaKey) &&
+        e.key === "k" &&
+        !document.querySelector("dialog[open]")
+      ) {
         e.preventDefault();
+        drawer(false);
         open("Search");
       }
     }
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, []);
+  }, [show, open]);
   return (
     <div
       data-role={d.me.role}
+      data-page={page}
       className={"shell " + (show ? "open " : "") + (small ? "compact" : "")}
     >
       {show && (
@@ -606,29 +713,39 @@ export function Shell({
           onClick={() => drawer(false)}
         />
       )}
-      <aside>
-        <button onClick={() => choose("Overview")} className="brandbox">
-          <Logo />
-        </button>
-        <div className="campus">
-          <img
-            className="kitBadge"
-            src="/brand/kit.webp"
-            alt="KIT Coimbatore"
-          />
-          <div className="trim">
-            <strong title={d.label}>KIT Coimbatore</strong>
-            <small>{d.demo ? "Sample campus" : m.role}</small>
-          </div>
+      <aside
+        ref={rail}
+        id="workspace-nav"
+        aria-label="Workspace"
+        inert={mobile && !show}
+      >
+        <div className="railHead">
+          <button
+            onClick={() => choose("Overview")}
+            className="brandbox"
+            aria-label="SkillTrail home"
+            title="SkillTrail"
+          >
+            <Logo />
+          </button>
+          {mobile && (
+            <button
+              type="button"
+              aria-label="Close navigation"
+              className="icon closeNav"
+              onClick={() => drawer(false)}
+            >
+              <X />
+            </button>
+          )}
         </div>
-        <div className="sectionlabel roleLabel">{d.me.role} workspace</div>
-        <nav>
-          <Nav
-            active={page}
-            choose={choose}
-            unread={n}
-            links={links.slice(0, -2)}
-          />
+        <nav aria-label="Main">
+          {sections(links.slice(0, -2)).map(({ label, pages }) => (
+            <div key={label} className="navSection">
+              <div className="sectionlabel">{label}</div>
+              <Nav active={page} choose={choose} unread={n} links={pages} />
+            </div>
+          ))}
         </nav>
         <div className="fixednav">
           <Nav
@@ -640,6 +757,8 @@ export function Shell({
         </div>
         <button
           className="account"
+          aria-label="Your workspace"
+          title={m.name + " · " + m.role}
           onClick={() => {
             drawer(false);
             open("Workspace");
@@ -653,28 +772,31 @@ export function Shell({
           <ChevronDown size={17} />
         </button>
       </aside>
-      <main>
+      <main inert={show}>
         <div className="top">
           <button
+            ref={toggleButton}
             aria-label="Toggle navigation"
+            aria-controls="workspace-nav"
+            aria-expanded={mobile ? show : !small}
             className="icon"
-            onClick={() =>
-              window.innerWidth <= 1050 ? drawer(!show) : shrink(!small)
-            }
+            onClick={() => (mobile ? drawer(!show) : shrink(!small))}
           >
             <PanelLeft />
           </button>
-          <span className="mobileKit">
+          <div className="campus" title={d.label}>
             <img
               className="kitBadge"
               src="/brand/kit.webp"
               alt="KIT Coimbatore"
             />
-          </span>
-          <div className="crumb">
-            <b>{m.role}</b>
-            <ChevronRight size={16} />
-            {page}
+            <div className="trim">
+              <strong>KIT Coimbatore</strong>
+              <small>
+                {d.demo ? "Sample campus · " : ""}
+                {m.role}
+              </small>
+            </div>
           </div>
           <span className="grow" />
           {(d.demo || d.choices.length > 1) && (
@@ -694,7 +816,7 @@ export function Shell({
             onClick={() => open("Search")}
           >
             <Search size={18} />
-            <span>Find pages and contests</span>
+            <span>Search pages and events</span>
             <kbd>Ctrl K</kbd>
           </button>
           <button aria-label="Change theme" className="icon" onClick={toggle}>
@@ -720,26 +842,24 @@ export function Shell({
           {children}
         </div>
       </main>
-      <footer>
-        {["Overview", "Quiz studio", "Discover", "Inbox", "More"].map(
-          (q, i) => {
-            const I = [House, BrainCircuit, Compass, Bell, Menu][i];
-            return (
-              <button
-                aria-current={q === page ? "page" : undefined}
-                key={q}
-                onClick={() => (q === "More" ? drawer(true) : choose(q))}
-              >
-                <I size={21} />
-                {q === "Overview"
-                  ? "Home"
-                  : q === "Quiz studio"
-                    ? "Quizzes"
-                    : q}
-              </button>
-            );
-          },
-        )}
+      <footer inert={show}>
+        {shortcuts.map((q) => {
+          const I = q === "Overview" ? House : q === "More" ? Menu : icons[q];
+          return (
+            <button
+              aria-current={
+                q === page || (q === "More" && !shortcuts.includes(page))
+                  ? "page"
+                  : undefined
+              }
+              key={q}
+              onClick={() => (q === "More" ? drawer(true) : choose(q))}
+            >
+              <I size={21} />
+              {q === "Overview" ? "Home" : q === "Quiz studio" ? "Quizzes" : q}
+            </button>
+          );
+        })}
       </footer>
     </div>
   );

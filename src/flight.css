@@ -1,0 +1,1590 @@
+/* Public portal. Keep the controls independent of both artwork and motion. */
+.start,
+.access {
+  background: #031a2d;
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  --edge: clamp(30px, 6vw, 124px);
+}
+.campusScene {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.campusScene svg {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  min-width: 153svh;
+  left: 63%;
+  transform: translateX(-63%);
+}
+.campusScene:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    #021629a3 0%,
+    #02162955 36%,
+    transparent 62%
+  );
+}
+.lightFlight {
+  opacity: 0;
+  stroke-dasharray: 0.073 1.1;
+  filter: drop-shadow(0 0 5px #ffbc28);
+}
+@keyframes takeoff {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: 0.075;
+  }
+  14%,
+  82% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    stroke-dashoffset: -1;
+  }
+}
+.start {
+  grid-template-rows: auto 1fr;
+  grid-template-columns: minmax(0, 1fr);
+  padding: clamp(22px, 4vh, 54px) var(--edge);
+  gap: 32px;
+  color: #fff;
+}
+.gatewayHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  gap: 16px;
+}
+.gatewayHead .schoolBrand {
+  font-size: 11px;
+  letter-spacing: 1.35px;
+  max-width: 350px;
+  text-shadow: 0 1px 8px #00192a;
+}
+.gatewayHead .kitBadge {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: white;
+}
+.gatewayHead .installApp,
+.gatewayHead .installStatus {
+  flex: none;
+  background: #021c34aa;
+  border: 1px solid #ffffff55;
+  color: white;
+  padding: 10px 18px;
+  border-radius: 24px;
+}
+.gatewayHead .installApp:hover {
+  background: #07364d;
+}
+.invitation {
+  width: min(47%, 700px);
+  justify-self: start;
+  margin: 0 0 7vh 1.2vw;
+}
+.start .launch {
+  align-items: flex-start;
+  text-align: left;
+  color: white;
+  border-radius: 18px;
+  padding: 8px 0;
+  gap: 24px;
+}
+.launch .brand,
+.shell aside .brand {
+  color: #fff;
+}
+.launch .brand b,
+.shell aside .brand b {
+  color: #52e4c3;
+}
+.launch .brand {
+  font-size: clamp(50px, 6.5vw, 110px);
+  letter-spacing: -0.058em;
+}
+.launch .brand img,
+.shell aside .brand img {
+  background: #fff;
+  width: 1.04em;
+  height: 1.04em;
+  padding: 0.09em;
+  border-radius: 32% 32% 32% 10%;
+  margin-right: 0.2em;
+}
+.launch .brand img {
+  box-shadow: 0 8px 25px #031c4080;
+}
+.launch .portalIntro {
+  display: block;
+  line-height: 1.52;
+  font-size: clamp(18px, 1.58vw, 27px);
+  color: #d5e6ee;
+  letter-spacing: -0.018em;
+  max-width: 21em;
+  text-shadow: 0 2px 10px #021726;
+}
+.start .portalEnter {
+  margin: 12px 0 0;
+  font-size: 17px;
+  gap: 22px;
+  padding: 16px 23px 16px 26px;
+  min-height: 54px;
+  background: #62f1ca;
+  color: #052735;
+  box-shadow: 0 6px 30px #0cdcb51f;
+}
+.start .launch:hover {
+  transform: none;
+}
+.start .launch:hover .portalEnter {
+  background: #a2ffe3;
+  color: #031c2c;
+}
+.start .launch.connecting .portalEnter {
+  color: #d6fff5;
+  background: #092c3f;
+  gap: 12px;
+  max-width: 100%;
+}
+.launch .portalEnter svg {
+  transition: transform 0.26s;
+}
+.launch:hover .portalEnter svg {
+  transform: translateX(4px);
+}
+.launch:focus-visible {
+  outline-color: #75ffda;
+  outline-offset: 10px;
+}
+@keyframes revealMark {
+  from {
+    transform: translate(-8px, 10px) rotate(-15deg) scale(0.78);
+    clip-path: inset(100% 0 0 0);
+  }
+  64% {
+    transform: translateY(-3px) rotate(4deg) scale(1.025);
+    clip-path: inset(0);
+  }
+  to {
+    transform: none;
+    clip-path: inset(0);
+  }
+}
+@keyframes revealName {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .start .lightFlight {
+    animation: takeoff 2.2s 0.18s ease-in-out both;
+  }
+  .launch .brand img {
+    animation: revealMark 0.72s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .launch .brand > span {
+    animation: revealName 0.7s 0.12s cubic-bezier(0.17, 0.65, 0.2, 1) both;
+  }
+  .launch:hover .brand img {
+    filter: drop-shadow(0 0 12px #4ee4bc50);
+  }
+  .login .brand img {
+    animation: brandJump 0.48s ease-out;
+  }
+}
+.access {
+  justify-items: start;
+  padding: 28px var(--edge);
+}
+.access .campusScene {
+  position: fixed;
+}
+.access .login {
+  padding: 25px clamp(24px, 3vw, 42px) 27px;
+  max-width: 470px;
+  background: #fff;
+  border: none;
+  box-shadow: 0 20px 100px #00112860;
+  border-radius: 26px;
+}
+.login .schoolBrand {
+  letter-spacing: 0.85px;
+  padding-block: 10px;
+  margin-bottom: 18px;
+}
+.access .login .brand {
+  margin: 0 0 16px;
+  font-size: 27px;
+}
+.access .login .brand img {
+  width: 41px;
+  height: 41px;
+}
+.access .login .back {
+  left: 19px;
+  top: 24px;
+}
+.login .portalRole[data-role] {
+  display: table;
+  border-radius: 9px 9px 9px 2px;
+  margin: 0 auto 9px;
+  padding: 5px 12px;
+}
+.access .login h1 {
+  font-size: 30px;
+}
+.access .login > p {
+  font-size: 15px;
+  margin: 8px 0 22px;
+}
+.access .login .primary {
+  background: #006e60;
+  border-radius: 13px;
+  font-size: 16px;
+}
+.access .login .primary:hover {
+  background: #005447;
+}
+.access .login .centerhint {
+  margin-top: 16px;
+}
+.access .login .installApp {
+  margin-top: 4px;
+}
+@media (min-aspect-ratio: 2/1) {
+  .campusScene svg {
+    height: 118%;
+    top: -5%;
+  }
+}
+@media (max-width: 1000px) {
+  .start,
+  .access {
+    --edge: 4vw;
+  }
+  .campusScene:after {
+    background: linear-gradient(
+      90deg,
+      #03182cef,
+      #031b2d56 50%,
+      transparent 77%
+    );
+  }
+}
+@media (max-width: 720px), (max-aspect-ratio: 9/10) {
+  .start {
+    padding: 18px 22px max(36px, 6svh);
+    gap: clamp(144px, 32svh, 550px);
+  }
+  .gatewayHead .schoolBrand {
+    font-size: 9px;
+    max-width: 265px;
+    gap: 8px;
+    letter-spacing: 0.65px;
+  }
+  .gatewayHead .kitBadge {
+    width: 36px;
+    height: 36px;
+  }
+  .gatewayHead .installApp,
+  .gatewayHead .installStatus {
+    font-size: 12px;
+    padding: 9px 12px;
+    min-height: 40px;
+    gap: 6px;
+  }
+  .start .campusScene {
+    inset: 0 0 auto;
+    height: 68svh;
+    min-height: 312px;
+  }
+  .start .campusScene svg {
+    min-width: 116svh;
+    left: 74%;
+    transform: translateX(-80%);
+    top: 0;
+  }
+  .start .campusScene:after {
+    background: linear-gradient(
+      #02162be0,
+      transparent 25%,
+      transparent 50%,
+      #031a2d 100%
+    );
+  }
+  .invitation {
+    justify-self: center;
+    align-self: end;
+    width: min(100%, 510px);
+    margin: 0;
+  }
+  .start .launch {
+    align-items: center;
+    text-align: center;
+    gap: 17px;
+    width: 100%;
+  }
+  .launch .brand {
+    font-size: clamp(44px, 13vw, 75px);
+  }
+  .launch .portalIntro {
+    max-width: 19em;
+    font-size: clamp(17px, 3vw, 20px);
+  }
+  .start .portalEnter {
+    margin-top: 10px;
+    min-width: min(100%, 245px);
+    padding: 14px 20px;
+  }
+  .access {
+    justify-items: center;
+    padding: clamp(33px, 10vh, 120px) 14px
+      max(24px, env(safe-area-inset-bottom));
+    align-items: start;
+  }
+  .access .campusScene svg {
+    min-width: 100svh;
+    left: 73%;
+    transform: translateX(-73%);
+    top: -12%;
+    height: 82%;
+  }
+  .access .campusScene:after {
+    background: linear-gradient(transparent 10%, #031a2d 68%);
+  }
+  .access .login {
+    padding: 20px clamp(17px, 5vw, 32px);
+  }
+  .access .login .back {
+    top: 21px;
+    left: 14px;
+  }
+  .access .login .brand {
+    font-size: 25px;
+    margin-bottom: 12px;
+  }
+  .access .login > p {
+    font-size: 14px;
+  }
+}
+@media (max-width: 410px) {
+  .gatewayHead .schoolBrand span {
+    font-size: 0;
+    letter-spacing: 0;
+  }
+  .gatewayHead .schoolBrand span:after {
+    content: "KIT Coimbatore";
+    font-size: 13px;
+    letter-spacing: 0;
+  }
+}
+@media (max-height: 525px) and (orientation: landscape) {
+  .start {
+    padding: 14px 25px;
+    gap: 10px;
+  }
+  .start .campusScene {
+    height: 100%;
+  }
+  .start .campusScene:after {
+    background: linear-gradient(90deg, #03182cf5, transparent 95%);
+  }
+  .invitation {
+    justify-self: start;
+    align-self: center;
+    width: 54%;
+    margin: 0;
+  }
+  .start .launch {
+    align-items: start;
+    text-align: left;
+    gap: 10px;
+  }
+  .launch .brand {
+    font-size: 40px;
+  }
+  .launch .portalIntro {
+    font-size: 15px;
+  }
+  .start .portalEnter {
+    min-height: 42px;
+    padding: 10px 20px;
+    font-size: 15px;
+    margin: 5px 0 0;
+  }
+  .access {
+    padding: 16px;
+  }
+}
+
+/* Shared workspace */
+:root {
+  --ink: #102941;
+  --mute: #52687d;
+  --back: #f3f6fa;
+  --line: #dee6ee;
+  --nav: clamp(228px, 16.5vw, 278px);
+  --gap: clamp(16px, 1.35vw, 24px);
+}
+:root[data-theme="dark"] {
+  --back: #081523;
+  --paper: #102437;
+  --line: #253c50;
+}
+.shell aside {
+  background: #071f33;
+  border-right: 0;
+  color: #f6faff;
+  box-shadow: inset -1px 0 #ffffff09;
+}
+.railHead {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 19px;
+  height: 80px;
+}
+.shell aside .brandbox {
+  border: none;
+  background: none;
+  height: auto;
+  padding: 5px 0;
+}
+.shell aside .brand {
+  font-size: 27px;
+  letter-spacing: -1.35px;
+}
+.shell aside .brand img {
+  width: 37px;
+  height: 37px;
+  margin-right: 10px;
+}
+.shell aside nav {
+  padding: 0 13px;
+  scrollbar-color: #395568 transparent;
+  overscroll-behavior: contain;
+  scroll-padding: 10px;
+  gap: 0;
+}
+.navSection {
+  display: grid;
+  gap: 3px;
+  padding-bottom: 15px;
+}
+.navSection .sectionlabel {
+  font-size: 10px;
+  color: #88a6ba;
+  letter-spacing: 1.8px;
+  margin: 6px 13px 5px;
+}
+.shell aside [data-nav] {
+  gap: 12px;
+  color: #d1dfeb;
+  font-size: 14px;
+  min-height: 40px;
+  padding: 7px 12px;
+  border-radius: 11px;
+}
+.shell aside [data-nav]:hover,
+.shell aside .account:hover,
+.railHead .icon:hover {
+  background: #16344b;
+}
+.shell aside [data-nav][aria-current="page"] {
+  background: #68efd0;
+  color: #062b38;
+}
+.shell aside [aria-current="page"]:before {
+  display: none;
+}
+.shell aside [data-nav][aria-current="page"]:after {
+  content: "";
+  margin-left: auto;
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+  border-radius: 100%;
+}
+.shell aside .fixednav {
+  border-color: #ffffff1c;
+  padding: 8px 13px 4px;
+}
+.shell aside .account {
+  border: 0;
+  border-radius: 13px;
+  padding: 9px 10px;
+  margin: 0 10px 12px;
+  gap: 10px;
+  font-size: 14px;
+  flex: none;
+}
+.shell aside .account small {
+  color: #a6bbc9;
+  font-size: 12px;
+  margin-top: 1px;
+}
+.shell aside .account .avatar {
+  width: 35px;
+  height: 35px;
+  font-size: 13px;
+  color: #0c3e46;
+  background: #bcf5e9;
+}
+.shell aside .num {
+  font-size: 11px;
+  color: #06283b;
+  background: #ffc275;
+}
+.shell aside .icon {
+  color: white;
+}
+body:has(.shell.open) {
+  overflow: hidden;
+}
+.pageMark {
+  --accent: #13856f;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 15px 15px 15px 5px;
+  background: color-mix(in srgb, var(--accent) 11%, var(--paper));
+  color: var(--accent);
+}
+.pageMark:is(
+  [data-symbol="Platform Hub"],
+  [data-symbol="Classes"],
+  [data-symbol="Calendar"],
+  [data-symbol="Students"],
+  [data-symbol="Projects"],
+  [data-symbol="Inbox"]
+) {
+  --accent: #2764cb;
+}
+.pageMark:is(
+  [data-symbol="Quiz studio"],
+  [data-symbol="Skill Map"],
+  [data-symbol="Reports"],
+  [data-symbol="Bulk import"],
+  [data-symbol="Mentoring"],
+  [data-symbol="My events"]
+) {
+  --accent: #7950ca;
+}
+.pageMark:is(
+  [data-symbol="Leaderboard"],
+  [data-symbol="Sign-in links"],
+  [data-symbol="Practice"],
+  [data-symbol="Reviews"],
+  [data-symbol="Discover"]
+) {
+  --accent: #b65b10;
+}
+.pageMark:is(
+  [data-symbol="People"],
+  [data-symbol="Members"],
+  [data-symbol="Passport"],
+  [data-symbol="Announcements"],
+  [data-symbol="Teams"]
+) {
+  --accent: #b33c6a;
+}
+.pageMark svg {
+  width: 1.35em;
+  height: 1.35em;
+  fill: color-mix(in srgb, currentColor 11%, transparent);
+}
+[data-theme="dark"] .pageMark {
+  color: color-mix(in srgb, var(--accent), white 59%);
+}
+.shell aside .pageMark {
+  width: 22px;
+  height: 22px;
+  background: none;
+  color: color-mix(in srgb, var(--accent), white 60%);
+}
+.shell aside .pageMark svg {
+  width: 19px;
+  height: 19px;
+}
+.shell aside [aria-current] .pageMark {
+  color: inherit;
+}
+.shell aside button:hover .pageMark {
+  transform: translateY(-1px);
+}
+.shell .top {
+  height: 70px;
+  gap: 14px;
+  padding-inline: clamp(18px, 2.4vw, 42px);
+}
+.shell .top .campus {
+  margin: 0;
+  border-radius: 0;
+  padding: 0 0 0 20px;
+  border: 0;
+  border-left: 1px solid var(--line);
+  background: none;
+  white-space: nowrap;
+  gap: 10px;
+  font-size: 14px;
+}
+.shell .top .campus small {
+  font-size: 12px;
+}
+.shell .top .kitBadge {
+  width: 37px;
+  height: 37px;
+}
+.shell .top .icon {
+  border-radius: 50%;
+}
+.shell .top .topme {
+  display: none;
+}
+.shell .top .scope {
+  order: 0;
+  font-size: 13px;
+  padding: 9px 12px;
+  flex: none;
+}
+.shell .top .find {
+  order: 0;
+  width: clamp(270px, 25vw, 398px);
+  border: 1px solid var(--line);
+  background: var(--back);
+  border-radius: 30px;
+  gap: 10px;
+  padding: 9px 13px 9px 16px;
+  min-height: 40px;
+  margin: 0 6px 0 0;
+}
+.shell .top .find:hover {
+  border-color: var(--teal);
+}
+.shell .top .find span {
+  display: block;
+}
+.shell .top .find kbd {
+  font-size: 11px;
+}
+.shell .top .find svg {
+  width: 18px;
+  height: 18px;
+}
+.shell .headingTitle {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+.shell .heading h1 {
+  letter-spacing: -0.045em;
+  font-size: clamp(26px, 2.15vw, 36px);
+}
+.shell .heading p {
+  font-size: 14px;
+  margin-top: 5px;
+}
+.shell .heading {
+  gap: 12px;
+  margin-bottom: 2px;
+}
+.shell .heading .actions {
+  gap: 9px;
+}
+.shell .heading .actions:empty {
+  display: none;
+}
+.shell .heading .linebtn,
+.shell .heading .primary {
+  padding: 10px 15px;
+  min-height: 42px;
+  border-radius: 12px;
+}
+.shell .content {
+  padding-top: clamp(22px, 2vw, 32px);
+  grid-template-columns: minmax(0, 1fr);
+}
+.shell .card {
+  border-radius: 18px;
+  box-shadow: 0 3px 6px #051b3403;
+}
+.shell .card header h2 {
+  font-size: 19px;
+}
+.shell .card header .text {
+  font-size: 14px;
+}
+.shell .headingTitle .pageMark {
+  font-size: 20px;
+  width: 51px;
+  height: 51px;
+}
+.shell .primary {
+  background: var(--role, #006d62);
+  box-shadow: 0 2px 3px #061f380e;
+}
+.shell .primary:hover {
+  background: color-mix(in srgb, var(--role, #006d62), #00121f 18%);
+}
+.searchResults {
+  max-height: 60dvh;
+  overflow: auto;
+  padding: 5px;
+  scroll-padding-top: 72px;
+}
+.searchResults input {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin-bottom: 12px;
+  background: var(--paper);
+}
+.searchResults .pageMark {
+  width: 34px;
+  height: 34px;
+  font-size: 14px;
+  border-radius: 11px 11px 11px 3px;
+}
+.searchResults .listrow {
+  padding: 10px 8px;
+}
+.searchResults .listrow .grow {
+  overflow-wrap: anywhere;
+}
+.searchResults p {
+  padding: 14px 5px;
+}
+@media (min-width: 1051px) {
+  .shell.compact {
+    --nav: 76px;
+    padding-left: var(--nav);
+  }
+  .shell.compact aside {
+    transform: none;
+  }
+  .compact .brand > span,
+  .compact aside .account > :not(.avatar),
+  .compact .num,
+  .compact .sectionlabel,
+  .compact aside [data-nav] > span:not(.pageMark),
+  .shell.compact aside [data-nav]:after {
+    display: none;
+  }
+  .shell.compact aside .brand img {
+    margin: 0;
+  }
+  .shell.compact aside [data-nav],
+  .shell.compact aside .account {
+    justify-content: center;
+  }
+  .shell.compact .navSection + .navSection {
+    border-top: 1px solid #ffffff20;
+    padding-top: 12px;
+  }
+}
+@media (max-height: 845px) {
+  .railHead {
+    height: 66px;
+  }
+  .navSection {
+    padding-bottom: 12px;
+    gap: 1px;
+  }
+  .shell aside [data-nav] {
+    min-height: 36px;
+    padding-block: 6px;
+  }
+}
+/* Fit more destinations on short laptops while keeping touch targets generous. */
+@media (min-width: 1051px) and (max-height: 1030px) {
+  .shell aside nav [data-nav] {
+    min-height: clamp(32px, 6vh - 21px, 40px);
+    padding-block: 5px;
+  }
+  .navSection {
+    gap: 1px;
+    padding-bottom: 7px;
+  }
+  .navSection .sectionlabel {
+    margin-block: 4px;
+  }
+  .railHead {
+    height: 66px;
+  }
+}
+@media (pointer: coarse) {
+  .shell aside [data-nav] {
+    min-height: 44px;
+  }
+}
+@media (max-height: 545px) {
+  .shell aside {
+    overflow-y: auto;
+    display: block;
+  }
+  .shell aside nav {
+    overflow: visible;
+  }
+  .shell aside .account {
+    max-width: calc(100% - 24px);
+  }
+}
+@media (max-width: 1050px) {
+  .shell .top {
+    gap: 10px;
+  }
+  .shell .top .campus {
+    padding-left: 12px;
+  }
+}
+@media (max-width: 880px) {
+  .shell .top .find {
+    background: none;
+    border: 0;
+    width: 40px;
+    min-height: 40px;
+    padding: 0;
+    justify-content: center;
+    margin: 0;
+  }
+  .shell .top .find span,
+  .shell .top .find kbd {
+    display: none;
+  }
+}
+@media (max-width: 660px) {
+  .shell .top {
+    padding-inline: 11px;
+    gap: 5px;
+    height: 62px;
+  }
+  .shell .top .campus {
+    font-size: 13px;
+    padding: 0;
+    border: 0;
+    gap: 7px;
+  }
+  .shell .top .kitBadge {
+    width: 30px;
+    height: 30px;
+  }
+  .shell .top .campus small {
+    font-size: 11px;
+  }
+  .shell .top:has(.scope) .campus .trim {
+    display: none;
+  }
+  .shell .top .scope {
+    font-size: 12px;
+    gap: 3px;
+    padding: 7px;
+  }
+  .shell .content {
+    padding-top: 20px;
+    gap: 15px;
+  }
+  .shell .headingTitle {
+    gap: 10px;
+  }
+  .shell .headingTitle .pageMark {
+    width: 40px;
+    height: 40px;
+    font-size: 16px;
+    border-radius: 13px 13px 13px 5px;
+  }
+  .shell .heading p {
+    font-size: 13px;
+  }
+  .shell .heading .primary,
+  .shell .heading .linebtn {
+    font-size: 13px;
+    padding: 8px 11px;
+    gap: 6px;
+    min-height: 39px;
+  }
+  .shell .heading .actions {
+    gap: 7px;
+  }
+  .shell footer {
+    padding: 6px 8px max(8px, env(safe-area-inset-bottom));
+    box-shadow: 0 -4px 20px #05203509;
+  }
+  .shell footer button {
+    flex: 1;
+    min-height: 51px;
+    gap: 4px;
+    padding: 4px 3px;
+    font-weight: 700;
+    font-size: 11px;
+    border-radius: 13px;
+  }
+  .shell footer [aria-current] {
+    background: var(--tint);
+    color: var(--roleText);
+  }
+}
+@media (max-width: 370px) {
+  .shell .top:has(.scope) .campus {
+    display: none;
+  }
+  .shell .top {
+    gap: 3px;
+    padding: 0 6px;
+  }
+}
+
+/* Dashboard */
+.shell .rankPeek {
+  display: flex;
+  gap: 5px;
+  justify-content: center;
+  background: linear-gradient(120deg, #fff6de, #ffe5ae 75%, #ffce84);
+  border-color: #f8d899;
+  color: #743b11;
+  font-size: 14px;
+  padding-right: 39%;
+}
+.rankPeek .rankCup {
+  position: absolute;
+  right: 3%;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 42%;
+  height: auto;
+  max-height: 92%;
+  transition: transform 0.35s ease;
+}
+.shell .rankPeek span {
+  text-transform: uppercase;
+}
+.shell .rankPeek strong {
+  line-height: 1.18;
+  letter-spacing: -2px;
+  font-size: clamp(39px, 3.6vw, 58px);
+}
+.shell .rankPeek b {
+  margin-top: 13px;
+  font-size: 14px;
+}
+.shell .rankPeek:hover .rankCup {
+  transform: translateY(-53%) rotate(-5deg);
+}
+@keyframes shine {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.glimmer {
+  animation: shine 1.8s ease-in-out 2;
+}
+.shell .metrics {
+  border: 1px solid var(--line);
+  background: var(--paper);
+  padding: 15px 0;
+  border-radius: 18px;
+  gap: 0;
+}
+.shell .metrics button {
+  gap: 13px;
+  border: none;
+  position: relative;
+  padding: 4px clamp(14px, 1.6vw, 30px);
+  border-radius: 0;
+  background: transparent;
+}
+.shell .metrics button:hover {
+  color: var(--roleText);
+}
+.shell .metrics button + button {
+  border-left: 1px solid var(--line);
+}
+.metrics small {
+  margin: 0;
+  line-height: 1.25;
+  font-weight: 500;
+}
+.metrics strong,
+.count {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+  line-height: 1.28;
+}
+.metrics strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 27px;
+}
+.statMark,
+.shell .stats .tile,
+.shell .linkIcon {
+  border-radius: 15px 15px 15px 5px;
+  transition: transform 0.25s ease;
+  width: 44px;
+  height: 44px;
+}
+.statMark.c0 {
+  color: #6b41c7;
+  background: #eee7ff;
+}
+.statMark svg,
+.shell .stats .tile svg,
+.shell .linkIcon svg {
+  width: 22px;
+  height: 22px;
+  fill: color-mix(in srgb, currentColor 10%, transparent);
+}
+.metrics button:hover .statMark {
+  transform: rotate(-7deg) translateY(-2px);
+}
+.shell .linkIcon {
+  background: var(--tint);
+  color: var(--roleText);
+}
+.shell .daily .streakPreview,
+.studyPlan {
+  display: flex;
+  flex-direction: column;
+}
+.shell .daily header {
+  margin-bottom: 10px;
+}
+.shell .daily .miniStreaks {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0;
+  flex: 1;
+}
+.daily .miniStreaks .miniStreak {
+  display: grid;
+  grid-template-columns:
+    minmax(125px, 1fr) minmax(87px, 0.8fr) minmax(105px, 1fr)
+    minmax(98px, 0.92fr);
+  align-items: center;
+  border: 0;
+  min-width: 0;
+  gap: 14px;
+  padding: 10px 0;
+  border-radius: 0;
+  box-shadow: none;
+  font-size: 14px;
+}
+.daily .miniStreak:hover {
+  background: var(--back);
+}
+.daily .miniStreak + .miniStreak {
+  border-top: 1px solid var(--line);
+}
+.daily .miniStreak .streakLine {
+  gap: 6px;
+}
+.daily .miniStreak .streakLine b {
+  font-size: 15px;
+}
+.daily .streakPreview .miniStreak small {
+  margin: 0;
+  text-align: right;
+  font-size: 12px;
+  line-height: 1.38;
+}
+.daily .activityWeek i {
+  height: 15px;
+  border-radius: 5px;
+}
+.daily .streakPreview .weekCaption {
+  font-size: 12px;
+  margin-top: 11px;
+}
+.daily .connectStreak {
+  padding: 14px;
+}
+.daily .streakLine .plogo {
+  border-radius: 10px;
+  width: 31px;
+  height: 31px;
+}
+.studyPlan .planProgress {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  flex: 1;
+  padding: 8px 0 16px;
+}
+.planRing {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 70px;
+  height: 70px;
+  flex: none;
+  font-weight: bold;
+  font-size: 17px;
+}
+.planRing svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  stroke-width: 6;
+}
+.studyPlan .planLesson,
+.planDeadline {
+  text-align: left;
+  justify-content: start;
+  width: 100%;
+  font-size: 14px;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+.planLesson {
+  background: var(--soft);
+  color: var(--teal);
+  font-weight: 700;
+  padding: 15px;
+  border-radius: 13px;
+}
+.planLesson:hover {
+  background: color-mix(in srgb, var(--soft), var(--jade) 12%);
+}
+.planDeadline,
+.studyPlan > p {
+  margin-top: 16px;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  border-radius: 0;
+}
+.planDeadline small {
+  font-size: 12px;
+  margin: 0;
+}
+.planDeadline strong {
+  display: block;
+  margin: 2px 0;
+}
+.planDeadline:hover {
+  color: var(--teal);
+}
+.staffIntro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr);
+  gap: var(--gap);
+}
+.staffIntro .roleAction {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  border: 0;
+  gap: 14px;
+  color: white;
+  padding: clamp(20px, 2vw, 34px);
+  background:
+    linear-gradient(90deg, #021932ef, #0519309c 46%, transparent 83%),
+    #061a30 url(/brand/campus-flight.webp) center 34% / cover;
+}
+.staffIntro .roleAction span {
+  align-items: center;
+  gap: 9px;
+  border-radius: 0;
+  background: none;
+  padding: 0;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  font-weight: bold;
+}
+.staffIntro .roleAction span svg {
+  width: 18px;
+  height: 18px;
+}
+.staffIntro .roleAction strong {
+  font-size: clamp(23px, 2vw, 32px);
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+  max-width: 73%;
+  text-shadow: 0 1px 4px #001f34;
+}
+.staffIntro .roleAction b {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  background: #fff;
+  color: #063647;
+  border-radius: 11px;
+  padding: 10px 13px;
+}
+.staffIntro .roleAction:hover b {
+  background: #7ff4d6;
+}
+.staffIntro .stats {
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.staffIntro .stats .card {
+  padding: 15px 18px;
+  display: grid;
+  align-content: center;
+  grid-template-columns: auto 1fr;
+  column-gap: 14px;
+  row-gap: 2px;
+}
+.staffIntro .stats .tile {
+  grid-row: 1/3;
+  align-self: center;
+  background: var(--tint);
+  color: var(--roleText);
+}
+.staffIntro .stats .card:nth-child(2) .tile {
+  background: #def8ef;
+  color: #087562;
+}
+.staffIntro .stats .card:nth-child(3) .tile {
+  background: #e7efff;
+  color: #2764cb;
+}
+.staffIntro .stats .card:nth-child(4) .tile {
+  background: #ffeed5;
+  color: #b65511;
+}
+.staffIntro .stats .count {
+  margin: 0;
+  font-size: 26px;
+}
+.staffIntro .stats .card strong {
+  margin: 0;
+  font-size: 13px;
+  color: var(--mute);
+}
+.staffIntro .stats .card small {
+  display: none;
+}
+@media (max-width: 1290px) {
+  .daily .miniStreaks .miniStreak {
+    grid-template-columns: minmax(130px, 1fr) minmax(100px, 0.8fr) minmax(
+        95px,
+        1fr
+      );
+    gap: 2px 10px;
+  }
+  .daily .miniStreaks .miniStreak small {
+    grid-column: 1/-1;
+    text-align: left;
+    margin-left: 37px;
+  }
+  .daily .miniStreaks .miniStreak .activityWeek {
+    grid-column: 3;
+    grid-row: 1/3;
+  }
+  .shell .metrics button {
+    gap: 10px;
+    padding-inline: 14px;
+  }
+}
+@media (max-width: 940px) {
+  .shell .rankPeek {
+    padding: 16px 20px;
+    display: grid;
+    grid-template-columns: 1fr 1.3fr;
+    gap: 3px 15px;
+    align-items: center;
+    padding-right: 22%;
+  }
+  .rankPeek .rankCup {
+    width: 19%;
+  }
+  .shell .rankPeek strong {
+    grid-area: 2/1;
+    font-size: 34px;
+  }
+  .shell .rankPeek b {
+    margin: 0;
+  }
+  .shell .hubGrid.daily {
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 0.68fr);
+  }
+  .daily .miniStreaks .miniStreak {
+    grid-template-columns: 1.4fr 1fr;
+  }
+  .daily .miniStreaks .miniStreak .activityWeek {
+    grid-area: 2/1/3/3;
+    margin-top: 7px;
+  }
+  .daily .miniStreaks .activityWeek i {
+    height: 8px;
+  }
+  .daily .miniStreaks .miniStreak small {
+    margin: 5px 0 0;
+    text-align: left;
+  }
+  .daily .miniStreaks .miniStreak .streakLine:nth-child(2) {
+    justify-content: end;
+  }
+  .staffIntro {
+    grid-template-columns: 1fr;
+  }
+  .staffIntro .roleAction {
+    min-height: 190px;
+  }
+  .shell .metrics {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .shell .metrics button {
+    gap: 8px;
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 760px) {
+  .shell .hubGrid.daily {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .shell .metrics {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 0;
+    padding-block: 12px;
+  }
+  .shell .metrics button {
+    gap: 11px;
+    padding: 5px 13px;
+  }
+  .shell .metrics button:nth-child(3) {
+    border: 0;
+  }
+  .shell .statMark {
+    width: 35px;
+    height: 35px;
+    border-radius: 12px 12px 12px 4px;
+  }
+  .metrics strong {
+    font-size: 22px;
+    margin-top: 2px;
+  }
+  .shell .metrics button small {
+    font-size: 12px;
+  }
+  .staffIntro .stats .card {
+    padding: 14px;
+    gap: 5px 9px;
+  }
+  .staffIntro .stats .tile {
+    width: 35px;
+    height: 35px;
+  }
+  .staffIntro .stats .count {
+    font-size: 23px;
+  }
+}
+@media (max-width: 540px) {
+  .shell .rankPeek {
+    grid-template-columns: 1fr;
+    gap: 3px;
+    padding-right: 36%;
+  }
+  .shell .rankPeek strong {
+    font-size: 32px;
+  }
+  .shell .rankPeek b {
+    margin-top: 4px;
+    font-size: 13px;
+  }
+  .rankPeek .rankCup {
+    width: 35%;
+    right: 1%;
+  }
+  .shell .rankPeek span {
+    font-size: 10px;
+  }
+  .staffIntro .stats .card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 8px;
+  }
+  .staffIntro .stats .tile {
+    width: 30px;
+    height: 30px;
+    order: 2;
+    border-radius: 9px 9px 9px 3px;
+  }
+  .staffIntro .stats .card strong {
+    order: 1;
+    flex: 1;
+  }
+  .staffIntro .stats .count {
+    order: 3;
+    width: 100%;
+  }
+  .staffIntro .roleAction {
+    min-height: 175px;
+  }
+  .staffIntro .roleAction strong {
+    max-width: 65%;
+  }
+}
+@media (max-width: 380px) {
+  .shell .metrics button {
+    gap: 6px;
+    padding: 4px 8px;
+  }
+  .shell .statMark {
+    width: 30px;
+    height: 30px;
+  }
+  .shell .metrics button small {
+    font-size: 11px;
+  }
+  .shell .rankPeek b {
+    font-size: 12px;
+  }
+}
+
+/* The folded corner echoes the plane on the portal. */
+.libGrid .courseBook {
+  border-radius: 18px;
+  gap: 10px;
+  background: linear-gradient(
+    155deg,
+    color-mix(in srgb, var(--subject) 9%, var(--paper)),
+    var(--paper) 56%
+  );
+}
+.libGrid .courseBook:hover {
+  border-color: color-mix(in srgb, var(--subject), var(--line));
+}
+.courseBook .between {
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 10px;
+}
+.courseBook .bookMark,
+.course .qmark {
+  width: 48px;
+  height: 50px;
+  position: relative;
+  flex: none;
+  border-radius: 6px 14px 10px 6px;
+  background: var(--subject, var(--tone));
+  color: white;
+  font-size: 16px;
+  box-shadow:
+    inset 4px 0 0 #10233030,
+    inset 0 -3px 0 #10233020;
+  clip-path: polygon(0 0, 74% 0, 100% 26%, 100% 100%, 0 100%);
+}
+.courseBook .bookMark:before,
+.course .qmark:before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 26%;
+  height: 26%;
+  border-bottom-left-radius: 4px;
+  background: #ffffff88;
+  box-shadow: 0 2px 5px #03122326;
+}
+.courseBook small {
+  max-width: 130px;
+  line-height: 1.45;
+}
+.courseBook h2 {
+  margin-top: 2px;
+}
+.courseBook .stepMeter span {
+  height: 6px;
+}
+.course .qmark svg {
+  width: 23px;
+  height: 23px;
+  fill: #ffffff1a;
+}
+.libBanner .paperPlane {
+  width: clamp(130px, 17vw, 222px);
+  height: auto;
+}
+.libBanner {
+  background: linear-gradient(110deg, #061e35 15%, #07445a 60%, #0d746d);
+  border-radius: 18px;
+}
+.shell .hubTabs button {
+  border-radius: 11px;
+  padding: 10px 13px;
+  font-size: 14px;
+}
+.shell .hubTabs button:hover:not([aria-pressed="true"]) {
+  color: var(--roleText);
+  border-color: var(--roleText);
+}
+.shell .oppNav {
+  border-radius: 16px;
+  gap: 4px;
+}
+.shell .oppNav button {
+  gap: 7px;
+}
+.shell .oppHeader h2 > svg {
+  border-radius: 14px 14px 14px 5px;
+}
+.shell .oppBlock,
+.shell .leagueHero {
+  border-radius: 18px;
+}
+.shell .course[aria-pressed="true"] {
+  border-color: var(--tone);
+}
+[data-theme="dark"] .shell .course[aria-pressed="true"] .between {
+  color: var(--ink);
+}
+.shell .miniPlatforms .platformRow:hover {
+  background: var(--back);
+}
+.shell .metrics button:focus-visible {
+  outline-offset: -4px;
+}
+@media (max-width: 540px) {
+  .shell .oppNav,
+  .shell .hubTabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .shell .hubTabs button,
+  .shell .oppNav button {
+    font-size: 13px;
+    min-height: 44px;
+    padding: 8px 5px;
+    gap: 5px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shell .rankPeek:hover .rankCup {
+    transform: translateY(-50%);
+  }
+  .metrics button:hover .statMark,
+  .shell aside button:hover .pageMark {
+    transform: none;
+  }
+}

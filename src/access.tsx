@@ -32,6 +32,35 @@ function Campus({ cfg }: { cfg: Obj }) {
     </div>
   );
 }
+// The light follows the illustrated path in the same coordinate system as
+// the artwork. The animation is decorative and never gates entry.
+function CampusScene() {
+  return (
+    <div className="campusScene" aria-hidden="true">
+      <svg viewBox="0 0 1672 941" preserveAspectRatio="xMidYMid slice">
+        <image href={brand + "campus-flight.webp"} width="1672" height="941" />
+        <path
+          className="lightFlight"
+          d="M1350 852 C1595 760 1352 762 1117 728 S1238 633 1221 579 S913 523 939 465 C956 414 1090 401 1128 367 L1210 284 1405 161"
+          fill="none"
+          stroke="#fffbe6"
+          strokeWidth="4"
+          strokeLinecap="round"
+          pathLength="1"
+        />
+      </svg>
+    </div>
+  );
+}
+const introductions: Record<string, string> = {
+  Student: "Practise coding, find your next contest and follow your progress.",
+  "Class Rep": "Check in on your class and keep your own practice going.",
+  Teacher: "Plan lessons, follow your classes and guide your students.",
+  HoD: "Follow your department’s progress across classes and contests.",
+  Dean: "Compare departments and review learning across campus.",
+  Principal: "Explore participation and achievement across the college.",
+  Administrator: "Manage campus access, classes and student activity.",
+};
 export function Start({
   cfg,
   enter,
@@ -41,7 +70,6 @@ export function Start({
   enter: () => void;
   loading: boolean;
 }) {
-  const [fail, set] = useState(0);
   const [slow, setSlow] = useState(false);
   useEffect(() => {
     if (!loading) return;
@@ -50,42 +78,42 @@ export function Start({
   }, [loading]);
   return (
     <main className="start">
-      <InstallButton />
-      <button
-        className={loading ? "launch connecting" : "launch"}
-        onClick={enter}
-        disabled={loading}
-        aria-label={
-          loading ? "Connecting to SkillTrail" : "Open SkillTrail sign-in"
-        }
-      >
-        {fail ? (
+      <CampusScene />
+      <div className="gatewayHead">
+        <Campus cfg={cfg} />
+        <InstallButton />
+      </div>
+      <div className="invitation">
+        <button
+          className={loading ? "launch connecting" : "launch"}
+          onClick={enter}
+          disabled={loading}
+          aria-label={
+            loading ? "Connecting to SkillTrail" : "Open SkillTrail sign-in"
+          }
+          aria-describedby="portalIntro"
+        >
           <Logo />
-        ) : (
-          <img
-            className="animatedLockup"
-            height="600"
-            width="720"
-            src={brand + "skilltrail-lockup.png"}
-            onError={() => set(1)}
-            alt="SkillTrail"
-          />
-        )}
-        <span className="portalEnter" role="status">
-          {loading ? (
-            <>
-              <span className="startSpinner" aria-hidden="true" />
-              {slow
-                ? "Starting the server. This can take a minute."
-                : "Connecting…"}
-            </>
-          ) : (
-            <>
-              {cfg.role || "KIT"} sign-in <ArrowRight size={17} />
-            </>
-          )}
-        </span>
-      </button>
+          <span className="portalIntro" id="portalIntro">
+            {introductions[cfg.role] ||
+              "Coding, learning and campus events at KIT Coimbatore."}
+          </span>
+          <span className="portalEnter" role="status">
+            {loading ? (
+              <>
+                <span className="startSpinner" aria-hidden="true" />
+                {slow
+                  ? "Starting the server. This can take a minute."
+                  : "Connecting…"}
+              </>
+            ) : (
+              <>
+                {cfg.role || "KIT"} sign-in <ArrowRight size={17} />
+              </>
+            )}
+          </span>
+        </button>
+      </div>
     </main>
   );
 }
@@ -119,6 +147,7 @@ export function SetupGate({
   const ready = status === "ready" && !busy;
   return (
     <main className="access">
+      <CampusScene />
       <section className="login">
         <Logo />
         <Campus cfg={{}} />
@@ -327,6 +356,7 @@ export function Access({
   }
   return (
     <main className="access">
+      <CampusScene />
       <section className="login">
         <button
           className="icon back"
@@ -344,8 +374,8 @@ export function Access({
         <p>
           {signin
             ? learner
-              ? "Enter your register number or college email. On your first visit, use the temporary password from your teacher."
-              : "New here? Select Activate account below. Use your personal password after activation."
+              ? "First visit? Use your register number and the temporary password from your teacher."
+              : "Use your college email. If you have an invitation, choose Activate account below."
             : setup
               ? "Use your administrator email. Choose a personal SkillTrail password that differs from your Google password."
               : join
@@ -638,7 +668,7 @@ export function Access({
         {signin && (
           <>
             <div className="centerhint">
-              First time?{" "}
+              Have an invitation?{" "}
               <button className="text" onClick={() => go("Activate account")}>
                 Activate account
               </button>
