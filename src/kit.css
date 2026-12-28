@@ -139,13 +139,23 @@ aside .fixednav button {
 .kitHero {
   color: white;
   background:
-    linear-gradient(90deg, #08293fe0, transparent 84%),
-    #0a2c45 url(/brand/goal-trail@2x.png) right center/cover no-repeat;
+    linear-gradient(
+      90deg,
+      #062741ab,
+      #051b3da6 48%,
+      #051b3d87 62%,
+      transparent 75%
+    ),
+    #051937 url(./assets/quiz-city.webp) 68% center / cover no-repeat;
   display: flex;
   flex-direction: column;
   align-items: start;
   justify-content: center;
   gap: 12px;
+}
+.kitHero h2,
+.kitHero p {
+  text-shadow: 0 1px 4px #031831cc;
 }
 .kitHero h2 {
   font-size: clamp(25px, 2vw, 36px);
@@ -539,6 +549,10 @@ img.plogo {
     width: 32px;
     height: 32px;
   }
+  .kitHero {
+    /* Keep the arch in frame when the background crops on phones. */
+    background-position: center, 74% center;
+  }
   .kitHero h2 {
     max-width: 75%;
   }
@@ -721,15 +735,6 @@ img.plogo {
 .launch:hover .portalEnter {
   color: white;
   background: var(--teal);
-}
-@media (max-width: 600px) {
-  .kitHero {
-    background-image:
-      linear-gradient(90deg, #08293fe6 10%, #08293f88 56%, transparent 100%),
-      url(/brand/goal-trail@2x.png);
-    background-position: right center;
-    background-size: cover;
-  }
 }
 
 .login .otpStatus {
