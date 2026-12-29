@@ -36,7 +36,6 @@ import {
   Shell,
   Empty,
   Avatar,
-  PageMark,
   menu,
   useApp,
   platforms,
@@ -65,6 +64,9 @@ import { EmailReturn, readEmailReturn } from "./emailReturn";
 import { InstallProvider } from "./install";
 import { openPortal } from "./boot";
 import "./flight.css";
+import "./compass.css";
+import "./moments.css";
+import { Explore } from "./explore";
 
 import { problemPage } from "../server/problem-page.mjs";
 const SkillMap = React.lazy(() =>
@@ -326,35 +328,78 @@ function App() {
   }, [attempt, secret]);
   useEffect(() => {
     if (!d) return;
-    const poll = setInterval(async () => {
-      if (document.hidden || saving.current) return;
-      let n = ++serial.current;
+    let stopped = false;
+    let request: AbortController | undefined;
+    let last = 0;
+    // Only revalidate private records in the foreground. Never replay a write.
+    async function refresh() {
+      if (
+        !d ||
+        document.hidden ||
+        saving.current ||
+        request ||
+        stopped ||
+        navigator.onLine === false ||
+        Date.now() - last < 1000
+      )
+        return;
+      const current = new AbortController();
+      request = current;
+      const timeout = window.setTimeout(() => current.abort(), 30000);
+      last = Date.now();
+      const n = ++serial.current;
       try {
-        const v = await api("load", {
-          rev: d.rev,
-          actor: d.me.id,
-          streakDay: d.streaks?.today,
-        });
-        if (v.unchanged) {
-          if (n === serial.current) E("");
-          return;
-        }
-        if (n !== serial.current) return;
-        if (v.expired || v.data.me.id !== d.me.id) {
+        const v = await api(
+          "load",
+          { rev: d.rev, actor: d.me.id, streakDay: d.streaks?.today },
+          current.signal,
+        );
+        if (stopped || current !== request || n !== serial.current) return;
+        if (v.expired || (!v.unchanged && v.data?.me?.id !== d.me.id)) {
           set(null);
           B({});
           enter(true);
           E("Your session changed. Sign in again.");
-        } else {
-          set(v.data);
-          E("");
+          return;
         }
+        if (!v.unchanged) set(v.data);
+        if (navigator.onLine) E("");
       } catch (e: any) {
-        if (e.message.includes("access has changed")) exit(true);
-        E("Refresh paused. " + e.message);
+        if (stopped || current !== request || n !== serial.current) return;
+        if (e.message.includes("access has changed")) {
+          void exit(true);
+          return;
+        }
+        E(
+          current.signal.aborted
+            ? "Refresh timed out. Retrying automatically."
+            : "Refresh paused. " + e.message,
+        );
+      } finally {
+        clearTimeout(timeout);
+        if (current === request) request = undefined;
       }
-    }, 12000);
-    return () => clearInterval(poll);
+    }
+    const poll = window.setInterval(refresh, 12000);
+    document.addEventListener("visibilitychange", refresh);
+    window.addEventListener("online", refresh);
+    window.addEventListener("focus", refresh);
+    const offline = () => {
+      request?.abort();
+      request = undefined;
+      last = 0;
+      E("Offline. Showing the last campus update. Reconnect to refresh.");
+    };
+    window.addEventListener("offline", offline);
+    return () => {
+      stopped = true;
+      request?.abort();
+      clearInterval(poll);
+      document.removeEventListener("visibilitychange", refresh);
+      window.removeEventListener("online", refresh);
+      window.removeEventListener("focus", refresh);
+      window.removeEventListener("offline", offline);
+    };
   }, [d?.me.id, d?.rev, d?.streaks?.today]);
   if (setupEntry && !d && (!secret || !ready))
     return (
@@ -449,9 +494,10 @@ function Content() {
     );
   if (page === "Leaderboard") return <Leaderboard />;
   if (page === "Sign-in links") return <RoleLinks />;
-  if (page === "Quiz studio") return <Studio key={d.me.id} />;
+  if (page === "Quiz studio") return <Studio key={d.me.id + ":" + id} />;
   if (page === "Overview") return <Home />;
-  if (page === "Platform Hub") return <Hub />;
+  if (page === "Platform Hub")
+    return <Hub key={isStudent(d.me) ? "personal" : id} />;
   if (page === "Course library") return <LibraryPage key={id} />;
   if (page === "Projects")
     return (
@@ -608,50 +654,8 @@ export function Dialog({ kind, x }: { kind: string; x: Obj }) {
       </div>
     );
   } else if (kind === "Search") {
-    const matches = [
-      ...menu(d.me.role, !!d.roleLinks || d.demo).map((page) => ({
-        title: page,
-        page,
-        id: "",
-      })),
-      ...d.events.map((e) => ({ title: e.title, page: "Discover", id: e.id })),
-    ].filter((entry) =>
-      entry.title.toLowerCase().includes(q.trim().toLowerCase()),
-    );
-    inside = (
-      <div className="searchResults">
-        <input
-          type="search"
-          placeholder="Search pages and events"
-          aria-label="Search pages and events"
-          value={q}
-          onChange={(e) => search(e.target.value)}
-          onKeyDown={(e) => {
-            if (
-              e.key === "Enter" &&
-              !e.nativeEvent.isComposing &&
-              matches.length
-            )
-              go(matches[0].page, matches[0].id);
-          }}
-        />
-        {matches.length === 0 && (
-          <p role="status">No matching pages or events. Try another name.</p>
-        )}
-        {matches.slice(0, 30).map((e) => (
-          <button
-            key={e.id || e.title}
-            className="listrow"
-            onClick={() => go(e.page, e.id)}
-          >
-            <PageMark page={e.page} />
-            <span className="grow">{e.title}</span>
-            {e.id && <small>Event</small>}
-            <ChevronRight />
-          </button>
-        ))}
-      </div>
-    );
+    title = "Explore SkillTrail";
+    inside = <Explore />;
   } else if (kind === "Notice") {
     title = x.title;
     inside = (

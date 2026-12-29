@@ -2,8 +2,11 @@ import { siteName } from "./history";
 import { Streaks } from "./streaks";
 import { EmailSetup } from "./emailSetup";
 import { StudyPlan } from "./learning";
+import { RankMovement } from "./moments";
 import { RankCup } from "./awards";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { Metrics } from "./breakdown";
+import { followingEvents } from "./progress";
 import {
   useApp,
   Title,
@@ -475,45 +478,29 @@ export function Leaderboard() {
     </>
   );
 }
-export function Metrics() {
-  const { d, go } = useApp();
-  const list: Obj[] =
-    d.me.role === "Student"
-      ? d.ranks.list.filter((x: Obj) => x.me)
-      : d.ranks.list;
-  const sums = (key: string) => list.reduce((n, x) => n + x[key], 0);
-  return (
-    <section className="metrics">
-      {[
-        ["Registrations", "registered", CalendarDays],
-        ["Contests attended", "attended", Trophy],
-        ["Problems solved", "problems", Code2],
-        ["Quiz answers correct", "solved", Target],
-      ].map(([label, k, I]: any, i) => (
-        <button
-          key={k}
-          onClick={() => go(i === 3 ? "Quiz studio" : "Leaderboard")}
-        >
-          <div className={"statMark c" + i}>
-            <I size={21} />
-          </div>
-          <div>
-            <small>{label}</small>
-            <strong>{sums(k).toLocaleString("en-IN")}</strong>
-          </div>
-        </button>
-      ))}
-    </section>
-  );
-}
 export function StudentHub() {
   const { d, go } = useApp(),
     m = d.me;
-  const list = d.events
-    .filter((e) => !e.cancelled && !e.draft && e.starts > Date.now())
-    .sort((a, b) => a.starts - b.starts);
-  const next = list[0],
-    my = d.ranks.list.findIndex((x: Obj) => x.me);
+  const [clock, tick] = useState(Date.now);
+  const now = Date.now();
+  const { featured: next, remaining: list } = followingEvents(d.events, now);
+  const live = !!next && next.starts <= now;
+  const boundary = live ? next.ends : next?.starts;
+  useEffect(() => {
+    const update = () => tick(Date.now());
+    const t = boundary
+      ? setTimeout(
+          update,
+          Math.min(2147483000, Math.max(0, boundary - Date.now()) + 50),
+        )
+      : undefined;
+    document.addEventListener("visibilitychange", update);
+    return () => {
+      clearTimeout(t);
+      document.removeEventListener("visibilitychange", update);
+    };
+  }, [clock, boundary]);
+  const my = d.ranks.list.findIndex((x: Obj) => x.me);
   const c = d.classes[0],
     staff = c?.staffNames;
   return (
@@ -537,12 +524,16 @@ export function StudentHub() {
       <div className="hubGrid">
         <section className="kitHero">
           <div className="eyeline">
-            <Sparkles size={15} /> {next ? "UP NEXT" : "QUIZ STUDIO"}
+            <Sparkles size={15} />{" "}
+            {live ? "LIVE NOW" : next ? "UP NEXT" : "QUIZ STUDIO"}
           </div>
           <h2>{next?.title || "Build your practice streak"}</h2>
           <p>
             {next
-              ? when(next.starts, true) + " IST · " + next.platform
+              ? (live ? "Ends " : "") +
+                when(live ? next.ends : next.starts, true) +
+                " IST · " +
+                next.platform
               : "Pick a course and start a five-question round."}
           </p>
           <button
@@ -560,6 +551,7 @@ export function StudentHub() {
           <RankCup />
           <span>College rank</span>
           <strong>{my < 0 ? "—" : "#" + (my + 1)}</strong>
+          <RankMovement />
           <div>
             {d.ranks.list[my]?.points || 0} points · {d.ranks.list.length}{" "}
             learners
@@ -576,7 +568,7 @@ export function StudentHub() {
       </div>
       <div className="hubGrid">
         <Card
-          title="Upcoming events"
+          title={next ? "More campus events" : "Campus events"}
           action={
             <div className="row">
               <button className="text" onClick={() => go("Calendar")}>
@@ -609,7 +601,7 @@ export function StudentHub() {
               <ChevronRight size={17} />
             </button>
           ))}
-          {!list.length && <Empty>Your next event will appear here.</Empty>}
+          {!list.length && <Empty>No other campus events are scheduled.</Empty>}
         </Card>
         <Platforms mini />
       </div>

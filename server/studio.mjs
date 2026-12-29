@@ -1,4 +1,4 @@
-import { scopes } from "./kit.mjs";
+import { scopes, watchStandings } from "./kit.mjs";
 import { readFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { assert, text, addNotice, audit } from "./campus.mjs";
@@ -69,6 +69,8 @@ function pack(run, l) {
         const q = byId.get(ids[j]);
         return {
           topic: q.topic,
+          level: q.level,
+          firstSolve: r.firstSolve,
           right: r.right,
           correct: q.choices[q.correct],
           selected: q.choices[r.choice],
@@ -330,12 +332,16 @@ export function practice(d, m, b) {
     );
     const right = b.choice === q.correct;
     const a = (l.answers[q.id] ??= { correct: 0, tries: 0 });
+    const firstSolve = right && a.correct === 0;
+    const finish =
+      firstSolve && learner(m) ? watchStandings(d, m.id) : undefined;
     a.time = Date.now();
     a.tries++;
     a.last = right;
     if (right) a.correct++;
     l.streak = right ? l.streak + 1 : 0;
-    run.results.push({ right, choice: b.choice });
+    finish?.();
+    run.results.push({ right, choice: b.choice, firstSolve });
     if (run.results.length === run.ids.length) {
       const summary = {
         at: Date.now(),

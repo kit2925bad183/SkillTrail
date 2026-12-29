@@ -1,5 +1,5 @@
 import { consent, whatsappAllowed, welcomeMessage } from "./whatsapp.mjs";
-import { collegeName, phone, learners } from "./kit.mjs";
+import { collegeName, phone, learners, watchStandings } from "./kit.mjs";
 import { randomInt, timingSafeEqual, scrypt } from "node:crypto";
 import { promisify } from "node:util";
 import {
@@ -533,7 +533,9 @@ export async function identify({
       m.prefs.sms = !!b.sms;
       m.emailVerifiedAt = Date.now();
     }
+    const finish = learners(m) ? watchStandings(d) : undefined;
     m.account = account.id;
+    finish?.();
     if (b.whatsapp) {
       if (m.phone !== mobile) m.prefs.sms = false;
       m.phone = mobile;

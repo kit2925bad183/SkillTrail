@@ -1,6 +1,8 @@
 import { Streaks } from "./streaks";
 import { RoleAction } from "./learning";
-import { StudentHub, Metrics } from "./kit";
+import { ClassPlace } from "./moments";
+import { StudentHub } from "./kit";
+import { Metrics } from "./breakdown";
 import { StudioLink } from "./studio";
 import { useState } from "react";
 import {
@@ -478,6 +480,7 @@ export function Home() {
           ]}
         />
       </div>
+      {cr && <ClassPlace />}
       <Metrics />
       {cr && <Streaks compact />}
       <StudioLink />

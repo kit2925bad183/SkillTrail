@@ -1,4 +1,5 @@
-import { PublicActivity } from "./public-activity";
+import { profileState } from "./progress";
+import { Radio } from "lucide-react";
 import { useEffect, useState, type CSSProperties } from "react";
 import {
   ArrowRight,
@@ -94,7 +95,15 @@ function useSchedule(enabled: boolean) {
   useEffect(() => {
     if (!active) return;
     const c = new AbortController();
+    let busy = false,
+      last = 0;
     async function read() {
+      if (busy || document.hidden || Date.now() - last < 60000) return;
+      if (navigator.onLine === false) {
+        update({ events: [], unavailable: true });
+        return;
+      }
+      busy = true;
       try {
         const result = await api(
           "contestSchedule",
@@ -102,14 +111,23 @@ function useSchedule(enabled: boolean) {
           c.signal,
         );
         if (!Array.isArray(result.events)) throw Error();
-        if (!c.signal.aborted) update(result);
+        if (!c.signal.aborted) {
+          last = Date.now();
+          update(result);
+        }
       } catch {
         if (!c.signal.aborted) update({ events: [], unavailable: true });
+      } finally {
+        busy = false;
       }
     }
     void read();
     const timer = window.setInterval(read, 600000);
+    document.addEventListener("visibilitychange", read);
+    window.addEventListener("online", read);
     return () => {
+      document.removeEventListener("visibilitychange", read);
+      window.removeEventListener("online", read);
       c.abort();
       window.clearInterval(timer);
     };
@@ -398,23 +416,329 @@ function SourceLinks({
   );
 }
 
+function FeedNote({ feed }: { feed?: Obj }) {
+  return (
+    <small role="status">
+      {!feed ? (
+        "Checking public contests…"
+      ) : feed.preview ? (
+        "Sample KIT schedule"
+      ) : feed.unavailable ? (
+        "Public dates unavailable. Showing KIT events only."
+      ) : (
+        <>
+          Public dates from{" "}
+          <a
+            href="https://contest-hive.github.io/docs/platforms/all"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Contest Hive
+          </a>{" "}
+          ·{" "}
+          {feed.stale
+            ? "Last saved update"
+            : feed.partial
+              ? "Partial update"
+              : "Updated"}{" "}
+          {stamp(feed.updated)} IST
+        </>
+      )}
+    </small>
+  );
+}
+// Keep the overview compact. Full history, external resources and the
+// course catalogue live in their respective tabs.
+function Overview({
+  events,
+  rows,
+  feed,
+  now,
+}: {
+  events: Obj[];
+  rows: Result[];
+  feed?: Obj;
+  now: number;
+}) {
+  const { d, go, open, checks } = useApp();
+  const [expanded, more] = useState(false);
+  const [filter, choose] = useState("");
+  const accounts = d.items.filter(
+    (a) => a.kind === "Account" && a.member === d.me.id,
+  );
+  const history = contestHistory(rows, d.events);
+  const stats = contestsFor(history, events, now);
+  const enrolled = (e: Obj) => e.mine?.status === "Registered";
+  const types = [...new Set<string>(events.map((e) => e.type))];
+  if (filter && !["registered", "live", ...types].includes(filter))
+    types.push(filter);
+  const schedule = events.filter(
+    (e) =>
+      !filter ||
+      (filter === "registered"
+        ? enrolled(e)
+        : filter === "live"
+          ? e.starts <= now
+          : e.type === filter),
+  );
+  const hackathons = rows.filter(
+    (r) =>
+      r.source === "KIT" &&
+      ["Hackathon", "Project competition"].includes(r.eventType || "") &&
+      r.status === "Attended",
+  ).length;
+  const courses = catalog.filter((c) =>
+    c.lessons.every((l) => d.me.lessons?.[l.id]),
+  ).length;
+  const routes = [
+    {
+      title: "Coding contests",
+      count: total(stats.attended),
+      text: "attended",
+      action: "coding",
+      Icon: Trophy,
+      color: "#225fba",
+      sub:
+        stats.solved == null
+          ? "Solves unavailable"
+          : total(stats.solved) +
+            (stats.unknown ? " known" : "") +
+            " contest solves",
+    },
+    {
+      title: "Hackathons & projects",
+      count: total(hackathons),
+      text: "verified",
+      action: "hackathons",
+      Icon: Rocket,
+      color: "#7740bc",
+      sub:
+        events.filter((e) =>
+          ["Hackathon", "Project competition"].includes(e.type),
+        ).length + " open or upcoming",
+    },
+    {
+      title: "Course progress",
+      count: total(courses),
+      text: "of " + catalog.length + " complete",
+      action: "courses",
+      Icon: BookOpen,
+      color: "#007563",
+      sub:
+        catalog.flatMap((c) => c.lessons).filter((l) => d.me.lessons?.[l.id])
+          .length + " lessons finished",
+    },
+  ];
+  return (
+    <>
+      <div className="pulsePaths">
+        {routes.map(({ title, count, text, action, Icon, color, sub }) => (
+          <button
+            key={action}
+            className="pulsePath"
+            style={accent(color)}
+            onClick={() => go("Platform Hub", action)}
+          >
+            <span className="pathGlyph">
+              <Icon size={22} />
+            </span>
+            <span className="pathName">{title}</span>
+            <ArrowRight size={17} />
+            <span className="pathCount">
+              <b>{count}</b> {text}
+            </span>
+            <small>{sub}</small>
+          </button>
+        ))}
+      </div>
+      <section
+        className="oppBlock pulseTable"
+        style={accent("#027969")}
+        aria-label="Platform tracker"
+      >
+        <div className="oppHeader">
+          <h2>
+            <Radio />
+            Platform tracker
+          </h2>
+          <button
+            className="text"
+            onClick={() => go("Platform Hub", "activity")}
+          >
+            Full history <ArrowRight size={16} />
+          </button>
+        </div>
+        {accounts.length ? (
+          <>
+            <div className="pulseGrid columnNames" aria-hidden="true">
+              <span>Account</span>
+              <span>Tracking</span>
+              <span>Last update · IST</span>
+              <span>Public activity</span>
+              <span>Next contest · IST</span>
+            </div>
+            {accounts.slice(0, expanded ? accounts.length : 4).map((a) => {
+              const state = profileState(a, !!d.clist);
+              const syncing =
+                checks[a.id + "/" + a.name + "/" + a.detail] === "Checking…";
+              const next = events.find(
+                (e) => e.type === "Coding contest" && e.platform === a.name,
+              );
+              const publicCount =
+                a.historyAt || a.rounds?.length ? a.rounds?.length || 0 : null;
+              const activity =
+                a.sync?.repositories != null
+                  ? (a.sync.pushes ?? "—") + " pushes"
+                  : a.sync?.solved != null
+                    ? a.sync.solved + " solved"
+                    : publicCount !== null
+                      ? publicCount + " contests"
+                      : "—";
+              return (
+                <button
+                  className="pulseGrid pulseRow"
+                  key={a.id}
+                  onClick={() => go("Platform Hub", "activity/" + a.name)}
+                  aria-label={"View " + a.name + " results"}
+                >
+                  <span className="pulseWho">
+                    <PlatformLogo name={a.name} />
+                    <span>
+                      <strong>{a.name}</strong>
+                      <small>@{a.detail}</small>
+                    </span>
+                  </span>
+                  <span
+                    className="sourcePip"
+                    data-tone={syncing ? "info" : state.tone}
+                    title={state.note}
+                  >
+                    {syncing ? "Checking…" : state.label}
+                  </span>
+                  <span
+                    title={
+                      state.last ? when(state.last, true) + " IST" : state.note
+                    }
+                  >
+                    <small>Last update · IST</small>
+                    {state.last ? stamp(state.last) : "—"}
+                  </span>
+                  <span>
+                    <small>Public activity</small>
+                    {activity}
+                  </span>
+                  <span title={next?.title}>
+                    <small>Next contest · IST</small>
+                    {next
+                      ? next.starts <= now
+                        ? "Live now"
+                        : stamp(next.starts)
+                      : !feed && calendars.has(a.name)
+                        ? "Checking…"
+                        : "—"}
+                  </span>
+                  <ChevronRight size={17} />
+                </button>
+              );
+            })}
+            <div className="pulseNote">
+              <small>
+                Select an account to see its records. A dash means data is
+                unavailable.
+              </small>
+              {accounts.length > 4 && (
+                <button
+                  className="text"
+                  aria-expanded={expanded}
+                  onClick={() => more(!expanded)}
+                >
+                  {expanded
+                    ? "Show fewer"
+                    : "All " + accounts.length + " accounts"}
+                </button>
+              )}
+            </div>
+          </>
+        ) : (
+          <div className="pulseEmpty">
+            <div className="pulseStack">
+              {["Codeforces", "CodeChef", "LeetCode"].map((n) => (
+                <PlatformLogo key={n} name={n} />
+              ))}
+            </div>
+            <div>
+              <strong>Start with a public username</strong>
+              <small>
+                Bring your available contest history and practice into
+                SkillTrail.
+              </small>
+            </div>
+            <button className="linebtn" onClick={() => open("Account")}>
+              Connect account <ArrowRight size={15} />
+            </button>
+          </div>
+        )}
+      </section>
+      <section
+        className="oppBlock"
+        aria-label="Combined schedule"
+        style={accent("#3056a6")}
+      >
+        <div className="oppHeader">
+          <h2>
+            <CalendarClock />
+            Event schedule
+          </h2>
+          <select
+            aria-label="Schedule filter"
+            value={filter}
+            onChange={(e) => choose(e.target.value)}
+          >
+            <option value="">All events</option>
+            <option value="live">Live now</option>
+            <option value="registered">Registered at KIT</option>
+            {types.map((type) => (
+              <option key={type}>{type}</option>
+            ))}
+          </select>
+        </div>
+        {schedule.length ? (
+          <EventRows key={filter} events={schedule} now={now} />
+        ) : (
+          <p className="oppEmpty">
+            {!feed
+              ? "Checking schedules…"
+              : filter
+                ? "No matches for this filter."
+                : "There are no events on the current schedule."}
+          </p>
+        )}
+        <div className="oppFoot">
+          <FeedNote feed={feed} />
+          <button className="text" onClick={() => go("Calendar")}>
+            Campus calendar <ArrowRight size={15} />
+          </button>
+        </div>
+      </section>
+    </>
+  );
+}
+
 function Coding({
   events,
   rows,
   feed,
   site,
   now,
-  full,
 }: {
   events: Obj[];
   rows: Result[];
   feed?: Obj;
   site: string;
   now: number;
-  full: boolean;
 }) {
   const { go, d, open } = useApp();
-  const [expanded, show] = useState(false);
+
   const past = contestHistory(rows, d.events);
   const schedule = events.filter((e) => e.type === "Coding contest");
   const sites = [
@@ -498,6 +822,17 @@ function Coding({
                 <small>
                   {next.platform} · {stamp(next.starts)} IST
                 </small>
+                <div className="oppAction">
+                  <Registration key={next.id} event={next} now={now} />
+                  {!next.external && (
+                    <button
+                      className="oppDetails"
+                      onClick={() => go("Discover", next.id)}
+                    >
+                      Details
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
           ) : (
@@ -509,10 +844,11 @@ function Coding({
           )}
         </div>
       </div>
-      <PublicActivity
-        profiles={profiles.filter((a) => !scope || a.name === scope)}
+      <EventRows
+        key={scope}
+        events={stats.events.filter((e) => e.id !== next?.id)}
+        now={now}
       />
-      <EventRows key={scope} events={stats.events} now={now} />
       {feed && !next && (!scope || calendars.has(scope)) && (
         <div className="oppFoot">
           <small>Check the organizer’s calendar for new dates.</small>
@@ -523,34 +859,7 @@ function Coding({
         </div>
       )}
       <div className="oppFoot">
-        <small role="status">
-          {!feed ? (
-            "Checking public contests…"
-          ) : feed.preview ? (
-            "Sample KIT schedule"
-          ) : feed.unavailable ? (
-            "Public dates unavailable. Showing KIT events only."
-          ) : (
-            <>
-              Public dates from{" "}
-              <a
-                href="https://contest-hive.github.io/docs/platforms/all"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Contest Hive
-              </a>{" "}
-              ·{" "}
-              {feed.stale
-                ? "Last saved update"
-                : feed.partial
-                  ? "Partial update"
-                  : "Updated"}{" "}
-              {stamp(feed.updated)} IST
-            </>
-          )}
-          {!!stats.events.length && " · Check availability with the organizer."}
-        </small>
+        <FeedNote feed={feed} />
         <button className="text" onClick={view}>
           View results <ArrowRight />
         </button>
@@ -573,42 +882,31 @@ function Coding({
         <>
           <div className="oppHeading">
             <h3>By platform</h3>
-            {summary.length > 3 && !full && (
-              <button
-                className="text"
-                aria-expanded={expanded}
-                onClick={() => show(!expanded)}
-              >
-                {expanded ? "Show fewer" : "Show all " + summary.length}
-              </button>
-            )}
           </div>
           <div className="oppCompare">
-            {summary
-              .slice(0, full || expanded ? summary.length : 3)
-              .map((x) => (
-                <button
-                  key={x.name}
-                  style={tone(x.name)}
-                  onClick={() => choose(x.name)}
-                >
-                  <span>
-                    <PlatformLogo name={x.name} />
-                    <strong>{x.name}</strong>
-                    <ChevronRight />
-                  </span>
-                  <b>
-                    {x.attended} attended · {total(x.solved)} solved
-                  </b>
-                  <small>
-                    {x.next
-                      ? "Next · " + stamp(x.next.starts) + " IST"
-                      : feed
-                        ? "No upcoming date listed"
-                        : "Checking dates…"}
-                  </small>
-                </button>
-              ))}
+            {summary.map((x) => (
+              <button
+                key={x.name}
+                style={tone(x.name)}
+                onClick={() => choose(x.name)}
+              >
+                <span>
+                  <PlatformLogo name={x.name} />
+                  <strong>{x.name}</strong>
+                  <ChevronRight />
+                </span>
+                <b>
+                  {x.attended} attended · {total(x.solved)} solved
+                </b>
+                <small>
+                  {x.next
+                    ? "Next · " + stamp(x.next.starts) + " IST"
+                    : feed
+                      ? "No upcoming date listed"
+                      : "Checking dates…"}
+                </small>
+              </button>
+            ))}
           </div>
         </>
       )}
@@ -618,13 +916,11 @@ function Coding({
         label="Past contests"
         expanded={!!scope}
       />
-      {full && (
-        <small className="oppNote">
-          Totals include verified KIT contests, public rounds and self-reported
-          entries. Only KIT verification earns contest points. A dash means
-          solve counts are unavailable.
-        </small>
-      )}
+      <small className="oppNote">
+        Totals include verified KIT contests, public rounds and self-reported
+        entries. Only KIT verification earns contest points. A dash means solve
+        counts are unavailable.
+      </small>
     </section>
   );
 }
@@ -834,22 +1130,20 @@ export function LearnerHub() {
           </button>
         ))}
       </div>
-      {coding && (
+      {!tab && <Overview events={events} rows={rows} feed={feed} now={time} />}
+      {tab === "coding" && (
         <Coding
           events={events}
           now={time}
           rows={rows}
           site={site}
           feed={feed}
-          full={!!tab}
         />
       )}
-      {(!tab || tab === "hackathons") && (
+      {tab === "hackathons" && (
         <Hackathons events={events} now={time} rows={rows} />
       )}
-      {(!tab || tab === "courses") && (
-        <Courses events={events} now={time} rows={rows} />
-      )}
+      {tab === "courses" && <Courses events={events} now={time} rows={rows} />}
       {tab === "activity" && (
         <Results
           key={id}

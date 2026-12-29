@@ -58,13 +58,25 @@ An administrator can delete other accounts in this college. Invitations expire a
 
 New classes require a different teacher for each position. A department is established by the administrator or by assigning its name to an HoD. Faculty invitations can be selected during setup. Activate both before use. If a teacher is removed, assign a replacement through Classes. Prior installations with only one teacher need to fill their second position.
 
+## Explore SkillTrail
+
+Use the search button or **Ctrl + K** inside the app. The guide shows tools available to your role. Search by task, page, course or campus event. Learners can also type a platform name to open the corresponding results. Press Enter to open the first match.
+
+Select a total on **Overview** to see what contributes to it. Students can open the related KIT events or jump to the quiz course. For staff and representatives, the same totals open a searchable breakdown within the scope of their role. Ranking totals use KIT verification. The personal contest overview also includes public rounds and self-reported results, so these totals can differ.
+
+The open dashboard rechecks the campus record every 12 seconds and on returning to the tab or reconnecting. The number of external submissions only changes when SkillTrail receives a new profile update. Account refreshes follow the separate schedule below.
+
 ## Skill Map
 
 Open **Skill Map** from Overview, the main menu or Platform Hub. On mobile, tap **More** to see the menu. The [Skill Map guide](docs/SKILL-MAP.md) covers all seven roles, practice sheets, private portfolios, activity sources and the optional Quick Save browser extension.
 
 ## Platform Hub
 
-Students and class representatives start in **All in one**. Use **Coding platforms**, **Hackathons** or **Courses** for one section at a time. **Profiles & streaks** holds the account directory and calendars. Linking a profile opens its **Activity & results** view.
+Students and class representatives start in **All in one**. The three summaries lead to the detailed sections. Select a linked account in **Platform tracker** to view its history, then select a KIT or personal total to filter the records below. **Event schedule** combines public listings and KIT events. Filter by category, live events or confirmed registrations.
+
+In **Student connections**, authorized staff can filter by class, name, register number and platform. Select **Needs attention** for partial or failed updates, **Paused** for paused accounts or **Not linked** to find missing connections. The count filters apply to the student list, class activity and CSV. Expand a student and choose **Results** beside one service or **View results** for the whole selection.
+
+Use **Coding platforms**, **Hackathons** or **Courses** for one section at a time. **Profiles & streaks** holds the account directory and calendars. Linking a profile opens its **Activity & results** view.
 
 - **Coding platforms** shows total contests attended, known problems solved in those contests and the next scheduled round in IST. Select a platform card or use the dropdown for that platform alone. Expand **Past contests** for dates, sources, solves, ranks and ratings when available.
 - These personal totals include verified KIT coding contests, public rounds and self-reported results. Entries matching by platform, title and India date are combined across sources. A matching official contest link also connects a KIT event with a public result. Preference goes to KIT, then public, then personal records. Different names or dates can still produce separate entries. A dash means the solve count is unavailable. Activity & results retains the original records. Only KIT verification contributes contest points to the leaderboard.
@@ -133,6 +145,12 @@ Course library includes 24 examples with explanations and short exercises across
 Each of Java, Python, C, C++ and DSA in Java has 70 Easy, 65 Medium and 65 Hard questions. Every course includes 20 conceptual questions and 180 executable examples across 36 problem families. Code blocks assume standard imports and a surrounding function. Study lab adds 30 questions in six subjects with explanations. The server grades all answers. Personal review, bookmarks and the latest 12 rounds are available in Quiz studio.
 
 Class Sprint, Department Cup and KIT Champions rank active learners by points. A verified contest gives 20, each teacher-confirmed contest problem gives 5, and each distinct solved course question gives 1. Ties use verified attendance then name. A learner's contest registration, external account link, repeat quiz answer or Study lab response adds no points on its own. Class reps and teachers receive only their own class data. HoDs are limited to their department. Other learners see a name, section and score breakdown in standings. Their email, mobile, submissions and passwords are excluded.
+
+### Learning milestones and rank changes
+
+The Course library celebrates a newly finished lesson, a whole course and the final lesson across the library. Study lab recognises completed topics. Quiz studio shows feedback, a score ring and points for distinct new solves. Replaying a solved question cannot earn another point. An older round may have no breakdown of new points. Motion follows the device's reduced motion setting.
+
+Overview shows the latest change in position after this update. A student sees their college position. A class rep sees their class position. The arrow, number of places and face describe the direction, with the previous position and date underneath. There is no indicator before a first change. The server retains one movement per learner, so reopening the app on another device shows the same change. A roster update, a corrected contest result or another learner's score can also move a rank.
 
 ## Class registration and reports
 

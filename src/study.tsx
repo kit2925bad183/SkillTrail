@@ -1,11 +1,13 @@
+import { AnswerNote, TopicWin } from "./moments";
 import { useState } from "react";
 import { Card, useApp, type Obj, Chip } from "./core";
-import { BookOpen, Lightbulb, ArrowRight, Sparkles, Check } from "lucide-react";
+import { BookOpen, Lightbulb, ArrowRight, Check } from "lucide-react";
 export function Study() {
   const { d, act, busy } = useApp(),
     topics = d.study as Obj[];
   const [at, set] = useState(0),
-    [pos, page] = useState(0);
+    [pos, page] = useState(0),
+    [checked, mark] = useState<number | null>(null);
   const topic = topics[at],
     q = topic.questions[pos],
     seen = q.choice !== undefined,
@@ -26,6 +28,7 @@ export function Study() {
             aria-pressed={at === i}
             key={i}
             onClick={() => {
+              mark(null);
               set(i);
               page(0);
             }}
@@ -41,7 +44,14 @@ export function Study() {
           <p>{topic.summary}</p>
           <div className="qoptions">
             {topic.questions.map((x: Obj, i: number) => (
-              <button key={i} aria-pressed={pos === i} onClick={() => page(i)}>
+              <button
+                key={i}
+                aria-pressed={pos === i}
+                onClick={() => {
+                  mark(null);
+                  page(i);
+                }}
+              >
                 {x.choice !== undefined && x.choice === x.correct ? (
                   <Check size={16} />
                 ) : (
@@ -59,30 +69,42 @@ export function Study() {
                   q.correct === i ? "right" : q.choice === i ? "wrong" : ""
                 }
                 disabled={busy || won}
-                onClick={() => act("study", { id: q.id, choice: i })}
+                onClick={async () => {
+                  const r = await act("study", { id: q.id, choice: i });
+                  if (!r.error) mark(q.id);
+                }}
               >
                 <b>{"ABCD"[i]}</b>
                 {x}
               </button>
             ))}
           </div>
-          {seen && (
-            <section
-              role="status"
-              className={"qfeedback " + (won ? "great" : "retry")}
-            >
-              {won ? <Sparkles /> : <Lightbulb />}
-              <div className="grow">
-                <h3>{won ? "Excellent!" : "Try again"}</h3>
+          {seen &&
+            (won &&
+            checked === q.id &&
+            complete(topic) === topic.questions.length ? (
+              <TopicWin
+                name={topic.title}
+                all={topics.every((t) => complete(t) === t.questions.length)}
+              >
+                <p>{q.why}</p>
+              </TopicWin>
+            ) : (
+              <AnswerNote
+                key={q.id}
+                right={won}
+                index={pos + at}
+                title={won ? undefined : "Try again"}
+              >
                 {q.why}
-              </div>
-            </section>
-          )}
+              </AnswerNote>
+            ))}
           <div className="between">
             <small>Practice only · No ranking points</small>
             <button
               className="primary"
               onClick={() => {
+                mark(null);
                 if (pos === 4) set((at + 1) % topics.length);
                 page((pos + 1) % 5);
               }}

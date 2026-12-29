@@ -1,3 +1,5 @@
+import { LessonWin } from "./moments";
+import { groupConnections, profileState } from "./progress";
 import { PublicActivity } from "./public-activity";
 import { activityLabel } from "./activity";
 import { TrackingPanel } from "./tracking";
@@ -168,11 +170,13 @@ export function LibraryPage() {
         : "",
     ),
     [answer, write] = useState(""),
+    [checked, mark] = useState(""),
     [feedback, tell] = useState(""),
     [tab, change] = useState("Common courses");
   const selected = catalog.find((c) => c.lessons.some((l) => l.id === current));
   function choose(id: string) {
     pick(id);
+    mark("");
     write("");
     tell("");
     window.scrollTo(0, 0);
@@ -180,8 +184,15 @@ export function LibraryPage() {
   if (selected) {
     const at = selected.lessons.findIndex((x) => x.id === current),
       lesson = selected.lessons[at],
-      next = selected.lessons[at + 1],
-      finished = !!done[lesson.id];
+      finished = !!done[lesson.id],
+      completed = selected.lessons.filter((l) => done[l.id]).length,
+      won = learner && finished && checked === lesson.id,
+      next = won
+        ? [
+            ...selected.lessons.slice(at + 1),
+            ...selected.lessons.slice(0, at),
+          ].find((l) => !done[l.id])
+        : selected.lessons[at + 1];
     return (
       <>
         <Title title={selected.name} sub={selected.summary}>
@@ -228,12 +239,9 @@ export function LibraryPage() {
               <form
                 onSubmit={async (e) => {
                   e.preventDefault();
-                  const r = await act(
-                    "lesson",
-                    { id: lesson.id, answer },
-                    "Well done! Progress saved.",
-                  );
-                  if (r.error)
+                  const r = await act("lesson", { id: lesson.id, answer });
+                  if (!r.error) mark(lesson.id);
+                  else
                     tell(
                       r.error === "Try the exercise again."
                         ? "Try again. Trace each line from the top."
@@ -257,6 +265,17 @@ export function LibraryPage() {
                   Check answer
                 </button>
               </form>
+            ) : won ? (
+              <LessonWin
+                name={selected.name}
+                completed={completed}
+                total={selected.lessons.length}
+                allDone={steps.every((l) => !!done[l.id])}
+              >
+                <div className="lessonReason">
+                  <strong>Correct · {lesson.answer}</strong> {lesson.why}
+                </div>
+              </LessonWin>
             ) : (
               <div className="solution" role="status">
                 <strong>
@@ -446,14 +465,20 @@ export function LibraryPage() {
   );
 }
 function Tracking() {
-  const { d } = useApp(),
+  const { d, id } = useApp(),
     list: Obj[] = d.platformReport || [];
   const [query, find] = useState(""),
     [site, platform] = useState(""),
     [section, group] = useState(""),
-    [status, filter] = useState(""),
+    [status, filter] = useState<keyof ReturnType<typeof groupConnections>>(
+      id === "issues"
+        ? "Needs attention"
+        : id === "unlinked"
+          ? "Not linked"
+          : "All students",
+    ),
     [page, move] = useState(0);
-  const [detail, inspect] = useState<Obj>();
+  const [detail, inspect] = useState<{ student: Obj; name: string }>();
   const campus = (student: Obj) =>
     totals(
       campusHistory(d.events, student.id).filter(
@@ -470,10 +495,8 @@ function Tracking() {
   );
   const accounts = (x: Obj): Obj[] =>
     x.profiles.filter((a: Obj) => !site || a.name === site);
-  const connected = base.filter((x) => accounts(x).length).length;
-  const rows = base.filter(
-    (x) => !status || (status === "Linked") === !!accounts(x).length,
-  );
+  const groups = groupConnections(base, site, !!d.clist);
+  const rows = groups[status];
   const start =
     Math.min(page, Math.max(0, Math.ceil(rows.length / 20) - 1)) * 20;
   function exportFile() {
@@ -612,33 +635,41 @@ function Tracking() {
             <option key={n}>{n}</option>
           ))}
         </select>
-        <select
-          aria-label="Connection status"
-          value={status}
-          onChange={(e) => filter(e.target.value)}
-        >
-          <option value="">All students</option>
-          <option>Linked</option>
-          <option>Not linked</option>
-        </select>
       </div>
-      <div className="coverage">
-        <strong>
-          {connected} of {base.length} students linked{" "}
-          {site || "at least one platform"}
-        </strong>
-        <progress value={connected} max={base.length || 1} />
-        <small>
-          Students record their own accounts. Opens count clicks from
-          SkillTrail, including repeat visits. A click does not confirm
-          attendance or a solved problem.
-        </small>
+      <div
+        className="connectionScope"
+        role="group"
+        aria-label="Connection status"
+      >
+        {(Object.keys(groups) as (keyof typeof groups)[]).map((name) => (
+          <button
+            key={name}
+            data-filter={name}
+            aria-pressed={status === name}
+            onClick={() => {
+              filter(name);
+              move(0);
+            }}
+          >
+            <strong>{groups[name].length}</strong>
+            {name}
+          </button>
+        ))}
       </div>
+      <small className="scopeGuide">
+        {status === "Needs attention"
+          ? "This filter shows incomplete updates and retries. Earlier records are kept."
+          : status === "Paused"
+            ? "This filter shows students who paused at least one account."
+            : status === "Not linked"
+              ? "This filter shows students with no linked account for this selection."
+              : "Select a count to filter the students and the CSV. A student can have more than one account."}
+      </small>
       <PublicActivity group profiles={rows.flatMap(accounts)} />
       {detail && (
         <StudentResults
-          student={detail}
-          site={site}
+          student={detail.student}
+          site={detail.name}
           close={() => inspect(undefined)}
         />
       )}
@@ -672,12 +703,16 @@ function Tracking() {
                   KIT · {results.missed} absent · {results.pending} unresolved
                 </small>
               </span>
-              <button className="linebtn" onClick={() => inspect(x)}>
+              <button
+                className="linebtn"
+                onClick={() => inspect({ student: x, name: site })}
+              >
                 View results <ArrowRight size={16} />
               </button>
             </div>
             {accounts(x).map((a) => {
               const link = destination(a.name, a.detail, a.link)?.profile;
+              const state = profileState(a, !!d.clist);
               return (
                 <div key={a.name} className="listrow">
                   <span className="grow">
@@ -685,40 +720,39 @@ function Tracking() {
                       {a.name} · {a.detail}
                     </strong>
                     <small>
-                      {a.historyAt || a.publicCount ? a.publicCount : "—"}{" "}
-                      public contests ·{" "}
-                      {a.paused
-                        ? "Tracking paused · "
-                        : a.retrying
-                          ? "Refresh pending · "
-                          : a.partial
-                            ? "Partial refresh · "
-                            : ""}
-                      {a.sync?.attempted != null
-                        ? a.sync.attempted + " attempted · "
-                        : ""}
-                      {a.personalCount || 0} personal results ·{" "}
-                      {a.lastOpened
-                        ? "Opened " + ago(a.lastOpened)
-                        : "No opens recorded"}
-                      {a.sync &&
-                        " · " +
-                          (a.sync.repositories !== undefined
-                            ? a.sync.repositories + " public repositories"
-                            : a.sync.solved +
-                              " solved in " +
-                              a.sync.window +
-                              " public submissions") +
-                          " · Updated " +
-                          ago(a.sync.at)}
-                      {a.sync?.lastActivityAt &&
-                        " · Last public " +
-                          (a.name === "GitHub" ? "push" : "submission") +
-                          " " +
-                          when(a.sync.lastActivityAt, true) +
-                          " IST"}
+                      {state.label} ·{" "}
+                      {state.last
+                        ? "Updated " + when(state.last, true) + " IST"
+                        : state.note}
+                    </small>
+                    <small>
+                      {[
+                        activityLabel([a]),
+                        a.sync?.repositories != null
+                          ? a.sync.repositories + " public repositories"
+                          : "",
+                        a.personalCount
+                          ? a.personalCount + " personal results"
+                          : "",
+                        a.lastOpened ? "Opened " + ago(a.lastOpened) : "",
+                        a.sync?.lastActivityAt
+                          ? "Last " +
+                            (a.name === "GitHub" ? "push " : "submission ") +
+                            when(a.sync.lastActivityAt, true) +
+                            " IST"
+                          : "",
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
                     </small>
                   </span>
+                  <button
+                    className="text"
+                    aria-label={"View " + a.name + " results for " + x.name}
+                    onClick={() => inspect({ student: x, name: a.name })}
+                  >
+                    Results <ArrowRight size={14} />
+                  </button>
                   {link && (
                     <a target="_blank" rel="noreferrer" href={link}>
                       Profile <ExternalLink size={14} />
@@ -764,7 +798,7 @@ function Tracking() {
   );
 }
 export function Hub() {
-  const { d, open, go } = useApp(),
+  const { d, open, go, id } = useApp(),
     canLink =
       isStudent(d.me) || ["Teacher", "Administrator"].includes(d.me.role);
   const [report, show] = useState(!isStudent(d.me));
@@ -803,7 +837,7 @@ export function Hub() {
         </div>
       )}
       {report ? (
-        <Tracking />
+        <Tracking key={id} />
       ) : isStudent(d.me) ? (
         <LearnerHub />
       ) : (

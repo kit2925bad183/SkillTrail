@@ -60,7 +60,17 @@ export function SkillMap() {
   const [capture, setCapture] = useState(
     id.startsWith("capture/") ? id.slice(8) : "",
   );
-  const [tab, change] = useState(learner ? (capture ? 1 : 0) : 4);
+  const [tab, change] = useState(
+    capture || id === "sheets"
+      ? 1
+      : learner
+        ? id === "interview"
+          ? 2
+          : id === "portfolio"
+            ? 3
+            : 0
+        : 4,
+  );
   const [filter, filterBy] = useState("");
   const select = (n: number, next = "") => {
     setCapture("");

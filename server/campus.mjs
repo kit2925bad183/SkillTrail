@@ -21,6 +21,7 @@ import {
   staffFor,
   setStaff,
   rankings,
+  watchStandings,
   contestAlerts,
   grants,
   teachingDept,
@@ -757,8 +758,23 @@ function newResponse(e, m) {
   }
   return r;
 }
+const affectsStandings = new Set([
+  "attendance",
+  "review",
+  "event",
+  "cancel",
+  "access",
+  "transfer",
+  "deleteAccount",
+]);
 export function act(d, m, b) {
   assert(m?.active);
+  const finish = affectsStandings.has(b.op) ? watchStandings(d) : undefined;
+  const result = applyAction(d, m, b);
+  finish?.();
+  return result;
+}
+function applyAction(d, m, b) {
   const op = b.op,
     ad = admin(m),
     te = teacher(m),

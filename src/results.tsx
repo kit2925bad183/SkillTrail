@@ -1,12 +1,12 @@
 import { PublicActivity } from "./public-activity";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   ArrowUpRight,
   BadgeCheck,
   CircleCheck,
   Download,
   ExternalLink,
-  Globe,
+  Clock,
   Layers,
   ListPlus,
   PencilLine,
@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import {
   useApp,
+  platforms,
   Empty,
   csv,
   ago,
@@ -25,6 +26,7 @@ import {
   Modal,
   api,
 } from "./core";
+
 import { destination, contestSources } from "../server/platforms.mjs";
 import { publicSources, kitYear } from "../server/streaks.mjs";
 import { PlatformLogo } from "./kit";
@@ -251,7 +253,7 @@ export function Results({
   profiles?: Obj[];
   initial?: string;
 }) {
-  const { d, id, syncProfile, checks, act, busy, open } = useApp(),
+  const { d, id, syncProfile, checks, act, busy, open, go } = useApp(),
     staff = !!studentId;
   const profiles: Obj[] =
     staffProfiles ||
@@ -263,6 +265,7 @@ export function Results({
     [page, move] = useState(0),
     [adding, add] = useState(false),
     [expanded, expand] = useState(false);
+  const historyHeading = useRef<HTMLHeadingElement>(null);
   const rows = allResults(profiles, campusHistory(d.events, studentId));
   const choices = [
     ...new Set([
@@ -297,6 +300,10 @@ export function Results({
         r.source === filter ||
         String(kitYear(r.at)) === filter ||
         r.status === filter ||
+        (filter === "Solved" &&
+          r.source === "KIT" &&
+          r.status === "Attended" &&
+          (r.solved ?? 0) > 0) ||
         (r.source !== "KIT" &&
           linkDates.has(r.platform) &&
           ((filter === "Before" && r.at < linkDates.get(r.platform)!) ||
@@ -319,24 +326,28 @@ export function Results({
   const stats = [
     {
       name: "KIT attended",
+      match: "Attended",
       value: numbers.attended,
       Icon: BadgeCheck,
-      info: numbers.missed + " absent · " + numbers.pending + " unresolved",
+      info: numbers.missed + " marked absent",
     },
     {
       name: "KIT solved",
+      match: "Solved",
       value: numbers.solved,
       Icon: CircleCheck,
       info: "Confirmed problems",
     },
     {
-      name: "Public contests",
-      value: numbers.public,
-      Icon: Globe,
-      info: "From public profiles",
+      name: "KIT unresolved",
+      match: "Review",
+      value: numbers.pending,
+      Icon: Clock,
+      info: "Awaiting a decision",
     },
     {
       name: "Personal results",
+      match: "Personal",
       value: numbers.personal,
       Icon: PencilLine,
       info: "Self-reported",
@@ -416,18 +427,36 @@ export function Results({
         </div>
       </header>
       <div className="resultStats">
-        {stats.map(({ name, value, Icon, info }) => (
-          <div key={name}>
+        {stats.map(({ name, value, Icon, info, match }) => (
+          <button
+            key={name}
+            aria-pressed={filter === match}
+            onClick={() => {
+              search("");
+              move(0);
+              show(filter === match ? "" : match);
+              historyHeading.current?.focus({ preventScroll: true });
+              historyHeading.current?.scrollIntoView({ block: "start" });
+            }}
+          >
             <span>
               <Icon size={17} />
               {name}
             </span>
             <strong>{value}</strong>
             <small>{info}</small>
-          </div>
+          </button>
         ))}
       </div>
-      <PublicActivity profiles={accounts} />
+      {!staff && site && !selected && platforms.includes(site) && (
+        <button
+          className="linebtn"
+          onClick={() => open("Account", { name: site })}
+        >
+          Link {site}
+        </button>
+      )}
+      <PublicActivity profiles={accounts} key={site} />
       {accounts.some((a) => a.priorTotals) && (
         <section className="publicActivity" aria-label="Earlier totals">
           <strong>Earlier totals · Self-reported</strong>
@@ -560,6 +589,12 @@ export function Results({
               )}
               <button
                 className="text"
+                onClick={() => go("Platform Hub", selected.id)}
+              >
+                Streak calendar
+              </button>
+              <button
+                className="text"
                 onClick={() => open("Account", selected)}
               >
                 Edit
@@ -577,7 +612,7 @@ export function Results({
         ) : null;
       })}
       <div className="historyHeading">
-        <h3>
+        <h3 ref={historyHeading} tabIndex={-1}>
           Past activity <span>{shown.length}</span>
         </h3>
         <div className="resultActions">
@@ -607,6 +642,7 @@ export function Results({
             <option value="Since">Since linking</option>
             <option value="KIT">KIT events</option>
             <option value="Attended">KIT attended</option>
+            <option value="Solved">KIT events with solves</option>
             <option value="Not attended">KIT absent</option>
             <option value="Review">KIT unresolved</option>
             <option value="Public">Public results</option>

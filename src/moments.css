@@ -1,0 +1,398 @@
+/* A single moment per achievement, inline so the learner can keep reading. */
+[data-shade="mint"] {
+  --shine: #73f4ce;
+  --wash: #d4f9ed;
+  --deep: #075044;
+  --vivid: #087965;
+}
+[data-shade="iris"] {
+  --shine: #d7b9ff;
+  --wash: #eee6ff;
+  --deep: #3c257a;
+  --vivid: #7138bb;
+}
+[data-shade="blue"] {
+  --shine: #90daff;
+  --wash: #def2ff;
+  --deep: #113e77;
+  --vivid: #1167bb;
+}
+[data-shade="rose"] {
+  --shine: #ffb5d6;
+  --wash: #ffe6f3;
+  --deep: #712150;
+  --vivid: #af256c;
+}
+[data-shade="amber"] {
+  --shine: #ffca80;
+  --wash: #fff1dd;
+  --deep: #76330c;
+  --vivid: #aa4508;
+}
+[data-shade="gold"] {
+  --shine: #ffdc77;
+  --wash: #fff0bd;
+  --deep: #65370b;
+  --vivid: #a7430b;
+}
+
+.answerNote.qfeedback,
+.studyMoment {
+  background: linear-gradient(
+    112deg,
+    var(--wash),
+    color-mix(in srgb, var(--wash), white 50%)
+  );
+  color: var(--deep);
+  border: 1px solid color-mix(in srgb, var(--vivid), white 72%);
+  border-left: 4px solid var(--vivid);
+  overflow-wrap: anywhere;
+}
+.answerNote.qfeedback > svg {
+  color: var(--vivid);
+}
+.answerNote.qfeedback h3,
+.studyMoment h3 {
+  font-size: clamp(18px, 2vw, 23px);
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+  color: inherit;
+  margin-bottom: 4px;
+}
+.studyMoment {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  font-size: 15px;
+  padding: 20px;
+  border-radius: 17px;
+  scroll-margin: 100px;
+}
+.studyMoment p {
+  color: inherit;
+}
+.studyMoment p + p {
+  margin-top: 9px;
+}
+.momentSeal {
+  height: 50px;
+  width: 50px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: white;
+  background: linear-gradient(125deg, var(--vivid), var(--deep));
+  border: 3px solid white;
+  box-shadow:
+    0 0 0 2px var(--shine),
+    0 5px 13px #14334219;
+  rotate: -7deg;
+}
+.lessonBars {
+  display: flex;
+  gap: 5px;
+  margin: 14px 0;
+}
+.lessonBars i {
+  background: #132f491b;
+  border-radius: 3px;
+  flex: 1;
+  height: 5px;
+}
+.lessonBars i[data-done="true"] {
+  background: var(--vivid);
+}
+.lessonReason strong {
+  margin-right: 4px;
+}
+.roundWin {
+  overflow: hidden;
+  isolation: isolate;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 22px;
+  align-items: center;
+  background:
+    radial-gradient(
+      ellipse at 90% 5%,
+      var(--halo, color-mix(in srgb, var(--vivid), #13283d 24%)),
+      transparent 73%
+    ),
+    linear-gradient(115deg, #0a253d, #103445);
+  border-radius: 23px;
+  padding: clamp(24px, 3.7vw, 50px);
+  color: white;
+}
+.roundWin[data-shade="gold"] {
+  --halo: #077574;
+}
+.roundWin:after {
+  position: absolute;
+  content: "";
+  z-index: -2;
+  right: 0;
+  top: 50%;
+  translate: 0 -50%;
+  width: 48%;
+  border-radius: 50%;
+  aspect-ratio: 1;
+  border: 1px solid #ffffff1c;
+  box-shadow:
+    0 0 0 35px #ffffff06,
+    0 0 0 36px #ffffff16,
+    0 0 0 72px #ffffff06,
+    0 0 0 73px #ffffff10;
+}
+.roundCopy {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 10px;
+  overflow-wrap: anywhere;
+}
+.roundKicker,
+.earned {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--shine);
+  font-size: 14px;
+  font-weight: 700;
+}
+.roundWin h1 {
+  font-size: clamp(28px, 3vw, 43px);
+  line-height: 1.1;
+  color: white;
+  letter-spacing: -0.04em;
+}
+.roundWin p {
+  color: #f6fbff;
+}
+.roundWin .primary {
+  background: var(--shine);
+  color: #102943;
+  margin-top: 10px;
+}
+.roundWin .primary:hover {
+  background: white;
+}
+.roundSeal {
+  padding: 10px;
+  aspect-ratio: 1;
+  width: clamp(158px, 16vw, 201px);
+  border-radius: 50%;
+  background: conic-gradient(var(--shine) var(--score), #ffffff21 0);
+  box-shadow:
+    0 0 0 8px #ffffff0c,
+    0 8px 24px #0316322b;
+  display: grid;
+}
+.roundSeal > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #0d2941;
+  overflow-wrap: normal;
+}
+.roundSeal strong {
+  font-size: clamp(22px, 2.25vw, 32px);
+  color: white;
+  line-height: 1.16;
+  letter-spacing: -0.04em;
+}
+.roundSeal small {
+  color: var(--shine);
+  font-size: 14px;
+}
+.sparkShower {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: -1;
+}
+.sparkShower i {
+  position: absolute;
+  left: var(--x);
+  top: -15px;
+  width: 6px;
+  height: 12px;
+  border-radius: 2px;
+  background: #ffb23c;
+}
+.sparkShower i:nth-child(2n) {
+  background: #44d8aa;
+  border-radius: 50%;
+  height: 7px;
+}
+.sparkShower i:nth-child(3n) {
+  background: #a090ff;
+}
+.sparkShower i:nth-child(5n) {
+  background: #ff7896;
+}
+.rankMovement {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  margin: 2px 0;
+}
+.rankMovement em {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 10px;
+  color: #065341;
+  background: #d5fae9;
+  font-size: 13px;
+  line-height: 1.3;
+  font-weight: 700;
+  font-style: normal;
+  text-transform: none;
+}
+.rankFace {
+  display: block;
+  width: 21px;
+  height: 21px;
+  flex-shrink: 0;
+}
+.rankMovement time {
+  font-size: 12px;
+  font-weight: 400;
+}
+.rankMovement[data-direction="down"] em {
+  background: #ffe0df;
+  color: #912433;
+}
+.shell .rankPeek:has(.rankMovement) b {
+  margin-top: 4px;
+}
+.classPlace {
+  width: 100%;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 10px 16px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  border-radius: 16px;
+  padding: 14px 20px;
+  text-align: left;
+}
+.classPlace strong,
+.classPlace small {
+  display: block;
+}
+.classPlace > svg:first-child {
+  color: var(--teal);
+}
+.classPlace .rankMovement {
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.classPlace > svg:last-child {
+  margin-left: auto;
+}
+@media (max-width: 940px) and (min-width: 541px) {
+  .shell .rankPeek:has(.rankMovement) {
+    grid-template-columns: 1fr minmax(140px, 1.2fr) 1.4fr;
+  }
+  .rankPeek .rankMovement {
+    grid-area: 1/2/3/3;
+  }
+}
+@media (max-width: 650px) {
+  .roundWin {
+    grid-template-columns: 1fr;
+    text-align: center;
+    gap: 20px;
+    padding: 27px 16px;
+  }
+  .roundCopy {
+    align-items: center;
+    gap: 8px;
+  }
+  .roundSeal {
+    grid-row: 1;
+    width: 148px;
+    justify-self: center;
+    padding: 8px;
+  }
+  .roundKicker {
+    font-size: 13px;
+  }
+  .roundWin:after {
+    width: 86%;
+    top: 25%;
+    right: 7%;
+  }
+  .studyMoment {
+    gap: 11px;
+    padding: 15px 12px;
+  }
+  .momentSeal {
+    height: 32px;
+    width: 32px;
+    border-width: 2px;
+  }
+  .momentSeal svg {
+    width: 18px;
+  }
+  .studyMoment h3 {
+    font-size: 18px;
+  }
+  .studyMoment {
+    font-size: 14px;
+  }
+  .shell .classPlace {
+    padding: 12px 14px;
+  }
+  .classPlace .rankMovement {
+    order: 2;
+    flex-basis: 100%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sparkShower i {
+    animation: fallAway 1.5s var(--t) cubic-bezier(0.2, 0.3, 0.56, 0.89) both;
+  }
+  .momentSeal,
+  .roundWin:has(.sparkShower) .roundSeal,
+  .rankMovement em {
+    animation: popMedal 0.45s cubic-bezier(0.2, 0.8, 0.26, 1.18) both;
+  }
+}
+@keyframes fallAway {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--tilt));
+  }
+  18% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-22px, 280px) rotate(calc(390deg + var(--tilt)));
+  }
+}
+@keyframes popMedal {
+  from {
+    opacity: 0.3;
+    transform: scale(0.85) translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}

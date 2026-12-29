@@ -26,7 +26,7 @@ const guide: Record<string, [typeof Landmark, string]> = {
   "Class Rep": [Users, "Track class progress and post announcements."],
   Student: [
     GraduationCap,
-    "Try a quiz, link linked accounts and see your rank.",
+    "Track practice, take a quiz and explore your results.",
   ],
 };
 export function Tour({ pages }: { pages: Obj[] }) {

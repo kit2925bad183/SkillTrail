@@ -816,7 +816,7 @@ export function Shell({
             onClick={() => open("Search")}
           >
             <Search size={18} />
-            <span>Search pages and events</span>
+            <span>Explore SkillTrail</span>
             <kbd>Ctrl K</kbd>
           </button>
           <button aria-label="Change theme" className="icon" onClick={toggle}>

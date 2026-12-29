@@ -1,0 +1,508 @@
+/* Shared actions, drill-downs and the Platform Hub overview */
+.findBox {
+  position: sticky;
+  inset-block-start: 0;
+  background: var(--paper);
+  z-index: 2;
+  padding: 4px;
+  margin: -4px;
+}
+.toolFinder .findBox input {
+  padding-left: 41px;
+  margin: 0;
+  position: static;
+}
+.findBox svg {
+  position: absolute;
+  inset: 50% auto auto 18px;
+  transform: translateY(-50%);
+  color: var(--mute);
+}
+.findGuide,
+.detailIntro,
+.pulseEmpty {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  border-radius: 14px;
+  background: var(--soft);
+  padding: 15px;
+  margin: 14px 0;
+}
+.findGuide svg,
+.detailIntro b {
+  color: var(--teal);
+}
+.detailIntro b {
+  font-size: 32px;
+  letter-spacing: -0.045em;
+  line-height: 1.16;
+  font-variant-numeric: tabular-nums;
+}
+.findCount,
+.scopeGuide {
+  display: block;
+  margin: 12px 4px;
+}
+.toolFinder .listrow {
+  font-size: 15px;
+  text-align: left;
+}
+.toolFinder .listrow:hover,
+.metricRows button.listrow:hover {
+  background: var(--back);
+}
+.toolFinder .listrow small,
+.metricRows small,
+.detailIntro small,
+.findGuide small {
+  font-weight: 400;
+  display: block;
+  font-size: 13px;
+  color: var(--mute);
+  text-align: left;
+}
+.toolFinder .listrow small {
+  margin-top: 2px;
+}
+.toolFinder .listrow > svg,
+.metricRows .listrow > svg,
+.pulseRow > svg {
+  flex: none;
+  color: var(--teal);
+  width: 18px;
+}
+.metricRows {
+  max-height: 55dvh;
+  overflow-y: auto;
+  padding: 0 5px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.metricRows .listrow {
+  font-size: 14px;
+  display: flex;
+  flex-wrap: nowrap;
+  text-align: left;
+}
+.metricRows .listrow b {
+  flex-shrink: 0;
+}
+.metricRows .text {
+  padding-block: 14px;
+}
+.metricFilters {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.metricFilters > * {
+  flex: 1 1 152px;
+}
+.classMeasure {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr minmax(3ch, auto);
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.classMeasure progress {
+  width: 100%;
+  height: 8px;
+  accent-color: var(--jade);
+}
+.classMeasure b {
+  text-align: right;
+}
+.pulsePaths {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.pulsePath {
+  --tinted: color-mix(in srgb, var(--accent) 10%, var(--paper));
+  --textTone: color-mix(in srgb, var(--accent) 86%, var(--ink));
+  display: grid;
+  grid-template-columns: min-content 1fr min-content;
+  align-items: center;
+  padding: 18px 20px;
+  gap: 6px 12px;
+  border-radius: 19px;
+  text-align: left;
+  color: var(--ink);
+  background:
+    radial-gradient(
+      ellipse 46% 115% at 99% 160%,
+      var(--tinted) 0 73%,
+      transparent 74% 81%,
+      var(--tinted) 82% 84%,
+      transparent 85%
+    ),
+    linear-gradient(150deg, var(--tinted), var(--paper) 83%);
+  border: 1px solid color-mix(in srgb, var(--accent) 20%, var(--paper));
+  overflow-wrap: anywhere;
+}
+:root[data-theme="dark"] .pulsePath {
+  --textTone: color-mix(in srgb, var(--accent) 33%, white);
+}
+.pathGlyph {
+  background: var(--accent);
+  color: white;
+  border-radius: 12px 12px 12px 3px;
+  display: grid;
+  place-items: center;
+  width: 37px;
+  height: 37px;
+}
+.pathName {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.pulsePath > svg {
+  color: var(--textTone);
+}
+.pathCount,
+.pulsePath small {
+  grid-column: 1/-1;
+}
+.pathCount {
+  margin-top: 8px;
+  font-size: 14px;
+  font-weight: bold;
+  color: var(--textTone);
+}
+.pathCount b {
+  color: var(--ink);
+  font-size: 31px;
+  line-height: 1.15;
+  letter-spacing: -0.05em;
+  margin-right: 4px;
+}
+.pulsePath small {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--mute);
+}
+.pulsePath:hover {
+  border-color: var(--accent);
+}
+.pulseTable .oppHeader {
+  margin-bottom: 8px;
+}
+.pulseGrid {
+  display: grid;
+  gap: 14px;
+  align-items: center;
+  grid-template-columns: 1.26fr 1fr 1fr 1fr 1fr 16px;
+  text-align: left;
+  width: 100%;
+  font-size: 14px;
+  justify-items: start;
+  padding: 14px 5px;
+}
+.columnNames {
+  font-size: 12px;
+  font-weight: bold;
+  color: var(--mute);
+  padding-block: 9px;
+}
+.pulseRow {
+  border-radius: 0;
+  border-top: 1px solid var(--line);
+}
+.pulseRow:hover {
+  background: var(--back);
+}
+.pulseWho {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pulseWho small {
+  display: block;
+  margin-top: 1px;
+  color: var(--mute);
+}
+.sourcePip {
+  font-weight: 600;
+  border-radius: 30px;
+  padding: 5px 10px;
+  font-size: 12px;
+  background: var(--back);
+  color: var(--mute);
+}
+.sourcePip[data-tone="ok"] {
+  color: var(--teal);
+  background: var(--soft);
+}
+.sourcePip[data-tone="warn"] {
+  color: var(--red);
+  background: color-mix(in srgb, var(--red) 9%, var(--paper));
+}
+.sourcePip[data-tone="info"] {
+  background: color-mix(in srgb, #4185fe 13%, var(--paper));
+}
+.pulseRow > span > small {
+  display: none;
+}
+.pulseNote,
+.pulseStack {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pulseNote {
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.pulseEmpty {
+  background: var(--back);
+  flex-wrap: wrap;
+  margin: 16px 0 0;
+}
+.pulseEmpty > div:nth-child(2) {
+  flex: 1 1 250px;
+}
+.pulseEmpty small {
+  display: block;
+}
+.pulseStack .plogo + .plogo {
+  margin-left: -13px;
+}
+.oppNext .oppAction {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: row;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  align-items: center;
+}
+.oppNext .oppAction :is(.oppDetails, .oppStatus, .registered) {
+  color: #ddfbff;
+}
+.oppNumbers .oppNext .oppRegister {
+  background: #fff;
+  color: #163557;
+  padding: 6px 12px;
+  min-height: 35px;
+}
+.connectionScope {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+.connectionScope button {
+  border-radius: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  background: var(--back);
+  border: 1px solid var(--line);
+  flex: 1 1 133px;
+  padding: 11px 13px;
+  font-size: 13px;
+  color: var(--mute);
+  text-align: left;
+  line-height: 1.25;
+}
+.connectionScope strong {
+  font-size: 22px;
+  letter-spacing: -0.035em;
+  color: var(--ink);
+}
+.connectionScope button[aria-pressed="true"] {
+  color: var(--roleText);
+  background: var(--tint);
+  border-color: var(--roleText);
+  font-weight: bold;
+}
+.connectionScope button:hover {
+  border-color: var(--roleText);
+}
+.connectionScope button[aria-pressed="true"] strong {
+  color: inherit;
+}
+.shell .trackRow .listrow {
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+.trackRow .listrow .grow {
+  flex: 1 1 248px;
+  overflow-wrap: anywhere;
+}
+.shell .trackRow .listrow .text {
+  font-size: 13px;
+}
+@container opportunities (max-width:870px) {
+  .pulseGrid {
+    font-size: 13px;
+    gap: 9px;
+  }
+  .pulseGrid.columnNames {
+    font-size: 11px;
+  }
+  .pulseWho {
+    gap: 6px;
+  }
+  .pulseWho .plogo {
+    width: 31px;
+    height: 31px;
+  }
+  .sourcePip {
+    padding: 4px 7px;
+  }
+}
+@container opportunities (max-width:700px) {
+  .pulseGrid.columnNames {
+    display: none;
+  }
+  .pulseRow {
+    grid-template-columns: 1fr 1fr 1fr 19px;
+    gap: 10px 12px;
+    padding: 15px 0;
+    align-items: start;
+  }
+  .pulseWho {
+    grid-column: 1/3;
+    gap: 10px;
+    align-self: center;
+  }
+  .sourcePip {
+    align-self: center;
+    justify-self: end;
+  }
+  .pulseRow > svg {
+    grid-row: 1;
+    grid-column: 4;
+    align-self: center;
+  }
+  .pulseRow > span > small {
+    display: block;
+    font-size: 11px;
+    font-weight: 400;
+    margin-bottom: 3px;
+    color: var(--mute);
+  }
+  .pulseRow > span:nth-child(5) {
+    grid-column: 3/5;
+  }
+}
+@media (max-width: 1180px) and (min-width: 751px) {
+  .pulsePath {
+    padding: 14px;
+    gap: 6px 9px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 750px) {
+  .pulsePaths {
+    gap: 9px;
+    grid-template-columns: 1fr;
+  }
+  .pulsePath {
+    grid-template-columns: min-content 1fr auto min-content;
+    padding: 13px;
+    gap: 3px 10px;
+    font-size: 14px;
+  }
+  .pathGlyph {
+    grid-row: 1/3;
+    align-self: center;
+  }
+  .pathName {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  .pulsePath small {
+    grid-column: 2;
+    grid-row: 2;
+    font-size: 12px;
+  }
+  .pathCount {
+    grid-column: 3;
+    grid-row: 1/3;
+    font-size: 11px;
+    text-align: right;
+    margin: 0;
+  }
+  .pathCount b {
+    font-size: 23px;
+    margin: 0;
+    display: block;
+  }
+  .pulsePath > svg {
+    grid-row: 1/3;
+    grid-column: 4;
+  }
+  .connectionScope button {
+    flex-basis: 109px;
+    padding: 9px;
+    gap: 7px;
+  }
+  .connectionScope button:last-child {
+    flex-grow: 0.65;
+  }
+}
+@media (max-width: 399px) {
+  .pulsePath {
+    grid-template-columns: min-content 1fr minmax(62px, auto);
+    gap: 4px 8px;
+    padding: 12px;
+  }
+  .pulsePath > svg {
+    display: none;
+  }
+  .pulseRow {
+    grid-template-columns: 1fr 1fr 1fr 19px;
+    gap: 11px 7px;
+  }
+  .pulseRow > span:nth-child(n + 3) {
+    font-size: 12px;
+  }
+  .detailIntro {
+    align-items: flex-start;
+    gap: 9px;
+  }
+  .metricRows .listrow {
+    flex-wrap: wrap;
+  }
+  .metricRows .listrow .grow {
+    flex: 1 1 100px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pulsePath > svg {
+    transition: transform 0.18s;
+  }
+  .pulsePath:hover > svg {
+    transform: translateX(3px);
+  }
+}
+
+.pulseRow > svg {
+  width: 16px;
+  height: 16px;
+  justify-self: end;
+}
+.oppBlock.pulseTable {
+  background: var(--paper);
+}
+.pulseTable .oppHeader {
+  padding-bottom: 6px;
+}
+.pulseGrid .pulseWho small {
+  overflow-wrap: anywhere;
+}
+.oppNext .oppAction a.oppRegister {
+  background: #fff;
+  color: #163557;
+}
+.oppNext .oppAction .oppDetails {
+  min-height: 35px;
+}

@@ -157,16 +157,23 @@ export function roleFor(d, token) {
   );
   return r;
 }
-export function rankings(d, m) {
+function byStanding(a, b) {
+  return (
+    b.points - a.points ||
+    b.attended - a.attended ||
+    a.name.localeCompare(b.name)
+  );
+}
+function standings(d, m) {
   const byId = new Map(d.classes.map((c) => [c.id, c]));
-  const self = byId.get(m.classId);
+  const self = byId.get(m?.classId);
   const students = d.members.filter(
     (x) =>
       x.active &&
       x.account &&
       learners(x) &&
       byId.has(x.classId) &&
-      (m.role === "Student" || scopes(m, byId.get(x.classId))),
+      (!m || m.role === "Student" || scopes(m, byId.get(x.classId))),
   );
   const rows = new Map(
     students.map((x) => {
@@ -178,7 +185,7 @@ export function rankings(d, m) {
         x.id,
         {
           name: x.name,
-          me: x.id === m.id,
+          me: x.id === m?.id,
           section: c.name,
           dept: c.department,
           classId: c.id,
@@ -209,20 +216,80 @@ export function rankings(d, m) {
       }
     }
   }
-  for (const i of d.items)
-    if (i.kind === "Account" && rows.has(i.member))
-      rows.get(i.member).platforms++;
+  if (m)
+    for (const i of d.items)
+      if (i.kind === "Account" && rows.has(i.member))
+        rows.get(i.member).platforms++;
   const list = Array.from(rows.values());
   for (const row of list)
     row.points = row.attended * 20 + row.problems * 5 + row.solved;
-  list.sort(
-    (a, b) =>
-      b.points - a.points ||
-      b.attended - a.attended ||
-      a.name.localeCompare(b.name),
-  );
+  list.sort(byStanding);
+  return { list, rows, self, students };
+}
+
+// Keep internal identifiers out of the public standings. The class order is
+// the same stable ordering as the college list restricted to that class.
+function positions({ list, rows, students }) {
+  const ordinal = new Map(),
+    seen = new Map();
+  list.forEach((row, i) => {
+    const withinClass = (seen.get(row.classId) || 0) + 1;
+    seen.set(row.classId, withinClass);
+    ordinal.set(row, { college: i + 1, withinClass });
+  });
+  const snapshot = new Map();
+  for (const x of students) {
+    const place = ordinal.get(rows.get(x.id));
+    const rep = x.role === "Class Rep";
+    snapshot.set(x.id, {
+      scope: rep ? x.classId : "college",
+      place: rep ? place.withinClass : place.college,
+    });
+  }
+  return snapshot;
+}
+
+// Called only around writes that can change the board. Each learner has at
+// most one movement, so reads, repeats and idle refreshes generate no history.
+export function watchStandings(d, firstSolveBy) {
+  const board = standings(d);
+  const before = positions(board);
+  return () => {
+    // A new quiz solve changes exactly one point. Reuse the private rows to
+    // avoid recounting every student's answers and events for a second time.
+    // Start in membership order so exact ties stay stable.
+    const scorer = board.rows.get(firstSolveBy);
+    if (scorer) {
+      scorer.points++;
+      board.list = Array.from(board.rows.values()).sort(byStanding);
+    }
+    const after = positions(scorer ? board : standings(d));
+    const now = Date.now();
+    for (const [id, previous] of before) {
+      const current = after.get(id);
+      if (!current || previous.scope !== current.scope) {
+        if (d.rankMoves) delete d.rankMoves[id];
+      } else if (current.place !== previous.place) {
+        (d.rankMoves ??= {})[id] = {
+          from: previous.place,
+          to: current.place,
+          scope: current.scope,
+          at: now,
+        };
+      }
+    }
+  };
+}
+
+export function rankings(d, m) {
+  const { list, self } = standings(d, m);
+  const move = learners(m) && d.rankMoves?.[m.id];
+  const scope = m.role === "Class Rep" ? m.classId : "college";
   return {
     list,
+    ...(move && move.scope === scope && list[move.to - 1]?.me
+      ? { movement: { from: move.from, to: move.to, at: move.at } }
+      : {}),
     dept: self?.department,
     scopes:
       m.role === "Class Rep" || m.role === "Teacher"

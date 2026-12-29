@@ -261,8 +261,7 @@
   border-color: var(--teal);
   background: var(--soft);
 }
-.qstats,
-.qresult {
+.qstats {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -276,8 +275,7 @@
     radial-gradient(ellipse at 95% 20%, #12666b, transparent 62%),
     linear-gradient(120deg, #102e46, #083950);
 }
-.qstats h2,
-.qresult h1 {
+.qstats h2 {
   color: white;
 }
 .qstats .between {
@@ -305,8 +303,7 @@
   aspect-ratio: 1;
   border-radius: 50%;
 }
-.qring strong,
-.qresult strong {
+.qring strong {
   color: white;
   font-size: 41px;
   line-height: 1.24;
@@ -367,8 +364,7 @@
   color: #a8322d;
   border-color: #ed998d;
 }
-.qanswers button.right,
-.qfeedback.great {
+.qanswers button.right {
   color: #055344;
   background: #d9fbeb;
   border-color: #24b78e;
@@ -393,34 +389,9 @@
   border-left: 4px solid #ffad3c;
   animation: rise 0.28s ease-out;
 }
-.qfeedback.great {
-  background: linear-gradient(105deg, #c3f9df, #d6f8f6 80%, #ede1ff);
-}
-.qfeedback h2 {
-  color: inherit;
-  font-size: 23px;
-  margin-bottom: 3px;
-}
 .qfeedback.great svg {
   color: #087c70;
   animation: shine 0.48s ease-out;
-}
-.qresult {
-  align-items: center;
-  gap: 11px;
-  text-align: center;
-  padding: 34px;
-}
-.qresult svg {
-  color: #ffc965;
-}
-.qresult .primary {
-  margin-top: 9px;
-  background: #9df2d8;
-  color: #0c3846;
-}
-.qresult .primary svg {
-  color: inherit;
 }
 .qdetail summary {
   padding: 14px 0;

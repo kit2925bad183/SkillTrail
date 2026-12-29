@@ -1,3 +1,4 @@
+import { RoundResult, AnswerNote } from "./moments";
 import { Study } from "./study";
 import { useState, useEffect } from "react";
 import {
@@ -14,9 +15,6 @@ import {
   Network,
   ListChecks,
   Plus,
-  Trophy,
-  Sparkles,
-  Lightbulb,
   UsersRound,
   ChevronRight,
   X,
@@ -105,7 +103,15 @@ export function StudioLink() {
     </section>
   );
 }
-function Round({ run, back }: { run: Obj; back: () => void }) {
+function Round({
+  run,
+  back,
+  reviewing,
+}: {
+  run: Obj;
+  back: () => void;
+  reviewing: boolean;
+}) {
   const { act, busy, d } = useApp();
   const [pick, set] = useState<number | null>(null);
   const s = d.studio,
@@ -125,26 +131,7 @@ function Round({ run, back }: { run: Obj; back: () => void }) {
   if (!q)
     return (
       <div className="qframe stack">
-        <section className="qresult">
-          <Trophy size={42} />
-          <h1>
-            {run.score === run.size
-              ? "Perfect round!"
-              : run.score >= run.size * 0.7
-                ? "Great work!"
-                : "Round complete"}
-          </h1>
-          <strong>
-            {run.score} / {run.size}
-          </strong>
-          <div>
-            {c} · {run.level} · {Math.round((100 * run.score) / run.size)}%
-            correct
-          </div>
-          <button className="primary" onClick={back}>
-            Back to courses <ArrowRight />
-          </button>
-        </section>
+        <RoundResult run={run} animate={!reviewing} back={back} />
         <Card title="Answer review">
           {run.review.map((a: Obj, i: number) => (
             <details className="qdetail" key={i}>
@@ -168,13 +155,6 @@ function Round({ run, back }: { run: Obj; back: () => void }) {
       </div>
     );
   const last = run.pos + 1 === run.size;
-  const applause = [
-    "Great job!",
-    "Excellent!",
-    "Brilliant!",
-    "You got it!",
-    "Spot on!",
-  ];
   return (
     <div className="qframe stack">
       <div className="between">
@@ -247,23 +227,14 @@ function Round({ run, back }: { run: Obj; back: () => void }) {
           })}
         </div>
         {f && (
-          <section
-            role="status"
-            className={"qfeedback " + (f.right ? "great" : "retry")}
-          >
-            {f.right ? <Sparkles size={30} /> : <Lightbulb size={30} />}
-            <div className="grow">
-              <h2>
-                {f.right ? applause[(s.streak - 1 + 5) % 5] : "Keep going!"}
-              </h2>
-              {!f.right && (
-                <strong>
-                  Correct answer · {labels[f.correct]} · {q.choices[f.correct]}
-                </strong>
-              )}
-              <div>{f.explanation}</div>
-            </div>
-          </section>
+          <AnswerNote right={f.right} index={Math.max(0, s.streak - 1)}>
+            {!f.right && (
+              <strong>
+                Correct answer · {labels[f.correct]} · {q.choices[f.correct]}
+              </strong>
+            )}
+            <div>{f.explanation}</div>
+          </AnswerNote>
         )}
         <div className="between">
           <small>{f ? "Answer saved" : "Choose one answer"}</small>
@@ -496,6 +467,7 @@ export function Studio() {
     admin = ["Administrator", "HoD", "Teacher"].includes(d.me.role);
   const [report, inspect] = useState<Obj | null>(null);
   const [playing, show] = useState(!id && !!run?.question),
+    [reviewing, review] = useState(false),
     [assign, create] = useState(false),
     [course, choose] = useState(
       cs.find((c) => id === "course/" + c.id) || cs[0],
@@ -545,7 +517,15 @@ export function Studio() {
   }
   if (playing && run)
     return (
-      <Round key={run.id + ":" + run.pos} run={run} back={() => show(false)} />
+      <Round
+        key={run.id + ":" + run.pos}
+        run={run}
+        reviewing={reviewing}
+        back={() => {
+          show(false);
+          review(false);
+        }}
+      />
     );
   const tasks = [...s.assignments].sort(
     (a, b) => Number(b.id === id) - Number(a.id === id),
@@ -725,7 +705,13 @@ export function Studio() {
       {tab === "History" && (
         <Card title="Your latest rounds">
           {run?.review && (
-            <button className="text" onClick={() => show(true)}>
+            <button
+              className="text"
+              onClick={() => {
+                review(true);
+                show(true);
+              }}
+            >
               Review last round <ArrowRight size={16} />
             </button>
           )}
