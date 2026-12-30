@@ -52,6 +52,23 @@ function CampusScene() {
     </div>
   );
 }
+// Keep the decorative campus separate from the form and its focus order.
+function ClayCampus() {
+  return (
+    <div className="clayCampus" aria-hidden="true">
+      <svg viewBox="0 0 100 800" preserveAspectRatio="none">
+        <path
+          fill="#c8f2ea"
+          d="M0 0H94C105 236 5 258 38 477C52 580 104 673 60 800H0Z"
+        />
+        <path
+          fill="var(--paper)"
+          d="M0 0H81C100 184 0 294 30 477C48 590 83 692 54 800H0Z"
+        />
+      </svg>
+    </div>
+  );
+}
 const introductions: Record<string, string> = {
   Student: "Practise coding, find your next contest and follow your progress.",
   "Class Rep": "Check in on your class and keep your own practice going.",
@@ -147,7 +164,7 @@ export function SetupGate({
   const ready = status === "ready" && !busy;
   return (
     <main className="access">
-      <CampusScene />
+      <ClayCampus />
       <section className="login">
         <Logo />
         <Campus cfg={{}} />
@@ -356,7 +373,7 @@ export function Access({
   }
   return (
     <main className="access">
-      <CampusScene />
+      <ClayCampus />
       <section className="login">
         <button
           className="icon back"
