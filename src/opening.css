@@ -1,0 +1,512 @@
+/* This illustration travels with the cached portal, without an extra file. */
+.stOpening {
+  --night: #052139;
+  --sea: #48e5c1;
+  --beat: 2.6s;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2000;
+  isolation: isolate;
+  border-radius: 0;
+  background:
+    radial-gradient(
+      ellipse at 68% 100%,
+      #ffb363 0%,
+      #239c98 13%,
+      #076472 26%,
+      transparent 58%
+    ),
+    linear-gradient(145deg, #021325 6%, #052d47 60%, #07656f);
+  color: #f1fffc;
+  overflow: hidden;
+  touch-action: manipulation;
+  animation: stCurtain var(--beat) ease both;
+}
+.stOpening:active {
+  transform: none;
+}
+.stOpening > svg {
+  position: relative;
+  width: min(91vw, 810px, 126vh);
+  height: auto;
+  overflow: visible;
+  animation: stResolve var(--beat) ease both;
+}
+@keyframes stResolve {
+  0%,
+  85% {
+    opacity: 1;
+  }
+  92%,
+  100% {
+    opacity: 0;
+  }
+}
+.stSky,
+.stSky > svg {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.stSky .stRidge {
+  height: min(19vw, 30vh);
+  animation: stAscend var(--beat) cubic-bezier(0.24, 0.6, 0.45, 1) both;
+}
+@media (max-aspect-ratio: 4/5) {
+  .stSky .stRidge {
+    height: min(28vh, 38vw);
+    width: 123%;
+    left: -12%;
+  }
+}
+.stTwinkle {
+  animation: stTwinkle var(--beat) ease both;
+}
+@keyframes stTwinkle {
+  0%,
+  60% {
+    opacity: 0.25;
+  }
+  33%,
+  78%,
+  100% {
+    opacity: 0.96;
+  }
+}
+@keyframes stAscend {
+  from {
+    transform: translateY(12%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+.stOpening > .stSkip {
+  position: absolute;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  right: max(20px, env(safe-area-inset-right));
+  border-radius: 50px;
+  border: 1px solid #b9fff64d;
+  background: #052139cf;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 700;
+  height: 44px;
+  padding: 0 15px 0 20px;
+}
+@media (max-aspect-ratio: 4/5) {
+  .stOpening > .stSkip {
+    bottom: auto;
+    top: max(20px, env(safe-area-inset-top));
+  }
+}
+.stOpening:focus-visible > .stSkip,
+.stOpening > .stSkip:hover {
+  background: var(--sea);
+  color: var(--night);
+}
+@keyframes stCurtain {
+  0%,
+  90% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* The icon is the focus at launch. Settle it above the name on narrow screens. */
+.stBadge {
+  transform-origin: 110px 220px;
+  animation: stDock var(--beat) cubic-bezier(0.34, 0, 0.15, 1) both;
+}
+.stName {
+  transform: translate(206px, 61px) scale(0.77);
+}
+.stTall {
+  display: none;
+}
+@keyframes stDock {
+  0%,
+  19% {
+    transform: translateX(330px) scale(1.46);
+  }
+  33% {
+    transform: translateX(-5px) scale(0.97);
+  }
+  37%,
+  100% {
+    transform: none;
+  }
+}
+@media (max-aspect-ratio: 4/5) {
+  .stBadge {
+    animation-name: stStack;
+  }
+  .stName {
+    transform: translate(18px, 142px) scale(0.96);
+  }
+  .stWide {
+    display: none;
+  }
+  .stTall {
+    display: inline;
+  }
+}
+@keyframes stStack {
+  0%,
+  19% {
+    transform: translateX(330px) scale(1.88);
+  }
+  33% {
+    transform: translate(330px, -172px) scale(1.61);
+  }
+  37%,
+  100% {
+    transform: translate(330px, -164px) scale(1.65);
+  }
+}
+.stTile {
+  transform-origin: 110px 220px;
+  animation: stSettle var(--beat) ease-in-out both;
+}
+@keyframes stSettle {
+  0% {
+    transform: translateY(15px) scale(0.79) rotate(-12deg);
+  }
+  10% {
+    transform: translateY(-4px) scale(1.025) rotate(2deg);
+  }
+  18%,
+  37%,
+  100% {
+    transform: none;
+  }
+  26% {
+    transform: rotate(-7deg);
+  }
+}
+.stInk {
+  animation: stSign 0.46s cubic-bezier(0.45, 0.02, 0.27, 1) both;
+}
+@keyframes stSign {
+  from {
+    stroke-dashoffset: 0.92;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.stRipple {
+  transform-origin: 157px 169px;
+  animation: stPulse 0.42s 0.38s ease-out both;
+}
+@keyframes stPulse {
+  0% {
+    transform: scale(0.5);
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(2.25);
+    opacity: 0;
+  }
+}
+.stSyntax {
+  transform-origin: 110px 220px;
+  animation: stCode var(--beat) ease both;
+}
+@keyframes stCode {
+  0% {
+    opacity: 0;
+    transform: scaleX(0.8);
+  }
+  7%,
+  17% {
+    opacity: 1;
+    transform: none;
+  }
+  24%,
+  100% {
+    opacity: 0;
+    transform: scaleX(1.28);
+  }
+}
+
+.stLetters > *,
+.stActor {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: stRise 0.36s cubic-bezier(0.22, 0.6, 0.35, 1) 0.72s both;
+}
+.stLetters > :nth-child(1) {
+  animation-delay: 0.758s;
+}
+.stLetters > :nth-child(2) {
+  animation-delay: 0.796s;
+}
+.stLetters > :nth-child(3) {
+  animation-delay: 0.834s;
+}
+.stLetters > :nth-child(4) {
+  animation-delay: 0.872s;
+}
+.stLetters > :nth-child(5) {
+  animation-delay: 0.91s;
+}
+.stLetters > :nth-child(6) {
+  animation-delay: 0.948s;
+}
+.stLetters > :nth-child(7) {
+  animation-delay: 0.986s;
+}
+.stLetters > :nth-child(8) {
+  animation-delay: 1.024s;
+}
+.stLetters > :nth-child(9) {
+  animation-delay: 1.062s;
+}
+@keyframes stRise {
+  0% {
+    transform: translateY(12px) scale(0.5, 0);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  58% {
+    transform: scale(0.96, 1.09);
+  }
+  79% {
+    transform: scale(1.02, 0.97);
+  }
+  100% {
+    transform: none;
+  }
+}
+.stBrow {
+  transform-origin: 14px 53px;
+  animation: stTilt var(--beat) ease-in-out both;
+}
+@keyframes stTilt {
+  35%,
+  57% {
+    transform: none;
+  }
+  43% {
+    transform: rotate(-10deg);
+  }
+}
+.stLook {
+  transform-origin: 85px 20px;
+  animation: stBlink var(--beat) ease both;
+}
+@keyframes stBlink {
+  0%,
+  33%,
+  78%,
+  100% {
+    transform: scaleY(0);
+  }
+  38%,
+  74% {
+    transform: scaleY(1);
+  }
+}
+.stWink {
+  animation: stWink var(--beat) ease both;
+}
+@keyframes stWink {
+  64%,
+  72% {
+    transform: none;
+  }
+  67%,
+  69% {
+    transform: scaleY(0);
+  }
+}
+.stPupil {
+  animation: stGaze var(--beat) ease both;
+}
+@keyframes stGaze {
+  0%,
+  39% {
+    transform: translate(-5px, -5px);
+  }
+  45% {
+    transform: translate(1px, -8px);
+  }
+  53%,
+  61% {
+    transform: translate(8px, -3px);
+  }
+  66%,
+  100% {
+    transform: none;
+  }
+}
+.stLid {
+  animation: stClose var(--beat) ease both;
+}
+@keyframes stClose {
+  0%,
+  66%,
+  70%,
+  100% {
+    opacity: 0;
+  }
+  67%,
+  69% {
+    opacity: 1;
+  }
+}
+.stFlight {
+  transform: translateX(318px);
+}
+.stDot {
+  animation: stCatch var(--beat) both;
+}
+@keyframes stCatch {
+  0%,
+  54% {
+    transform: translateY(39px) scale(0);
+  }
+  57% {
+    transform: translateY(55px) scale(0.88, 1.04);
+    animation-timing-function: ease-in;
+  }
+  63% {
+    transform: translateY(149px) scale(1.17, 0.73);
+  }
+  68% {
+    transform: translateY(118px) scale(0.94, 1.05);
+  }
+  72% {
+    transform: translateY(145px) scale(1.04, 0.97);
+  }
+  76%,
+  100% {
+    transform: translateY(142px);
+  }
+}
+.stTall {
+  --release: 38.83%;
+  --remaining: 0.6117;
+}
+.stWide {
+  --release: 29.38%;
+  --remaining: 0.7062;
+}
+@supports not (offset-path: path("M0 0L1 1")) {
+  .stPlane {
+    display: none;
+  }
+}
+.stPlane {
+  offset-rotate: auto;
+  offset-anchor: 0 0;
+  animation: stFly var(--beat) linear both;
+}
+@keyframes stFly {
+  0%,
+  37% {
+    offset-distance: 0%;
+  }
+  54% {
+    offset-distance: var(--release);
+  }
+  88%,
+  100% {
+    offset-distance: 100%;
+  }
+}
+.stFold {
+  animation: stUnfold var(--beat) ease both;
+}
+@keyframes stUnfold {
+  0%,
+  36% {
+    transform: scale(0);
+  }
+  41% {
+    transform: scale(1);
+  }
+  54% {
+    transform: scale(0.86);
+  }
+  69% {
+    transform: scale(0.67);
+  }
+  81% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+  88%,
+  100% {
+    transform: scale(1.4);
+    opacity: 0;
+  }
+}
+.stWake {
+  animation: stWake var(--beat) linear both;
+}
+@keyframes stWake {
+  0%,
+  37% {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  42% {
+    opacity: 0.97;
+  }
+  54% {
+    stroke-dashoffset: var(--remaining);
+  }
+  69% {
+    opacity: 0.94;
+  }
+  88%,
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+.stPing,
+.stGlimmer {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: stPop 0.3s 1.6s both;
+}
+.stPing {
+  transform-origin: 50% 170%;
+}
+.stGlimmer {
+  animation-delay: 1.72s;
+}
+@keyframes stPop {
+  0% {
+    transform: scale(0) rotate(-15deg);
+  }
+  35% {
+    transform: scale(1.08) rotate(3deg);
+  }
+  100% {
+    transform: scale(0) rotate(10deg);
+  }
+}
+@media (prefers-reduced-motion: reduce), print {
+  .stOpening {
+    display: none;
+  }
+}

@@ -18,6 +18,8 @@ Open your usual portal on your own device. Students can use the homepage. Staff 
 
 Installation requires HTTPS or loopback. Notifications remain optional. Open your usual portal online once and let it finish loading. On supported browsers, later visits can show the launch screen while the server wakes up, even without installing the app. The service worker checks and caches only the shared public HTML, scripts, styles, fonts and logos for the current release. It never saves private portal URLs, account responses or campus records, and it never retries form submissions. Sign-in and dashboard data require an internet connection. Offline visits can show a reconnect screen.
 
+The SkillTrail ribbon logo, paper plane and animated lettering appear while the portal connects each time you open or refresh the website or launch the installed app from scratch. Tap anywhere or press Escape to skip it. Reduced motion skips it automatically. Your current session opens your dashboard or the page you linked to. Otherwise, your role’s sign-in form opens directly. Select **Back** on that form to return to the campus scene and tap the logo to sign in. Switching tabs or navigating inside the app does not replay the animation.
+
 ## Run the source
 
 Install Node.js 24 and run the following commands in the repository root.

@@ -67,6 +67,7 @@ import "./flight.css";
 import "./compass.css";
 import "./moments.css";
 import { Explore } from "./explore";
+import { Opening } from "./opening";
 
 import { problemPage } from "../server/problem-page.mjs";
 const SkillMap = React.lazy(() =>
@@ -120,7 +121,7 @@ function App() {
     [d, set] = useState<Model | null>(null),
     [ready, loaded] = useState(false),
     [attempt, retry] = useState(0),
-    [step, enter] = useState(!!invite || setupEntry),
+    [showAccess, setShowAccess] = useState(true),
     [page, P] = useState("Overview"),
     [id, I] = useState(""),
     [box, B] = useState<Obj>({}),
@@ -213,7 +214,7 @@ function App() {
     set(r.data);
     if (r.data.roleLinks?.Administrator)
       history.replaceState({}, "", "/s/" + r.data.roleLinks.Administrator);
-    enter(true);
+    setShowAccess(true);
     setCfg((c) => ({ ...c, invite: "", setup: false }));
     if (quickProblem && isStudent(r.data.me))
       go("Skill Map", "capture/" + quickProblem);
@@ -236,7 +237,7 @@ function App() {
     B({});
     T("");
     set(null);
-    enter(true);
+    setShowAccess(true);
     go("Overview");
     E("");
   }
@@ -289,7 +290,7 @@ function App() {
           if (!active) return;
           if (r.data) {
             set(r.data);
-            enter(true);
+            setShowAccess(true);
             if (quickProblem && isStudent(r.data.me)) {
               go("Skill Map", "capture/" + quickProblem);
               quickProblem = "";
@@ -358,7 +359,7 @@ function App() {
         if (v.expired || (!v.unchanged && v.data?.me?.id !== d.me.id)) {
           set(null);
           B({});
-          enter(true);
+          setShowAccess(true);
           E("Your session changed. Sign in again.");
           return;
         }
@@ -427,10 +428,10 @@ function App() {
   if (!ready || !d)
     return (
       <InstallProvider role={!ready || cfg.demo ? "" : cfg.role}>
-        {!step || !ready ? (
-          <Start cfg={cfg} loading={!ready} enter={() => enter(true)} />
+        {!showAccess || !ready ? (
+          <Start cfg={cfg} loading={!ready} enter={() => setShowAccess(true)} />
         ) : (
-          <Access cfg={cfg} back={() => enter(false)} done={welcome} />
+          <Access cfg={cfg} back={() => setShowAccess(false)} done={welcome} />
         )}
         {error && (
           <div role="alert" className="toast">
@@ -907,5 +908,8 @@ export function Dialog({ kind, x }: { kind: string; x: Obj }) {
   );
 }
 createRoot(document.getElementById("root")!).render(
-  emailReturn ? <EmailReturn /> : <App />,
+  <>
+    <Opening />
+    {emailReturn ? <EmailReturn /> : <App />}
+  </>,
 );
