@@ -71,17 +71,6 @@ aside .fixednav button {
   margin-top: 4px;
   font-size: 15px;
 }
-.schoolBrand {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  max-width: 380px;
-  text-align: left;
-  font-size: 12px;
-  font-weight: bold;
-  letter-spacing: 1px;
-  line-height: 1.52;
-}
 @keyframes brandJump {
   0% {
     transform: translateY(10px) scale(0.8) rotate(-14deg);
@@ -100,18 +89,6 @@ aside .fixednav button {
 }
 .access .login .brand {
   margin-bottom: 17px;
-}
-.login .schoolBrand {
-  margin: 0 auto 19px;
-  max-width: 303px;
-  font-size: 10px;
-  color: var(--mute);
-  border-block: 1px solid var(--line);
-  padding: 13px 0;
-}
-.login .schoolBrand .kitBadge {
-  height: 34px;
-  width: 34px;
 }
 .portalRole {
   color: var(--teal);
@@ -551,7 +528,9 @@ img.plogo {
   }
   .kitHero {
     /* Keep the arch in frame when the background crops on phones. */
-    background-position: center, 74% center;
+    background-position:
+      center,
+      74% center;
   }
   .kitHero h2 {
     max-width: 75%;
@@ -702,9 +681,6 @@ img.plogo {
   }
 }
 @media (max-width: 560px) {
-  .schoolBrand {
-    font-size: 10.5px;
-  }
   .winner b {
     font-size: 12px;
   }
@@ -789,7 +765,7 @@ img.plogo {
   border: 1px solid var(--line);
   border-radius: 14px;
 }
-.mailSteps [role=status]:empty {
+.mailSteps [role="status"]:empty {
   display: none;
 }
 .mailSteps ul {

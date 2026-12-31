@@ -22,16 +22,6 @@ import {
   readEmailCode,
   codeSecondsLeft,
 } from "../utils/supabase/verification.mjs";
-function Campus({ cfg }: { cfg: Obj }) {
-  return (
-    <div className="schoolBrand">
-      <img className="kitBadge" src="/brand/kit.webp" alt="KIT Coimbatore" />
-      <span>
-        {cfg.school || "KALAIGNARKARUNANIDHI INSTITUTE OF TECHNOLOGY - CBE"}
-      </span>
-    </div>
-  );
-}
 // The light follows the illustrated path in the same coordinate system as
 // the artwork. The animation is decorative and never gates entry.
 function CampusScene() {
@@ -47,23 +37,6 @@ function CampusScene() {
           strokeWidth="4"
           strokeLinecap="round"
           pathLength="1"
-        />
-      </svg>
-    </div>
-  );
-}
-// Keep the decorative campus separate from the form and its focus order.
-function ClayCampus() {
-  return (
-    <div className="clayCampus" aria-hidden="true">
-      <svg viewBox="0 0 100 800" preserveAspectRatio="none">
-        <path
-          fill="#c8f2ea"
-          d="M0 0H94C105 236 5 258 38 477C52 580 104 673 60 800H0Z"
-        />
-        <path
-          fill="var(--paper)"
-          d="M0 0H81C100 184 0 294 30 477C48 590 83 692 54 800H0Z"
         />
       </svg>
     </div>
@@ -97,7 +70,6 @@ export function Start({
     <main className="start">
       <CampusScene />
       <div className="gatewayHead">
-        <Campus cfg={cfg} />
         <InstallButton />
       </div>
       <div className="invitation">
@@ -112,8 +84,7 @@ export function Start({
         >
           <Logo />
           <span className="portalIntro" id="portalIntro">
-            {introductions[cfg.role] ||
-              "Coding, learning and campus events at KIT Coimbatore."}
+            {introductions[cfg.role] || "Coding, learning and campus events."}
           </span>
           <span className="portalEnter" role="status">
             {loading ? (
@@ -125,7 +96,8 @@ export function Start({
               </>
             ) : (
               <>
-                {cfg.role || "KIT"} sign-in <ArrowRight size={17} />
+                {cfg.role ? `${cfg.role} sign-in` : "Sign in"}{" "}
+                <ArrowRight size={17} />
               </>
             )}
           </span>
@@ -164,10 +136,9 @@ export function SetupGate({
   const ready = status === "ready" && !busy;
   return (
     <main className="access">
-      <ClayCampus />
+      <div className="clayCampus" aria-hidden="true" />
       <section className="login">
         <Logo />
-        <Campus cfg={{}} />
         <h1>Set up SkillTrail</h1>
         <p>
           College owner only. In your hosting service’s Environment settings,
@@ -373,7 +344,7 @@ export function Access({
   }
   return (
     <main className="access">
-      <ClayCampus />
+      <div className="clayCampus" aria-hidden="true" />
       <section className="login">
         <button
           className="icon back"
@@ -383,7 +354,6 @@ export function Access({
           <ArrowLeft size={20} />
         </button>
         <Logo />
-        <Campus cfg={cfg} />
         <div className="portalRole" data-role={cfg.role}>
           {cfg.role} portal
         </div>
@@ -456,7 +426,7 @@ export function Access({
                 autoComplete="username"
                 placeholder={
                   signin && learner
-                    ? "Register number or email"
+                    ? "Register no. or email"
                     : "name@college.edu"
                 }
               />
