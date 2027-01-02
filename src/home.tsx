@@ -168,9 +168,11 @@ export function Notices({ mini = false }: { mini?: boolean }) {
 export function Stats({ data }: { data: any[][] }) {
   return (
     <div className="stats">
-      {data.map(([title, n, note, icon], i) => (
+      {data.map(([title, n, note, Icon]) => (
         <section key={title} className="card">
-          <Tile i={i} icon={icon} />
+          <span className="tile" aria-hidden="true">
+            <Icon />
+          </span>
           <strong>{title}</strong>
           <b className="count">{n}</b>
           <small>{note}</small>
@@ -406,9 +408,9 @@ export function Home() {
             ? d.classes.length === 1
               ? className(d.classes[0])
               : d.classes.length + " assigned classes"
-            : "KIT Coimbatore" +
-              "  /  " +
-              (r === "HoD" ? d.me.departments.join(", ") : "Academic overview")
+            : r === "HoD"
+              ? d.me.departments.join(", ")
+              : when(Date.now())
         }
       >
         {ad ? (
@@ -436,12 +438,11 @@ export function Home() {
                 Add member
               </button>
             )}
-            <button
-              className="linebtn"
-              onClick={() => go(cr ? "Members" : "Reports")}
-            >
-              {cr ? "Class members" : "Reports"}
-            </button>
+            {(te || r === "Dean") && (
+              <button className="linebtn" onClick={() => go("Reports")}>
+                Reports
+              </button>
+            )}
             <button className="primary" onClick={() => open("Announcement")}>
               <Plus />
               New announcement

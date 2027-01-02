@@ -304,14 +304,6 @@
 .classPlace > svg:last-child {
   margin-left: auto;
 }
-@media (max-width: 940px) and (min-width: 541px) {
-  .shell .rankPeek:has(.rankMovement) {
-    grid-template-columns: 1fr minmax(140px, 1.2fr) 1.4fr;
-  }
-  .rankPeek .rankMovement {
-    grid-area: 1/2/3/3;
-  }
-}
 @media (max-width: 650px) {
   .roundWin {
     grid-template-columns: 1fr;

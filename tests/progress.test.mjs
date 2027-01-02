@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  standing,
+  weekSummary,
   scoreEvents,
   followingEvents,
   groupConnections,
@@ -148,4 +150,29 @@ test("Staff connection groups honor the selected service, count people once and 
   assert.deepEqual(scoped["Needs attention"], [a]);
   assert.deepEqual(scoped.Paused, []);
   assert.deepEqual(groupConnections([], "", false).Linked, []);
+});
+
+test("Standing uses the current scope and accounts for equal points and missing membership", () => {
+  const me = { me: true, points: 41 };
+  assert.equal(standing([{ points: 10 }]), null);
+  assert.equal(standing([{ me: true, points: 1 }]).points, "1 point");
+  assert.equal(standing([]), null);
+  assert.deepEqual(standing([me]), {
+    place: 1,
+    points: "41 points",
+    note: "First place",
+  });
+  assert.equal(standing([{ points: 41 }, me]).note, "Level on points with #1");
+  assert.equal(
+    standing([{ points: 54 }, { points: 42 }, me]).note,
+    "1 point behind #2",
+  );
+  assert.equal(standing([{ points: 64 }, me]).note, "23 points behind #1");
+});
+test("Weekly goals distinguish remaining days, reaching the goal and extra days", () => {
+  assert.equal(weekSummary(0, 4), "4 days to go");
+  assert.equal(weekSummary(3, 4), "1 day to go");
+  assert.equal(weekSummary(4, 4), "Goal reached");
+  assert.equal(weekSummary(5, 4), "1 day above target");
+  assert.equal(weekSummary(6, 4), "2 days above target");
 });

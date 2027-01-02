@@ -361,8 +361,8 @@ export function Access({
         <p>
           {signin
             ? learner
-              ? "First visit? Use your register number and the temporary password from your teacher."
-              : "Use your college email. If you have an invitation, choose Activate account below."
+              ? "First time here? Enter your register number and the temporary password your teacher gave you."
+              : "Use your college email. If you’ve just been invited, choose Activate account below."
             : setup
               ? "Use your administrator email. Choose a personal SkillTrail password that differs from your Google password."
               : join

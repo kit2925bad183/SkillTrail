@@ -1,3 +1,4 @@
+import { weekSummary } from "./progress";
 import { useState, useEffect, useRef, type ReactNode } from "react";
 import {
   Activity,
@@ -361,10 +362,11 @@ function Progress({
       <div className="smBanner">
         <div>
           <span>
-            <Target /> Weekly goal · all platforms
+            <Target /> {selected ? "All platforms" : "Weekly goal"} ·{" "}
+            {weekSummary(log.week, goal)}
           </span>
           <h2>
-            {log.week} of {goal} days {log.week >= goal ? "complete" : "active"}
+            {log.week} active {log.week === 1 ? "day" : "days"} this week
           </h2>
           <div className="smWeek">
             {["M", "T", "W", "T", "F", "S", "S"].map((v, i) => {
@@ -374,6 +376,11 @@ function Progress({
                   key={i}
                   className={
                     log.log.has(n) ? "done" : n === data.today ? "today" : ""
+                  }
+                  role="img"
+                  aria-label={
+                    dayLabel(n) +
+                    (log.log.has(n) ? ", active" : ", no activity recorded")
                   }
                   title={dayLabel(n)}
                 >
@@ -678,7 +685,7 @@ function Portfolio({
     doc.head.append(viewport);
     const style = doc.createElement("style");
     style.textContent =
-      "body{font:16px/1.5 system-ui,sans-serif;background:#f5f7fd;color:#172446;margin:auto;max-width:850px;padding:4vw;overflow-wrap:anywhere}article{background:white;border-radius:22px;border-top:7px solid #584ec7;padding:5%}h2{font-size:2.4em;line-height:1.1}a,.smLine{color:#5446bd}.smLine{display:flex;gap:1em;justify-content:space-between;flex-wrap:wrap}.smStats{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px;margin:20px 0}.smStats div{background:#eef1fe;padding:14px;border-radius:14px}.smStats strong{display:block;font-size:2em}small{color:#445978}section{border-top:1px solid #d9e1f3;padding:16px 0;break-inside:avoid}section h3{margin:4px 0}";
+      "body{font:16px/1.5 system-ui,sans-serif;background:#f6f8f7;color:#172446;margin:auto;max-width:850px;padding:4vw;overflow-wrap:anywhere}article{background:white;border-radius:22px;border-top:7px solid #087866;padding:5%}h2{font-size:2.4em;line-height:1.1}a,.smLine{color:#006d5d}.smLine{display:flex;gap:1em;justify-content:space-between;flex-wrap:wrap}.smStats{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px;margin:20px 0}.smStats div{background:#e2f3ee;padding:14px;border-radius:14px}.smStats strong{display:block;font-size:2em}small{color:#445978}section{border-top:1px solid #d9e1f3;padding:16px 0;break-inside:avoid}section h3{margin:4px 0}";
     doc.head.append(style);
     doc.body.append(doc.importNode(output.current, true));
     saveFile(
@@ -694,18 +701,10 @@ function Portfolio({
     canvas.height = 640;
     const ctx = canvas.getContext("2d");
     if (!ctx) return note("Use Print instead on this device.");
-    const bg = ctx.createLinearGradient(0, 0, 1200, 600);
-    bg.addColorStop(0, "#131a43");
-    bg.addColorStop(1, "#493a9e");
-    ctx.fillStyle = bg;
+    ctx.fillStyle = "#0b343e";
     ctx.fillRect(0, 0, 1200, 640);
-    ctx.strokeStyle = "#817cda";
-    ctx.lineWidth = 3;
-    for (let n = 0; n < 6; n++) {
-      ctx.beginPath();
-      ctx.arc(1100, 45, n * 31 + 56, 0, Math.PI * 2);
-      ctx.stroke();
-    }
+    ctx.fillStyle = "#67d6b9";
+    ctx.fillRect(68, 318, 1064, 2);
     const write = (
       t: string,
       x: number,
@@ -718,14 +717,14 @@ function Portfolio({
       ctx.font = "700 " + size + "px DM, sans-serif";
       ctx.fillText(t, x, y, max);
     };
-    write("SkillTrail    /    KIT COIMBATORE", 66, 86, 29, "#8dfadd");
+    write("SkillTrail    /    KIT Coimbatore", 66, 86, 29, "#8dfadd");
     write(me.name, 66, 216, 74, "#ffffff", 865);
     write(
       "Coding portfolio   •   " + dayLabel(log.today),
       68,
       271,
       30,
-      "#d4d3ff",
+      "#c5e6df",
     );
     stats.forEach(([label, n], i) => {
       write(String(n), 67 + i * 275, 408, 64);
@@ -736,7 +735,7 @@ function Portfolio({
       68,
       564,
       24,
-      "#eeeaff",
+      "#e7f8f4",
     );
     canvas.toBlob((blob) =>
       blob

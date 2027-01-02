@@ -238,7 +238,6 @@ export function Title({
   return (
     <div className="heading">
       <div className="headingTitle">
-        {Object.hasOwn(icons, title) && <PageMark page={title} />}
         <div>
           <h1>{title}</h1>
           {sub && <p>{sub}</p>}

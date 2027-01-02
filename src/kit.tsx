@@ -3,10 +3,10 @@ import { Streaks } from "./streaks";
 import { EmailSetup } from "./emailSetup";
 import { StudyPlan } from "./learning";
 import { RankMovement } from "./moments";
-import { RankCup } from "./awards";
-import { useState, useEffect } from "react";
+import { CampusClock } from "./CampusClock";
+import { useState, useEffect, useRef } from "react";
 import { Metrics } from "./breakdown";
-import { followingEvents } from "./progress";
+import { followingEvents, standing } from "./progress";
 import {
   useApp,
   Title,
@@ -29,7 +29,7 @@ import {
   ExternalLink,
   Medal,
   Plus,
-  Sparkles,
+  BookOpen,
   Trophy,
   Users,
   Target,
@@ -319,11 +319,18 @@ export function RoleLinks() {
   );
 }
 const league: Obj = {
-  Class: ["Class Sprint", Users, "violet"],
+  Class: ["Class Sprint", Users, "lake"],
   Department: ["Department Cup", Medal, "sea"],
   College: ["KIT Champions", Trophy, "amber"],
 };
+const rankMetrics = [
+  ["registered", "Registered"],
+  ["attended", "Attended"],
+  ["problems", "Problems solved"],
+  ["solved", "Quiz solved"],
+] as const;
 export function Leaderboard() {
+  const myRow = useRef<HTMLTableRowElement>(null);
   const { d } = useApp(),
     r = d.ranks;
   const [scope, choose] = useState<string>(r.scopes.at(-1)),
@@ -334,15 +341,16 @@ export function Leaderboard() {
     ),
     [dept, change] = useState(r.dept || d.classes[0]?.department || ""),
     [q, filter] = useState("");
-  const [name, Icon, tone] = league[scope];
+  const [name, , tone] = league[scope];
   const list: Obj[] = r.list.filter(
     (x: Obj) =>
       scope === "College" ||
       (scope === "Department" ? dept === x.dept : cid === x.classId),
   );
+  const mine = standing(list);
   const visible = list
     .map((x, i) => ({ ...x, place: i + 1 }) as Obj)
-    .filter((x) => x.name.toLowerCase().includes(q.toLowerCase()));
+    .filter((x) => x.name.toLowerCase().includes(q.trim().toLowerCase()));
   const score = (x: Obj) => x.points.toLocaleString("en-IN");
   return (
     <>
@@ -369,54 +377,59 @@ export function Leaderboard() {
           );
         })}
       </div>
-      <section className={"league " + tone}>
-        <div className="between">
-          <div className="row">
-            <Icon size={27} />
-            <h2>{name}</h2>
+      <section aria-label={name} className={"league " + tone}>
+        {mine ? (
+          <div className="myStanding">
+            <strong>
+              #{mine.place} <small>of {list.length}</small>
+            </strong>
+            <span>{mine.points}</span>
+            <span className="rankNote">{mine.note}</span>
+            {visible.some((x) => x.me) && (
+              <button
+                className="text"
+                onClick={() => {
+                  myRow.current?.focus({ preventScroll: true });
+                  myRow.current?.scrollIntoView({ block: "center" });
+                }}
+              >
+                Find my row
+              </button>
+            )}
           </div>
-          {scope === "Class" && (
-            <select
-              value={cid}
-              aria-label="Class"
-              onChange={(e) => pick(e.target.value)}
-            >
-              {d.classes.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {className(c)}
-                </option>
-              ))}
-            </select>
-          )}
-          {scope === "Department" && (
-            <select
-              value={dept}
-              aria-label="Department"
-              onChange={(e) => change(e.target.value)}
-            >
-              {[...new Set(d.classes.map((c) => c.department))].map((x) => (
-                <option key={x}>{x}</option>
-              ))}
-            </select>
-          )}
-        </div>
-        <div className="podium">
-          {list.slice(0, 3).map((x, i) => (
-            <div className="winner" key={i}>
-              <span>#{i + 1}</span>
-              <Avatar name={x.name} i={i} />
-              <div className="grow">
-                <strong>{x.name}</strong>
-                <small>{x.section}</small>
-              </div>
-              <b>{score(x)} pts</b>
-            </div>
-          ))}
-        </div>
-        {!list.length && <div>Activated students will appear here.</div>}
+        ) : (
+          <strong>
+            {list.length.toLocaleString("en-IN")}{" "}
+            {list.length === 1 ? "learner" : "learners"}
+          </strong>
+        )}
+        {scope === "Class" && (
+          <select
+            value={cid}
+            aria-label="Class"
+            onChange={(e) => pick(e.target.value)}
+          >
+            {d.classes.map((c) => (
+              <option key={c.id} value={c.id}>
+                {className(c)}
+              </option>
+            ))}
+          </select>
+        )}
+        {scope === "Department" && (
+          <select
+            value={dept}
+            aria-label="Department"
+            onChange={(e) => change(e.target.value)}
+          >
+            {[...new Set(d.classes.map((c) => c.department))].map((x) => (
+              <option key={x}>{x}</option>
+            ))}
+          </select>
+        )}
       </section>
       <Card
-        title={"Standings · " + list.length}
+        title={q.trim() ? "Matches · " + visible.length : "Standings"}
         action={
           <input
             type="search"
@@ -427,27 +440,33 @@ export function Leaderboard() {
           />
         }
       >
-        <div className="tableScroll">
+        <div className="tableScroll rankViewport">
           <table className="rankTable">
             <thead>
               <tr>
                 {[
                   "Rank",
                   "Student",
-                  "Registered",
-                  "Attended",
-                  "Problems solved",
-                  "Quiz solved",
+                  ...rankMetrics.map(([, label]) => label),
                   "Points",
                 ].map((h) => (
                   <th key={h}>{h}</th>
                 ))}
               </tr>
             </thead>
-            <tbody>
+            <tbody key={[scope, cid, dept].join("/")}>
               {visible.map((x) => (
-                <tr key={x.place} className={x.me ? "isMe" : ""}>
-                  <td>#{x.place}</td>
+                <tr
+                  key={x.place}
+                  ref={x.me ? myRow : undefined}
+                  tabIndex={x.me ? -1 : undefined}
+                  className={x.me ? "isMe" : ""}
+                >
+                  <td>
+                    <span className="place" data-place={x.place}>
+                      #{x.place}
+                    </span>
+                  </td>
                   <td>
                     <strong>
                       {x.name}
@@ -456,11 +475,18 @@ export function Leaderboard() {
                     <small>
                       {x.dept} / {x.section}
                     </small>
+                    <details className="rowTotals">
+                      <summary>Breakdown</summary>
+                      {rankMetrics.map(([key, label]) => (
+                        <div key={key}>
+                          {label} <b>{x[key]}</b>
+                        </div>
+                      ))}
+                    </details>
                   </td>
-                  <td>{x.registered}</td>
-                  <td>{x.attended}</td>
-                  <td>{x.problems}</td>
-                  <td>{x.solved}</td>
+                  {rankMetrics.map(([key]) => (
+                    <td key={key}>{x[key]}</td>
+                  ))}
                   <td>
                     <b>{score(x)}</b>
                   </td>
@@ -469,6 +495,13 @@ export function Leaderboard() {
             </tbody>
           </table>
         </div>
+        {!visible.length && (
+          <Empty>
+            {list.length
+              ? "No names match your search."
+              : "Students appear here after activation."}
+          </Empty>
+        )}
         <p className="rule">
           Earn 20 points for each verified contest, 5 per teacher-confirmed
           problem and 1 per distinct quiz question solved. Ties use attendance,
@@ -500,13 +533,13 @@ export function StudentHub() {
       document.removeEventListener("visibilitychange", update);
     };
   }, [clock, boundary]);
-  const my = d.ranks.list.findIndex((x: Obj) => x.me);
+  const rank = standing(d.ranks.list);
   const c = d.classes[0],
     staff = c?.staffNames;
   return (
     <>
       <Title
-        title={"Welcome back, " + m.name.split(" ")[0]}
+        title={m.name.split(" ")[0] + "’s overview"}
         sub={[className(c), when(Date.now())].filter(Boolean).join("   ·   ")}
       >
         <button className="primary" onClick={() => go("Platform Hub")}>
@@ -523,18 +556,39 @@ export function StudentHub() {
       </Title>
       <div className="hubGrid">
         <section className="kitHero">
+          <CampusClock at={live ? next.ends : next?.starts} />
           <div className="eyeline">
-            <Sparkles size={15} />{" "}
-            {live ? "LIVE NOW" : next ? "UP NEXT" : "QUIZ STUDIO"}
-          </div>
-          <h2>{next?.title || "Build your practice streak"}</h2>
-          <p>
+            {next ? (
+              <PlatformLogo name={next.platform} />
+            ) : (
+              <BookOpen size={17} />
+            )}
             {next
-              ? (live ? "Ends " : "") +
-                when(live ? next.ends : next.starts, true) +
-                " IST · " +
-                next.platform
-              : "Pick a course and start a five-question round."}
+              ? next.platform + " · " + (live ? "Live now" : "Up next")
+              : "Quiz studio"}
+          </div>
+          <h2>{next?.title || "Five questions to practise"}</h2>
+          <p>
+            {next ? (
+              <>
+                {live && "Ends "}
+                <time
+                  dateTime={new Date(
+                    live ? next.ends : next.starts,
+                  ).toISOString()}
+                >
+                  {when(live ? next.ends : next.starts, true)} IST
+                </time>
+                {next.mine?.status === "Registered" && (
+                  <span className="eventEntry">
+                    <CircleCheck size={15} />
+                    Registered
+                  </span>
+                )}
+              </>
+            ) : (
+              "Choose a course and a difficulty to begin."
+            )}
           </p>
           <button
             onClick={() => (next ? go("Discover", next.id) : go("Quiz studio"))}
@@ -548,14 +602,21 @@ export function StudentHub() {
           </button>
         </section>
         <button className="rankPeek" onClick={() => go("Leaderboard")}>
-          <RankCup />
-          <span>College rank</span>
-          <strong>{my < 0 ? "—" : "#" + (my + 1)}</strong>
-          <RankMovement />
-          <div>
-            {d.ranks.list[my]?.points || 0} points · {d.ranks.list.length}{" "}
-            learners
+          <span className="rankLabel">
+            <Trophy size={17} /> College rank
+          </span>
+          <div className="rankNumber">
+            <strong>{rank ? "#" + rank.place : "—"}</strong>
+            {rank && <small>of {d.ranks.list.length}</small>}
           </div>
+          {rank ? (
+            <div className="pointsGap">
+              {rank.points} · {rank.note}
+            </div>
+          ) : (
+            <div className="pointsGap">No rank yet</div>
+          )}
+          {rank && <RankMovement />}
           <b>
             KIT Champions <ArrowRight size={16} />
           </b>

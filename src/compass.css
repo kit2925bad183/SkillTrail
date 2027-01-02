@@ -119,42 +119,32 @@
 .pulsePaths {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
+  gap: 1px;
+  border: 1px solid var(--line);
+  background: var(--line);
+  border-radius: 13px;
+  overflow: hidden;
 }
 .pulsePath {
-  --tinted: color-mix(in srgb, var(--accent) 10%, var(--paper));
   --textTone: color-mix(in srgb, var(--accent) 86%, var(--ink));
   display: grid;
   grid-template-columns: min-content 1fr min-content;
   align-items: center;
   padding: 18px 20px;
   gap: 6px 12px;
-  border-radius: 19px;
-  text-align: left;
+  border-radius: 0;
   color: var(--ink);
-  background:
-    radial-gradient(
-      ellipse 46% 115% at 99% 160%,
-      var(--tinted) 0 73%,
-      transparent 74% 81%,
-      var(--tinted) 82% 84%,
-      transparent 85%
-    ),
-    linear-gradient(150deg, var(--tinted), var(--paper) 83%);
-  border: 1px solid color-mix(in srgb, var(--accent) 20%, var(--paper));
+  text-align: left;
+  background: var(--paper);
   overflow-wrap: anywhere;
 }
 :root[data-theme="dark"] .pulsePath {
   --textTone: color-mix(in srgb, var(--accent) 33%, white);
 }
 .pathGlyph {
-  background: var(--accent);
-  color: white;
-  border-radius: 12px 12px 12px 3px;
+  color: var(--textTone);
   display: grid;
   place-items: center;
-  width: 37px;
-  height: 37px;
 }
 .pathName {
   font-weight: 700;
@@ -186,7 +176,10 @@
   color: var(--mute);
 }
 .pulsePath:hover {
-  border-color: var(--accent);
+  background: var(--soft);
+}
+.pulsePath:focus-visible {
+  outline-offset: -4px;
 }
 .pulseTable .oppHeader {
   margin-bottom: 8px;
@@ -402,7 +395,7 @@
 }
 @media (max-width: 750px) {
   .pulsePaths {
-    gap: 9px;
+    gap: 1px;
     grid-template-columns: 1fr;
   }
   .pulsePath {

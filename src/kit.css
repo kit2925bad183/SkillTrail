@@ -105,90 +105,192 @@ aside .fixednav button {
   grid-template-columns: minmax(0, 1.8fr) minmax(290px, 1fr);
   gap: var(--gap);
 }
+/* The campus tower is part of the timetable. Keep the copy clear of it. */
 .kitHero,
-.rankPeek {
-  border-radius: 23px;
-  position: relative;
-  padding: clamp(22px, 2vw, 34px);
-  overflow: hidden;
-  isolation: isolate;
-}
-.kitHero {
+.staffIntro .roleAction {
+  background: #0b343e;
   color: white;
-  background:
-    linear-gradient(
-      90deg,
-      #062741ab,
-      #051b3da6 48%,
-      #051b3d87 62%,
-      transparent 75%
-    ),
-    #051937 url(./assets/quiz-city.webp) 68% center / cover no-repeat;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 14px;
   display: flex;
   flex-direction: column;
-  align-items: start;
+  align-items: flex-start;
   justify-content: center;
-  gap: 12px;
-}
-.kitHero h2,
-.kitHero p {
-  text-shadow: 0 1px 4px #031831cc;
-}
-.kitHero h2 {
-  font-size: clamp(25px, 2vw, 36px);
-  color: white;
-  letter-spacing: -0.9px;
-  line-height: 1.13;
-  max-width: 73%;
+  text-align: left;
+  gap: 9px;
+  padding: clamp(20px, 2vw, 32px);
+  padding-right: 35%;
+  min-width: 0;
   overflow-wrap: anywhere;
 }
-.kitHero p {
-  color: #e2f6f0;
-  max-width: 72%;
-  font-size: 14px;
+.campusClock {
+  height: auto;
+  stroke-width: 1.4;
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 37%;
+  max-width: 340px;
+  z-index: -1;
+  color: #63b6a7;
+  pointer-events: none;
 }
-.kitHero button {
-  margin-top: 10px;
+.kitHero h2,
+.staffIntro .roleAction strong {
+  color: inherit;
+  font-size: clamp(24px, 2vw, 33px);
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+}
+.kitHero p {
   font-size: 14px;
-  background: white;
-  color: #075246;
-  font-weight: bold;
-  padding: 11px 16px;
-  border-radius: 12px;
+  color: #e1efed;
 }
 .eyeline,
-.rankPeek span {
-  font-size: 11px;
-  letter-spacing: 1.5px;
-  font-weight: bold;
+.eventEntry,
+.rankLabel {
   display: flex;
-  gap: 7px;
+  gap: 8px;
   align-items: center;
+  font-size: 14px;
+  font-weight: bold;
+}
+.eyeline,
+.eventEntry {
+  color: #aef1da;
+}
+.eventEntry {
+  margin-top: 5px;
+  font-size: 13px;
+}
+.eyeline .plogo {
+  width: 27px;
+  height: 27px;
+  background: white;
+  border: 0;
+  border-radius: 50%;
+}
+.eyeline .plogo img {
+  width: 19px;
+  height: 19px;
+}
+.kitHero button,
+.staffIntro .roleAction b {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+  background: #f7fffc;
+  color: #0b443e;
+  border-radius: 8px;
+  font-weight: bold;
+  font-size: 14px;
+  padding: 11px 15px;
+}
+.kitHero button:hover,
+.staffIntro .roleAction:hover b {
+  background: #cbf7e8;
 }
 .rankPeek {
-  border: 1px solid #f5ddba;
   display: flex;
-  align-items: stretch;
-  text-align: left;
   flex-direction: column;
+  align-items: flex-start;
   justify-content: center;
-  gap: 8px;
-  background:
-    radial-gradient(ellipse at 90% 90%, #ffd492, transparent 58%), #fff0d3;
-  color: #653715;
+  padding: clamp(18px, 1.8vw, 29px);
+  gap: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 14px;
+  border: 1px solid var(--line);
   font-size: 14px;
+  text-align: left;
 }
-.rankPeek strong {
-  font-size: clamp(38px, 3vw, 52px);
-  line-height: 1.15;
-  letter-spacing: -1px;
-  color: #452713;
+.rankPeek:hover {
+  border-color: var(--teal);
+}
+.rankLabel svg {
+  color: #c68425;
+  fill: #f4b75233;
+}
+.rankNumber {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+.rankNumber strong {
+  font-size: clamp(36px, 3vw, 50px);
+  line-height: 1.1;
+  letter-spacing: -0.045em;
+}
+.rankNumber small,
+.pointsGap,
+.rankPeek time {
+  color: var(--mute);
+  font-size: 14px;
 }
 .rankPeek b {
   display: flex;
   align-items: center;
-  gap: 6px;
-  margin-top: 10px;
+  gap: 8px;
+  color: var(--teal);
+  margin-top: 12px;
+}
+@media (max-width: 940px) {
+  .rankPeek {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px 12px;
+    padding: 16px 20px;
+    align-items: center;
+  }
+  .rankNumber {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .rankNumber strong {
+    font-size: 30px;
+  }
+  .pointsGap {
+    grid-column: 1/-1;
+  }
+  .rankPeek b {
+    grid-row: 1;
+    grid-column: 2;
+    margin: 0;
+    font-size: 13px;
+  }
+  .rankPeek .rankMovement {
+    grid-row: 2;
+    grid-column: 2;
+  }
+}
+@media (max-width: 540px) {
+  .kitHero,
+  .staffIntro .roleAction {
+    padding: 21px 18px;
+  }
+  .kitHero h2,
+  .kitHero p,
+  .staffIntro .roleAction strong {
+    max-width: 71%;
+  }
+  .kitHero p {
+    font-size: 13px;
+  }
+  .campusClock {
+    width: 37%;
+    color: #64ac9f;
+    mask-image: linear-gradient(90deg, transparent 8%, #000 39%);
+  }
+  .rankPeek {
+    padding: 15px;
+  }
+  .rankNumber small,
+  .pointsGap {
+    font-size: 13px;
+  }
 }
 .metrics {
   display: grid;
@@ -270,7 +372,6 @@ img.plogo {
   gap: 12px;
 }
 .platformRow small,
-.winner small,
 .rankTable small {
   display: block;
   margin-top: 2px;
@@ -341,84 +442,93 @@ img.plogo {
 .adviserLine b {
   margin-left: 7px;
 }
-.leagueTabs,
-.podium {
+.leagueTabs {
   display: flex;
-  gap: 12px;
   flex-wrap: wrap;
+  gap: 8px;
 }
-.violet {
-  --tone: #6143d7;
-  --grad: #8563f4;
+.lake {
+  --tone: #315681;
 }
 .sea {
   --tone: #006e68;
-  --grad: #0d9487;
 }
 .amber {
-  --tone: #9a4615;
-  --grad: #c46b20;
+  --tone: #924622;
 }
 .leagueTabs button {
-  font-size: 15px;
-  color: var(--ink);
-  font-weight: bold;
-  padding: 13px 17px;
+  font-size: 14px;
+  padding: 11px 15px;
   background: var(--paper);
   border: 1px solid var(--line);
-  border-radius: 15px;
+  border-radius: 9px;
+  font-weight: bold;
 }
-.leagueTabs button[aria-pressed="true"],
-.league {
-  background: linear-gradient(125deg, var(--tone), var(--grad));
-  color: white;
+.leagueTabs button[aria-pressed="true"] {
+  background: var(--tone);
+  color: #fff;
   border-color: transparent;
 }
+.league,
+.myStanding {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
 .league {
-  padding: 25px;
-  border-radius: 22px;
+  justify-content: space-between;
+  border-inline-start: 3px solid var(--tone);
+  padding-inline-start: 16px;
+}
+.myStanding {
+  font-size: 15px;
+}
+.myStanding strong {
+  font-size: 24px;
+  letter-spacing: -0.035em;
+}
+.myStanding small {
+  display: inline;
+}
+.myStanding small,
+.myStanding .rankNote {
+  font-size: 14px;
+  color: var(--mute);
+  letter-spacing: 0;
 }
 .league select {
   width: auto;
-  color: var(--ink);
   max-width: 100%;
   background: var(--paper);
+  color: var(--ink);
 }
-.league h2 {
-  color: white;
+.rankTable .place {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
-.podium {
-  margin-top: 20px;
+.place:is([data-place="1"], [data-place="2"], [data-place="3"]) {
+  display: inline-block;
+  min-width: 36px;
+  text-align: center;
+  border-radius: 7px;
+  padding: 5px;
+  color: #714604;
+  background: #ffedbb;
 }
-.winner {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  border: 1px solid #fff4;
-  padding: 17px;
-  border-radius: 16px;
-  background: #fff2;
-  flex: 1 0 min(260px, 100%);
-  font-size: 14px;
+.place[data-place="2"] {
+  color: #345468;
+  background: #e0ebf0;
 }
-.winner small {
-  color: #ffffffdc;
-}
-.winner b {
-  white-space: nowrap;
-}
-.winner > span:first-child {
-  font-size: 19px;
-  font-weight: bold;
-}
-.winner .avatar {
-  background: #ffffffdc;
-  color: var(--tone);
+.place[data-place="3"] {
+  color: #7d4221;
+  background: #fbe0cf;
 }
 .tableScroll {
   overflow: auto;
 }
 .rankTable {
+  font-variant-numeric: tabular-nums;
   border-collapse: collapse;
   width: 100%;
   text-align: left;
@@ -436,6 +546,54 @@ img.plogo {
 }
 .rankTable td:nth-child(2) {
   min-width: 200px;
+}
+.rankViewport {
+  container-type: inline-size;
+}
+.rankTable .isMe:focus {
+  outline: 2px solid var(--teal);
+  outline-offset: -2px;
+}
+.rowTotals {
+  display: none;
+}
+@container (max-width: 780px) {
+  .rankTable :is(td, th):nth-child(n + 3):not(:last-child) {
+    display: none;
+  }
+  .rankTable td:nth-child(2) {
+    min-width: 0;
+    width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .rankTable td,
+  .rankTable th {
+    padding: 10px 5px;
+    vertical-align: top;
+  }
+  .rankTable :is(td, th):last-child {
+    text-align: right;
+  }
+  .rowTotals {
+    display: block;
+    font-size: 13px;
+    color: var(--mute);
+  }
+  .rowTotals summary {
+    cursor: pointer;
+    font-weight: 650;
+    padding-block: 5px;
+    color: var(--teal);
+  }
+  .rowTotals div {
+    display: flex;
+    gap: 4px;
+    justify-content: space-between;
+    padding: 2px 0;
+  }
+  .rowTotals b {
+    color: var(--ink);
+  }
 }
 .rankTable .isMe {
   background: var(--soft);
@@ -479,18 +637,6 @@ img.plogo {
   .hubGrid {
     grid-template-columns: 1fr;
   }
-  .rankPeek {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 7px 15px;
-    align-items: center;
-  }
-  .rankPeek b {
-    margin: 0;
-  }
-  .rankPeek > div:first-child {
-    justify-content: flex-start;
-  }
   .top .find {
     width: 44px;
   }
@@ -526,22 +672,6 @@ img.plogo {
     width: 32px;
     height: 32px;
   }
-  .kitHero {
-    /* Keep the arch in frame when the background crops on phones. */
-    background-position:
-      center,
-      74% center;
-  }
-  .kitHero h2 {
-    max-width: 75%;
-  }
-  .kitHero p {
-    font-size: 13px;
-  }
-  .kitHero,
-  .rankPeek {
-    padding: 20px;
-  }
   .kitFilter {
     grid-template-columns: 1fr;
   }
@@ -549,13 +679,6 @@ img.plogo {
     flex-grow: 1;
     padding: 11px;
     font-size: 13px;
-  }
-  .winner {
-    padding: 12px;
-    gap: 9px;
-  }
-  .league {
-    padding: 16px;
   }
   .hubGrid .listrow > .grow {
     min-width: 44%;
@@ -573,21 +696,6 @@ img.plogo {
   .regText {
     font-size: 11px;
     padding: 4px 6px;
-  }
-  .rankPeek {
-    font-size: 12px;
-  }
-  .rankPeek .between {
-    gap: 7px;
-  }
-  .rankPeek .between svg {
-    width: 17px;
-  }
-  .rankPeek strong {
-    font-size: 31px;
-  }
-  .rankPeek b svg {
-    display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -609,12 +717,6 @@ img.plogo {
   }
   .top > button[aria-label="Search"] {
     order: -1;
-  }
-  .kitHero p {
-    max-width: 65%;
-  }
-  .kitHero h2 {
-    max-width: 67%;
   }
   .metrics button {
     gap: 7px;
@@ -681,14 +783,8 @@ img.plogo {
   }
 }
 @media (max-width: 560px) {
-  .winner b {
-    font-size: 12px;
-  }
   .campus .kitBadge {
     width: 34px;
-  }
-  .kitHero button {
-    padding: 10px 14px;
   }
 }
 

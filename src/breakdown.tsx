@@ -53,6 +53,7 @@ export function Metrics() {
                 <small>{metricNames[k]}</small>
                 <strong>{total(k)}</strong>
               </div>
+              <ChevronRight aria-hidden="true" />
             </button>
           );
         })}

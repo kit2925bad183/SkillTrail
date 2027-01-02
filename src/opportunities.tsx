@@ -39,7 +39,7 @@ import "./opportunities.css";
 const sections = [
   ["", "All in one", Layers, "#00796b"],
   ["coding", "Coding platforms", CodeXml, "#265ec6"],
-  ["hackathons", "Hackathons", Rocket, "#7841b5"],
+  ["hackathons", "Hackathons", Rocket, "#9a501e"],
   ["courses", "Courses", BookOpen, "#b04722"],
   ["activity", "Activity & results", History, "#14687d"],
   ["profiles", "Profiles & streaks", Flame, "#af3c62"],
@@ -511,7 +511,7 @@ function Overview({
       text: "verified",
       action: "hackathons",
       Icon: Rocket,
-      color: "#7740bc",
+      color: "#9a501e",
       sub:
         events.filter((e) =>
           ["Hackathon", "Project competition"].includes(e.type),

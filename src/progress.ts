@@ -106,3 +106,34 @@ export function followingEvents(events: Obj[], now: number) {
   const [featured, ...remaining] = visible;
   return { featured, remaining };
 }
+
+// Compare within the selected standings, before a name search hides rows.
+// Equal scores can still have different places after attendance tie-breaks.
+export function standing(rows: Obj[]) {
+  const index = rows.findIndex((row) => row.me);
+  if (index < 0) return null;
+  const score = rows[index].points;
+  const gap = index ? rows[index - 1].points - score : 0;
+  return {
+    place: index + 1,
+    points:
+      score.toLocaleString("en-IN") + (score === 1 ? " point" : " points"),
+    note:
+      index === 0
+        ? "First place"
+        : gap === 0
+          ? "Level on points with #" + index
+          : gap.toLocaleString("en-IN") +
+            (gap === 1 ? " point" : " points") +
+            " behind #" +
+            index,
+  };
+}
+
+export function weekSummary(days: number, goal: number) {
+  const n = Math.abs(days - goal);
+  const unit = n === 1 ? "day" : "days";
+  return n === 0
+    ? "Goal reached"
+    : n + " " + unit + (days > goal ? " above target" : " to go");
+}

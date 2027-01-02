@@ -41,6 +41,7 @@ import {
   ago,
   type Obj,
 } from "./core";
+import { CampusClock } from "./CampusClock";
 import { Platforms } from "./kit";
 import { Info } from "./workspace";
 const steps = catalog.flatMap((c) => c.lessons);
@@ -53,7 +54,7 @@ const roleActions: Record<string, [any, string, string, string]> = {
     "Check linked accounts",
   ],
   HoD: [Layers, "Department progress", "Reports", "View reports"],
-  Dean: [Library, "Academic progress", "Quiz studio", "Review results"],
+  Dean: [Library, "Department classes", "Classes", "View classes"],
   Principal: [School, "College participation", "Reports", "Review attendance"],
   Administrator: [Shield, "Access management", "People", "Manage accounts"],
 };
@@ -62,6 +63,7 @@ export function RoleAction() {
   const [Icon, label, to, action] = roleActions[d.me.role];
   return (
     <button className="roleAction" onClick={() => go(to)}>
+      <CampusClock />
       <span>
         <Icon /> {d.me.role}
       </span>
@@ -72,9 +74,7 @@ export function RoleAction() {
     </button>
   );
 }
-export function StudyPlan() {
-  const { d, go } = useApp();
-  const done = d.me.lessons || {};
+function studyProgress(done: Obj) {
   const count = steps.filter((step) => done[step.id]).length;
   const next =
     catalog.find(
@@ -82,6 +82,11 @@ export function StudyPlan() {
         c.lessons.some((l) => !done[l.id]) && c.lessons.some((l) => done[l.id]),
     ) || catalog.find((c) => c.lessons.some((l) => !done[l.id]));
   const lesson = next?.lessons.find((l) => !done[l.id]);
+  return { count, next, lesson };
+}
+export function StudyPlan() {
+  const { d, go } = useApp();
+  const { count, next, lesson } = studyProgress(d.me.lessons || {});
   const due = d.studio.assignments
     .filter((a: Obj) => !a.done && a.due > Date.now())
     .sort((a: Obj, b: Obj) => a.due - b.due);
@@ -163,6 +168,7 @@ export function LibraryPage() {
     learner = isStudent(d.me),
     done = d.me.lessons || {},
     tasks: Obj[] = [...d.studio.assignments].sort((a, b) => a.due - b.due);
+  const { count: completed, next, lesson: resume } = studyProgress(done);
   const target = catalog.find((c) => c.id === id);
   const [current, pick] = useState(() =>
       target
@@ -315,7 +321,7 @@ export function LibraryPage() {
         title="Course library"
         sub={
           learner
-            ? "Learn at your own pace and keep track of class work."
+            ? completed + " of " + steps.length + " lessons complete"
             : "Preview lessons and review class assignments."
         }
       >
@@ -332,40 +338,19 @@ export function LibraryPage() {
       </div>
       {tab === "Common courses" ? (
         <>
-          <section className="libBanner">
-            <div>
-              <span className="libKicker">Available to every student</span>
-              <h2>
-                {learner
-                  ? Object.keys(done).length +
-                    " of " +
-                    steps.length +
-                    " lessons complete"
-                  : "Explore " + steps.length + " interactive lessons"}
-              </h2>
-              <p>
-                Read a worked example, predict the result and check your answer.
-              </p>
-            </div>
-            <svg
-              className="paperPlane"
-              aria-hidden="true"
-              viewBox="0 0 184 103"
-              fill="none"
-            >
-              <path
-                stroke="#ffe3a2"
-                strokeWidth="1.5"
-                strokeDasharray="5 5"
-                d="M1 80C37 109 75 64 42 62S37 129 105 70"
-              />
-              <path fill="#fcffeb" d="M58 40 179 3 121 53Z" />
-              <path fill="#65c8af" d="m86 46 93-43-73 74Z" />
-              <path fill="#187888" d="m104 51 2 26 73-74Z" />
-              <path fill="#aeffe3" d="m104 51 75-48-38 81Z" />
-              <path fill="#ffc461" d="m105 52 1 25 9-16Z" />
-            </svg>
-          </section>
+          {learner && next && resume && (
+            <button className="nextLesson" onClick={() => choose(resume.id)}>
+              <span>
+                <small>
+                  {completed ? "Up next" : "First lesson"} · {next.name}
+                </small>
+                <strong>{resume.title}</strong>
+              </span>
+              <span>
+                {completed ? "Continue" : "Start lesson"} <ArrowRight />
+              </span>
+            </button>
+          )}
           <div className="libGrid">
             {catalog.map((c) => {
               const count = c.lessons.filter((x) => done[x.id]).length,
@@ -381,30 +366,38 @@ export function LibraryPage() {
                     )
                   }
                 >
-                  <div className="between">
-                    <b className="bookMark" aria-hidden="true">
-                      {c.badge}
-                    </b>
+                  <b className="bookMark" aria-hidden="true">
+                    {c.badge}
+                  </b>
+                  <div className="courseInfo">
+                    <h2>{c.name}</h2>
+                    <p>{c.summary}</p>
+                  </div>
+                  <div className="bookProgress">
                     <small>
+                      {learner ? count + " of " : ""}
                       {c.lessons.length} lessons
-                      {quiz
-                        ? " · " +
+                      {quiz &&
+                        " · " +
                           Object.values(
                             quiz.sizes as Record<string, number>,
                           ).reduce((n, y) => n + y, 0) +
-                          " quiz questions"
-                        : ""}
+                          " questions"}
                     </small>
-                  </div>
-                  <h2>{c.name}</h2>
-                  <p>{c.summary}</p>
-                  <div className="stepMeter">
-                    {c.lessons.map((l) => (
-                      <span
-                        key={l.id}
-                        style={{ background: done[l.id] ? c.color : undefined }}
-                      />
-                    ))}
+                    {learner && (
+                      <div className="stepMeter" aria-hidden="true">
+                        {c.lessons.map((l) => (
+                          <span
+                            key={l.id}
+                            style={{
+                              background: done[l.id]
+                                ? "var(--jade)"
+                                : undefined,
+                            }}
+                          />
+                        ))}
+                      </div>
+                    )}
                   </div>
                   <strong>
                     {learner
@@ -412,8 +405,8 @@ export function LibraryPage() {
                         ? "Review"
                         : count
                           ? "Continue"
-                          : "Start learning"
-                      : "Preview lessons"}{" "}
+                          : "Start"
+                      : "Preview"}{" "}
                     <ArrowRight size={16} />
                   </strong>
                 </button>

@@ -27,7 +27,7 @@
 }
 .oppNav button svg,
 .oppHeader h2 > svg {
-  color: var(--accent);
+  color: color-mix(in srgb, var(--accent) 55%, var(--ink));
 }
 .oppNav button:hover,
 .oppSources a:hover,
@@ -38,15 +38,11 @@
 }
 .oppNav button[aria-pressed="true"],
 .oppNav button[aria-pressed="true"] svg {
-  background: var(--accent);
+  background: #006d5d;
   color: white;
 }
 .oppBlock {
   padding: clamp(15px, 1.7vw, 28px);
-  background:
-    linear-gradient(115deg, var(--shade), transparent 48%) top/100% 130px
-      no-repeat,
-    var(--paper);
 }
 .oppBlock small {
   font-size: 13px;
@@ -153,8 +149,8 @@
   border: 1px solid color-mix(in srgb, #168c74 18%, var(--paper));
 }
 .oppNumbers > button:nth-child(2) {
-  background: color-mix(in srgb, #586bee 9%, var(--paper));
-  border-color: color-mix(in srgb, #586bee 18%, var(--paper));
+  background: color-mix(in srgb, #36698a 9%, var(--paper));
+  border-color: color-mix(in srgb, #36698a 18%, var(--paper));
 }
 .oppNumbers > button:hover {
   border-color: var(--teal);
@@ -168,7 +164,7 @@
   color: var(--teal);
 }
 .oppNumbers > button:nth-child(2) svg {
-  color: #5362c5;
+  color: #347288;
 }
 .oppNumbers b {
   font-size: 34px;
@@ -180,15 +176,7 @@
 }
 .oppNext {
   color: white;
-  background:
-    radial-gradient(
-      circle at 100% -6%,
-      #65d2ff20 0 16%,
-      transparent 16.4% 23%,
-      #71d2ff13 23.3% 30%,
-      transparent 30.3%
-    ),
-    linear-gradient(115deg, #102e52, #2249a3);
+  background: #0b343e;
 }
 .oppNext > span {
   color: #c9e6ff;
